@@ -1,0 +1,10 @@
+.next/
+out/
+build/
+coverage/
+node_modules/
+public/
+package-lock.json
+supabase/migrations/
+documents/
+LICENSE
