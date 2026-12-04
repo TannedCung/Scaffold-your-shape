@@ -6,23 +6,24 @@ import Image from 'next/image';
 
 export default function Footer() {
   return (
-    <Box 
-      component="footer" 
-      sx={{ 
-        py: 3, 
+    <Box
+      component="footer"
+      sx={{
+        py: 3,
         mt: 'auto',
-        backgroundColor: '#f8f9fa',
-        borderTop: '1px solid #e9ecef'
+        backgroundColor: 'brand.well',
+        borderTop: '1px solid',
+        borderTopColor: 'divider',
       }}
     >
       <Container maxWidth="lg">
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            flexDirection: { xs: 'column', sm: 'row' }, 
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: { xs: 'column', sm: 'row' },
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 2
+            gap: 2,
           }}
         >
           <Box>
@@ -30,12 +31,12 @@ export default function Footer() {
               &copy; {new Date().getFullYear()} Scaffold Your Shape. All rights reserved.
             </Typography>
           </Box>
-          
-          <Box 
-            sx={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: 3 
+
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 3,
             }}
           >
             <Link href="/privacy" color="inherit" underline="hover">
@@ -63,4 +64,4 @@ export default function Footer() {
       </Container>
     </Box>
   );
-} 
+}
