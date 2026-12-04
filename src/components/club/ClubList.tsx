@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import { Box, Typography, Paper, CircularProgress, IconButton } from '@mui/material';
@@ -15,18 +15,18 @@ export default function ClubList() {
     const fetchClubs = async () => {
       try {
         const { data, error } = await clubApi.getAll();
-        
+
         if (error) {
           throw new Error(error);
         }
 
         // Transform ClubDb to Club by adding required fields
-        const transformedClubs = (data || []).map(club => ({
+        const transformedClubs = (data || []).map((club) => ({
           ...club,
           creatorId: club.creator_id || '',
           memberCount: 0, // Default value, update if available
-          isPrivate: false, // Default value, update if available 
-          updatedAt: new Date().toISOString() // Default value, update if available
+          isPrivate: false, // Default value, update if available
+          updatedAt: new Date().toISOString(), // Default value, update if available
         }));
 
         setClubs(transformedClubs);
@@ -43,12 +43,12 @@ export default function ClubList() {
   const handleDelete = async (deleteId: string) => {
     try {
       const { error } = await clubApi.delete(deleteId);
-      
+
       if (error) {
         throw new Error(error);
       }
 
-      setClubs(clubs.filter(club => club.id !== deleteId));
+      setClubs(clubs.filter((club) => club.id !== deleteId));
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Failed to delete club');
     }
@@ -86,7 +86,7 @@ export default function ClubList() {
           elevation={0}
           sx={{
             p: 2,
-            bgcolor: '#f7faf9',
+            bgcolor: 'brand.well',
             borderRadius: 2,
           }}
         >
@@ -99,10 +99,7 @@ export default function ClubList() {
                 {club.description}
               </Typography>
             </Box>
-            <IconButton
-              onClick={() => handleDelete(club.id)}
-              sx={{ color: 'error.main' }}
-            >
+            <IconButton onClick={() => handleDelete(club.id)} sx={{ color: 'error.main' }}>
               <DeleteIcon />
             </IconButton>
           </Box>

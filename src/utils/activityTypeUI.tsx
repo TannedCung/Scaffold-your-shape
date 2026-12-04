@@ -7,6 +7,7 @@ import HikingOutlinedIcon from '@mui/icons-material/HikingOutlined';
 import SportsGymnasticsOutlinedIcon from '@mui/icons-material/SportsGymnasticsOutlined';
 import SportsOutlinedIcon from '@mui/icons-material/SportsOutlined';
 import { SvgIconProps } from '@mui/material/SvgIcon';
+import { CATEGORY_COLORS } from '@/constants/colors';
 
 export function getActivityIcon(type: string, props: SvgIconProps = {}) {
   switch (type) {
@@ -32,20 +33,19 @@ export function getActivityIcon(type: string, props: SvgIconProps = {}) {
 export function getActivityColor(type: string): string {
   switch (type) {
     case 'run':
-      return '#2da58e';
+      return CATEGORY_COLORS.run;
     case 'walk':
-      return '#8b5cf6';
-    case 'swim':
-      return '#3b82f6';
-    case 'cycle':
-      return '#10b981';
     case 'hike':
-      return '#ef4444';
+      return CATEGORY_COLORS.walk;
+    case 'swim':
+      return CATEGORY_COLORS.swim;
+    case 'cycle':
+      return CATEGORY_COLORS.ride;
     case 'workout':
-      return '#24977e';
+      return CATEGORY_COLORS.strength;
     case 'yoga':
-      return '#f59e0b';
+      return CATEGORY_COLORS.yoga;
     default:
-      return '#2da58e';
+      return CATEGORY_COLORS.other;
   }
-} 
+}

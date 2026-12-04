@@ -1,24 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Container, 
-  Typography, 
-  Box, 
-  TextField, 
+import {
+  Container,
+  Typography,
+  Box,
+  TextField,
   InputAdornment,
   Button,
-  Tab, 
+  Tab,
   Tabs,
   Divider,
   Dialog,
   DialogTitle,
-  DialogContent
+  DialogContent,
 } from '@mui/material';
-import { 
-  Search as SearchIcon,
-  Add as AddIcon 
-} from '@mui/icons-material';
+import { Search as SearchIcon, Add as AddIcon } from '@mui/icons-material';
 import MainLayout from '@/components/layout/MainLayout';
 import ClubCard from '@/components/club/ClubCard';
 import CreateClubForm from '@/components/club/CreateClubForm';
@@ -41,29 +38,28 @@ export default function ClubPage() {
   const [createOpen, setCreateOpen] = useState(false);
 
   // Filter clubs based on search term
-  const filteredClubs = clubs.filter(club =>
-    club.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    club.description.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredClubs = clubs.filter(
+    (club) =>
+      club.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      club.description.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   // Filter user clubs based on search term
-  const filteredUserClubs = userClubs.filter(membership =>
-    membership.club?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    membership.club?.description?.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredUserClubs = userClubs.filter(
+    (membership) =>
+      membership.club?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      membership.club?.description?.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
     <MainLayout>
       <Container maxWidth="lg">
-        <MotionBox 
-          initial="hidden"
-          animate="visible"
-          variants={fadeInUp}
-          sx={{ mb: 4 }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <MotionTypography 
-              variant="h4" 
+        <MotionBox initial="hidden" animate="visible" variants={fadeInUp} sx={{ mb: 4 }}>
+          <Box
+            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}
+          >
+            <MotionTypography
+              variant="h4"
               fontWeight="bold"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -71,25 +67,25 @@ export default function ClubPage() {
             >
               Clubs
             </MotionTypography>
-            <MotionButton 
-              variant="contained" 
+            <MotionButton
+              variant="contained"
               startIcon={<AddIcon />}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              sx={{ 
+              sx={{
                 borderRadius: 2,
-                bgcolor: '#2da58e',
+                bgcolor: 'primary.main',
                 '&:hover': {
-                  bgcolor: '#1b7d6b',
-                }
+                  bgcolor: 'primary.dark',
+                },
               }}
               onClick={() => setCreateOpen(true)}
             >
               Create Club
             </MotionButton>
           </Box>
-          <MotionTypography 
-            variant="body1" 
+          <MotionTypography
+            variant="body1"
             color="text.secondary"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -100,35 +96,37 @@ export default function ClubPage() {
         </MotionBox>
 
         <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="xs" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#2da58e', color: '#fff', fontWeight: 600, pb: 1 }}>Create Club</DialogTitle>
+          <DialogTitle sx={{ bgcolor: 'primary.main', color: '#fff', fontWeight: 600, pb: 1 }}>
+            Create Club
+          </DialogTitle>
           <DialogContent sx={{ pt: 2 }}>
-            <CreateClubForm onSuccess={() => { setCreateOpen(false); window.location.reload(); }} />
+            <CreateClubForm
+              onSuccess={() => {
+                setCreateOpen(false);
+                window.location.reload();
+              }}
+            />
           </DialogContent>
         </Dialog>
 
         {/* Tabs */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 4 }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.4 }}
         >
-          <Tabs 
+          <Tabs
             value={currentTab}
             onChange={(e, newValue) => setCurrentTab(newValue)}
-            TabIndicatorProps={{
-              style: {
-                backgroundColor: '#2da58e',
-              }
-            }}
             sx={{
               '& .MuiTab-root': {
                 color: 'text.secondary',
                 '&.Mui-selected': {
-                  color: '#2da58e',
-                  fontWeight: 600
-                }
-              }
+                  color: 'primary.main',
+                  fontWeight: 600,
+                },
+              },
             }}
           >
             <Tab label="Discover" />
@@ -138,7 +136,7 @@ export default function ClubPage() {
         </MotionBox>
 
         {/* Search */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 4 }}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -156,30 +154,30 @@ export default function ClubPage() {
                 </InputAdornment>
               ),
             }}
-            sx={{ 
+            sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: 2,
-              }
+              },
             }}
           />
         </MotionBox>
 
         {/* Tab Content */}
         {currentTab === 0 && (
-          <MotionBox 
+          <MotionBox
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            sx={{ 
-              display: 'grid', 
-              gridTemplateColumns: { 
-                xs: '1fr', 
-                sm: 'repeat(2, 1fr)', 
-                md: 'repeat(3, 1fr)' 
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(2, 1fr)',
+                md: 'repeat(3, 1fr)',
               },
               gridAutoRows: '1fr', // Force equal row heights
               gap: 3,
-              pb: 5
+              pb: 5,
             }}
           >
             {loading && <Typography>Loading...</Typography>}
@@ -190,17 +188,19 @@ export default function ClubPage() {
                   No clubs found
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {searchTerm ? 'Try adjusting your search terms' : 'Be the first to create a club!'}
+                  {searchTerm
+                    ? 'Try adjusting your search terms'
+                    : 'Be the first to create a club!'}
                 </Typography>
               </Box>
             )}
             {filteredClubs.map((club) => (
               <Box
                 key={club.id}
-                sx={{ 
+                sx={{
                   display: 'flex',
                   flexDirection: 'column',
-                  height: '100%'
+                  height: '100%',
                 }}
               >
                 <ClubCard club={club} />
@@ -211,20 +211,20 @@ export default function ClubPage() {
 
         {/* My Clubs Tab */}
         {currentTab === 1 && (
-          <MotionBox 
+          <MotionBox
             variants={containerVariants}
             initial="hidden"
             animate="visible"
-            sx={{ 
-              display: 'grid', 
-              gridTemplateColumns: { 
-                xs: '1fr', 
-                sm: 'repeat(2, 1fr)', 
-                md: 'repeat(3, 1fr)' 
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(2, 1fr)',
+                md: 'repeat(3, 1fr)',
               },
               gridAutoRows: '1fr', // Force equal row heights
               gap: 3,
-              pb: 5
+              pb: 5,
             }}
           >
             {userLoading && <Typography>Loading your clubs...</Typography>}
@@ -232,22 +232,24 @@ export default function ClubPage() {
             {!userLoading && !userError && filteredUserClubs.length === 0 && (
               <Box sx={{ gridColumn: '1 / -1', textAlign: 'center', py: 6 }}>
                 <Typography variant="h6" color="text.secondary" gutterBottom>
-                  {searchTerm ? 'No matching clubs found' : 'You haven\'t joined any clubs yet'}
+                  {searchTerm ? 'No matching clubs found' : "You haven't joined any clubs yet"}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" gutterBottom>
-                  {searchTerm ? 'Try adjusting your search terms' : 'Join clubs to connect with the community and share your fitness journey'}
+                  {searchTerm
+                    ? 'Try adjusting your search terms'
+                    : 'Join clubs to connect with the community and share your fitness journey'}
                 </Typography>
                 {!searchTerm && (
-                  <MotionButton 
-                    variant="outlined" 
-                    sx={{ 
+                  <MotionButton
+                    variant="outlined"
+                    sx={{
                       mt: 2,
-                      borderColor: '#2da58e',
-                      color: '#2da58e',
+                      borderColor: 'primary.main',
+                      color: 'primary.main',
                       '&:hover': {
-                        borderColor: '#1b7d6b',
-                        bgcolor: 'rgba(45, 165, 142, 0.04)'
-                      }
+                        borderColor: 'primary.dark',
+                        bgcolor: 'rgba(47, 114, 98, 0.04)',
+                      },
                     }}
                     onClick={() => setCurrentTab(0)}
                   >
@@ -256,28 +258,29 @@ export default function ClubPage() {
                 )}
               </Box>
             )}
-            {filteredUserClubs.map((membership) => (
-              membership.club && (
-                <Box
-                  key={membership.id}
-                  sx={{ 
-                    display: 'flex',
-                    flexDirection: 'column',
-                    height: '100%'
-                  }}
-                >
-                  <ClubCard 
-                    club={membership.club} 
-                    userMembership={membership}
-                    showMembershipActions={true}
-                    onMembershipChange={() => {
-                      // Refresh the user clubs data
-                      window.location.reload();
+            {filteredUserClubs.map(
+              (membership) =>
+                membership.club && (
+                  <Box
+                    key={membership.id}
+                    sx={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      height: '100%',
                     }}
-                  />
-                </Box>
-              )
-            ))}
+                  >
+                    <ClubCard
+                      club={membership.club}
+                      userMembership={membership}
+                      showMembershipActions={true}
+                      onMembershipChange={() => {
+                        // Refresh the user clubs data
+                        window.location.reload();
+                      }}
+                    />
+                  </Box>
+                ),
+            )}
           </MotionBox>
         )}
       </Container>

@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Container, 
-  Typography, 
-  Box, 
-  Grid, 
-  Card, 
-  CardContent, 
-  Button, 
-  TextField, 
-  MenuItem, 
+import {
+  Container,
+  Typography,
+  Box,
+  Grid,
+  Card,
+  CardContent,
+  Button,
+  TextField,
+  MenuItem,
   InputAdornment,
   Divider,
   IconButton,
@@ -37,26 +37,30 @@ export default function ActivitiesPage() {
   const [sortOrder, setSortOrder] = useState('newest');
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  
+
   // Only fetch activities if user is logged in
-  const { activities, loading: activitiesLoading, error: activitiesError } = useActivities(user?.id);
+  const {
+    activities,
+    loading: activitiesLoading,
+    error: activitiesError,
+  } = useActivities(user?.id);
 
   const loading = userLoading || activitiesLoading || sessionStatus === 'loading';
   const error = userError || activitiesError;
-  
+
   // Determine authenticated state
   const isAuthenticated = !!session?.user || !!user;
 
   const filteredActivities = activities
-    .filter(activity => {
+    .filter((activity) => {
       // Filter by type
       if (activityType !== 'all' && activity.type !== activityType) return false;
-      
+
       // Filter by search query (name or notes)
       if (searchQuery && !activity.name.toLowerCase().includes(searchQuery.toLowerCase())) {
         return false;
       }
-      
+
       return true;
     })
     .sort((a, b) => {
@@ -75,15 +79,15 @@ export default function ActivitiesPage() {
           <Typography variant="h4" component="h1" fontWeight="bold">
             My Activities
           </Typography>
-          <Button 
-            variant="contained" 
-            color="primary" 
+          <Button
+            variant="contained"
+            color="primary"
             startIcon={<AddIcon />}
             onClick={() => setIsCreateDialogOpen(true)}
             disabled={loading || !isAuthenticated}
-            sx={{ 
-              backgroundColor: '#2da58e', 
-              '&:hover': { backgroundColor: '#1a8a73' } 
+            sx={{
+              backgroundColor: 'primary.main',
+              '&:hover': { backgroundColor: 'primary.dark' },
             }}
           >
             Add Activity
@@ -126,9 +130,9 @@ export default function ActivitiesPage() {
                     />
                   </Grid>
                   <Grid size={{ xs: 6, md: 3 }}>
-                    <Button 
-                      fullWidth 
-                      startIcon={<FilterListIcon />} 
+                    <Button
+                      fullWidth
+                      startIcon={<FilterListIcon />}
                       variant="outlined"
                       onClick={() => setShowFilters(!showFilters)}
                     >
@@ -176,7 +180,6 @@ export default function ActivitiesPage() {
                           <MenuItem value="cycle">Cycling</MenuItem>
                           <MenuItem value="hike">Hiking</MenuItem>
                           <MenuItem value="workout">Workout</MenuItem>
-                          
                         </TextField>
                       </Grid>
                     </Grid>
@@ -185,29 +188,29 @@ export default function ActivitiesPage() {
               </CardContent>
             </Card>
 
-            <ActivityList 
-              activities={filteredActivities} 
-              loading={loading} 
-              error={error} 
+            <ActivityList
+              activities={filteredActivities}
+              loading={loading}
+              error={error}
               showSocial={true}
               userId={user?.id}
             />
           </>
         )}
 
-        <CreateActivityDialog 
-          open={isCreateDialogOpen} 
-          onClose={() => setIsCreateDialogOpen(false)} 
+        <CreateActivityDialog
+          open={isCreateDialogOpen}
+          onClose={() => setIsCreateDialogOpen(false)}
         />
 
         {/* Mobile FAB for adding activity */}
         <Box sx={{ position: 'fixed', bottom: 20, right: 20, display: { sm: 'none' } }}>
-          <Fab 
-            color="primary" 
+          <Fab
+            color="primary"
             aria-label="add activity"
             onClick={() => setIsCreateDialogOpen(true)}
             disabled={loading || !isAuthenticated}
-            sx={{ backgroundColor: '#2da58e', '&:hover': { backgroundColor: '#1a8a73' } }}
+            sx={{ backgroundColor: 'primary.main', '&:hover': { backgroundColor: 'primary.dark' } }}
           >
             <AddIcon />
           </Fab>
@@ -215,4 +218,4 @@ export default function ActivitiesPage() {
       </Container>
     </MainLayout>
   );
-} 
+}

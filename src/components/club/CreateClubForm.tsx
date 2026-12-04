@@ -12,13 +12,13 @@ import {
   CircularProgress,
   Divider,
   IconButton,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
 import {
   PhotoCamera as PhotoCameraIcon,
   Group as GroupIcon,
   Lock as LockIcon,
-  Public as PublicIcon
+  Public as PublicIcon,
 } from '@mui/icons-material';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
@@ -86,7 +86,7 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
         description,
         isPrivate,
         backgroundImageUrl,
-        creatorId: userId
+        creatorId: userId,
       });
 
       if (error) throw new Error(error);
@@ -108,77 +108,82 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
   return (
     <>
       {/* Cover Image Section */}
-      <Box sx={{ position: 'relative', height: 240, bgcolor: '#f0f9f6' }}>
-    <Image
-      src={imagePreview || '/images/club-wallpaper-placeholder.png'}
-      alt="Club Cover"
-      // Full width and height
-      fill
-      style={{
-        width: '100%',
-        height: '100%',
-        objectFit: 'cover',
-        filter: imagePreview ? 'none' : 'opacity(0.7)'
-      }}
-      priority
-    />
+      <Box sx={{ position: 'relative', height: 240, bgcolor: 'brand.tint' }}>
+        <Image
+          src={imagePreview || '/images/club-wallpaper-placeholder.png'}
+          alt="Club Cover"
+          // Full width and height
+          fill
+          style={{
+            width: '100%',
+            height: '100%',
+            objectFit: 'cover',
+            filter: imagePreview ? 'none' : 'opacity(0.7)',
+          }}
+          priority
+        />
 
-{/* Upload Button Overlay */ }
-<Box sx={{
-  position: 'absolute',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  background: imagePreview ? 'rgba(0,0,0,0.3)' : 'rgba(45, 165, 142, 0.1)',
-  opacity: imagePreview ? 0 : 1,
-  transition: 'opacity 0.3s ease',
-  '&:hover': { opacity: 1 }
-}}>
-  <label htmlFor="club-bg-upload" style={{ cursor: 'pointer' }}>
-    <Input
-      id="club-bg-upload"
-      type="file"
-      inputProps={{ accept: 'image/*' }}
-      onChange={handleImageChange}
-      sx={{ display: 'none' }}
-    />
-    <Tooltip title="Upload cover image" placement="top">
-      <IconButton
-        component="span"
-        sx={{
-          bgcolor: 'rgba(255,255,255,0.9)',
-          color: '#2da58e',
-          '&:hover': { bgcolor: 'white', transform: 'scale(1.05)' },
-          transition: 'all 0.2s ease',
-          boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-        }}
-      >
-        {uploading ? (
-          <CircularProgress size={24} sx={{ color: '#2da58e' }} />
-        ) : (
-          <PhotoCameraIcon />
-        )}
-      </IconButton>
-    </Tooltip>
-  </label>
-</Box>
+        {/* Upload Button Overlay */}
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: imagePreview ? 'rgba(0,0,0,0.3)' : 'rgba(47, 114, 98, 0.1)',
+            opacity: imagePreview ? 0 : 1,
+            transition: 'opacity 0.3s ease',
+            '&:hover': { opacity: 1 },
+          }}
+        >
+          <label htmlFor="club-bg-upload" style={{ cursor: 'pointer' }}>
+            <Input
+              id="club-bg-upload"
+              type="file"
+              inputProps={{ accept: 'image/*' }}
+              onChange={handleImageChange}
+              sx={{ display: 'none' }}
+            />
+            <Tooltip title="Upload cover image" placement="top">
+              <IconButton
+                component="span"
+                sx={{
+                  bgcolor: 'rgba(255,255,255,0.9)',
+                  color: 'primary.main',
+                  '&:hover': { bgcolor: 'white', transform: 'scale(1.05)' },
+                  transition: 'all 0.2s ease',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                }}
+              >
+                {uploading ? (
+                  <CircularProgress size={24} sx={{ color: 'primary.main' }} />
+                ) : (
+                  <PhotoCameraIcon />
+                )}
+              </IconButton>
+            </Tooltip>
+          </label>
+        </Box>
       </Box>
 
       {/* Form Content */}
       <Box sx={{ p: 3 }}>
         <Stack spacing={3}>
           {/* Required Fields Notice */}
-          <Box sx={{
-            bgcolor: '#f0f9f6',
-            p: 2,
-            borderRadius: 2,
-            border: '1px solid #e0f2e9'
-          }}>
-            <Typography variant="body2" sx={{ color: '#1d8b73', fontWeight: 500 }}>
+          <Box
+            sx={{
+              bgcolor: 'brand.tint',
+              p: 2,
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            <Typography variant="body2" sx={{ color: 'primary.dark', fontWeight: 500 }}>
               * Required fields
             </Typography>
           </Box>
@@ -187,11 +192,14 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
           <TextField
             label={
               <Box component="span">
-                Club Name <Box component="span" sx={{ color: '#d32f2f' }}>*</Box>
+                Club Name{' '}
+                <Box component="span" sx={{ color: 'error.main' }}>
+                  *
+                </Box>
               </Box>
             }
             value={name}
-            onChange={e => setName(e.target.value)}
+            onChange={(e) => setName(e.target.value)}
             fullWidth
             required
             variant="outlined"
@@ -200,10 +208,10 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
             helperText={!name && name !== '' ? 'Club name is required' : ''}
             sx={{
               '& .MuiOutlinedInput-root': {
-                '&:hover fieldset': { borderColor: '#2da58e' },
-                '&.Mui-focused fieldset': { borderColor: '#2da58e' }
+                '&:hover fieldset': { borderColor: 'primary.main' },
+                '&.Mui-focused fieldset': { borderColor: 'primary.main' },
               },
-              '& .MuiInputLabel-root.Mui-focused': { color: '#2da58e' }
+              '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
             }}
           />
 
@@ -211,11 +219,14 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
           <TextField
             label={
               <Box component="span">
-                Description <Box component="span" sx={{ color: '#d32f2f' }}>*</Box>
+                Description{' '}
+                <Box component="span" sx={{ color: 'error.main' }}>
+                  *
+                </Box>
               </Box>
             }
             value={description}
-            onChange={e => setDescription(e.target.value)}
+            onChange={(e) => setDescription(e.target.value)}
             fullWidth
             required
             multiline
@@ -223,37 +234,46 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
             variant="outlined"
             placeholder="Describe your club's purpose and activities"
             error={!description && description !== ''}
-            helperText={!description && description !== '' ? 'Description is required' : 'Tell members what your club is about'}
+            helperText={
+              !description && description !== ''
+                ? 'Description is required'
+                : 'Tell members what your club is about'
+            }
             sx={{
               '& .MuiOutlinedInput-root': {
-                '&:hover fieldset': { borderColor: '#2da58e' },
-                '&.Mui-focused fieldset': { borderColor: '#2da58e' }
+                '&:hover fieldset': { borderColor: 'primary.main' },
+                '&.Mui-focused fieldset': { borderColor: 'primary.main' },
               },
-              '& .MuiInputLabel-root.Mui-focused': { color: '#2da58e' }
+              '& .MuiInputLabel-root.Mui-focused': { color: 'primary.main' },
             }}
           />
 
-          <Divider sx={{ borderColor: '#e0f2e9' }} />
+          <Divider sx={{ borderColor: 'divider' }} />
 
           {/* Privacy Setting */}
           <Box>
-            <Typography variant="subtitle2" sx={{ mb: 2, color: '#1d8b73', fontWeight: 600 }}>
+            <Typography variant="subtitle2" sx={{ mb: 2, color: 'primary.dark', fontWeight: 600 }}>
               Privacy Settings
             </Typography>
-            <Box sx={{
-              border: '1px solid #e0f2e9',
-              borderRadius: 2,
-              p: 2,
-              bgcolor: isPrivate ? '#fef7f0' : '#f0f9f6'
-            }}>
+            <Box
+              sx={{
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: 2,
+                p: 2,
+                bgcolor: isPrivate ? 'warning.light' : 'brand.tint',
+              }}
+            >
               <FormControlLabel
                 control={
                   <Switch
                     checked={isPrivate}
-                    onChange={event => setIsPrivate(event.target.checked)}
+                    onChange={(event) => setIsPrivate(event.target.checked)}
                     sx={{
-                      '& .MuiSwitch-switchBase.Mui-checked': { color: '#2da58e' },
-                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { bgcolor: '#2da58e' }
+                      '& .MuiSwitch-switchBase.Mui-checked': { color: 'primary.main' },
+                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                        bgcolor: 'primary.main',
+                      },
                     }}
                   />
                 }
@@ -264,11 +284,11 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
                       <Typography variant="body2" sx={{ fontWeight: 500 }}>
                         {isPrivate ? 'Private Club' : 'Public Club'}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-                        {isPrivate
-                          ? 'Members need approval to join'
-                          : 'Anyone can join instantly'
-                        }
+                      <Typography
+                        variant="caption"
+                        sx={{ color: 'text.secondary', display: 'block' }}
+                      >
+                        {isPrivate ? 'Members need approval to join' : 'Anyone can join instantly'}
                       </Typography>
                     </Box>
                   </Box>
@@ -286,25 +306,25 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
             size="large"
             fullWidth
             sx={{
-              bgcolor: '#2da58e',
+              bgcolor: 'primary.main',
               color: 'white',
               py: 1.5,
               borderRadius: 2,
               textTransform: 'none',
               fontSize: '1rem',
               fontWeight: 600,
-              boxShadow: '0 4px 12px rgba(45, 165, 142, 0.3)',
+              boxShadow: '0 4px 12px rgba(47, 114, 98, 0.3)',
               '&:hover': {
-                bgcolor: '#1d8b73',
-                boxShadow: '0 6px 16px rgba(45, 165, 142, 0.4)',
-                transform: 'translateY(-1px)'
+                bgcolor: 'primary.dark',
+                boxShadow: '0 6px 16px rgba(47, 114, 98, 0.4)',
+                transform: 'translateY(-1px)',
               },
               '&:disabled': {
-                bgcolor: '#e0e0e0',
-                color: '#9e9e9e',
-                boxShadow: 'none'
+                bgcolor: 'divider',
+                color: 'text.disabled',
+                boxShadow: 'none',
               },
-              transition: 'all 0.2s ease'
+              transition: 'all 0.2s ease',
             }}
           >
             {loading ? (
@@ -323,7 +343,7 @@ export default function CreateClubForm({ onSuccess }: CreateClubFormProps) {
             sx={{
               textAlign: 'center',
               color: 'text.secondary',
-              px: 2
+              px: 2,
             }}
           >
             By creating a club, you become the admin and can manage members and settings.

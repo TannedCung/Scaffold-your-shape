@@ -1,20 +1,20 @@
-"use client";
+'use client';
 import type { Profile } from '@/types';
 import { profileApi } from '@/lib/api';
 import React, { useState, useEffect } from 'react';
-import { 
-  Box, 
-  Button, 
-  TextField, 
-  Stack, 
-  Typography, 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
+import {
+  Box,
+  Button,
+  TextField,
+  Stack,
+  Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
   DialogActions,
   IconButton,
   CircularProgress,
-  Alert
+  Alert,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 
@@ -32,7 +32,12 @@ interface EditProfileFormProps {
   onSave?: () => void;
 }
 
-export default function EditProfileForm({ profile, open = false, onClose, onSave }: EditProfileFormProps) {
+export default function EditProfileForm({
+  profile,
+  open = false,
+  onClose,
+  onSave,
+}: EditProfileFormProps) {
   const [name, setName] = useState(profile?.name || '');
   const [bio, setBio] = useState(profile?.bio || '');
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url || '');
@@ -59,27 +64,27 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
 
   const handleSave = async () => {
     if (!profile?.id) {
-      setError("Cannot save: profile ID is missing");
+      setError('Cannot save: profile ID is missing');
       return;
     }
 
     setLoading(true);
     setError(null);
     setSuccess(false);
-    
+
     try {
-      const { error } = await profileApi.update({ 
-        name, 
-        bio, 
+      const { error } = await profileApi.update({
+        name,
+        bio,
         avatar_url: avatarUrl,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       });
-      
+
       if (error) throw new Error(error);
-      
+
       setSuccess(true);
       if (onSave) onSave();
-      
+
       // Auto close after successful save
       setTimeout(() => {
         if (onClose) onClose();
@@ -94,8 +99,8 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
   // Render as a modal dialog if open prop is provided
   if (open !== undefined) {
     return (
-      <Dialog 
-        open={open} 
+      <Dialog
+        open={open}
         onClose={loading ? undefined : onClose}
         maxWidth="sm"
         fullWidth
@@ -103,24 +108,24 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
           sx: {
             borderRadius: 2,
             overflow: 'hidden',
-          }
+          },
         }}
       >
         <DialogTitle
-          sx={{ 
-            bgcolor: '#2da58e',
+          sx={{
+            bgcolor: 'primary.main',
             color: 'white',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            p: 2
+            p: 2,
           }}
         >
           <Typography variant="h6">Edit Profile</Typography>
-          <IconButton 
-            edge="end" 
-            color="inherit" 
-            onClick={onClose} 
+          <IconButton
+            edge="end"
+            color="inherit"
+            onClick={onClose}
             disabled={loading}
             aria-label="close"
           >
@@ -140,30 +145,30 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
           )}
 
           <Stack spacing={3} sx={{ mt: 1 }}>
-            <TextField 
-              label="Name" 
-              value={name} 
-              onChange={e => setName(e.target.value)} 
-              fullWidth 
+            <TextField
+              label="Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              fullWidth
               variant="outlined"
             />
-            
-            <TextField 
-              label="Avatar URL" 
-              value={avatarUrl} 
-              onChange={e => setAvatarUrl(e.target.value)} 
-              fullWidth 
+
+            <TextField
+              label="Avatar URL"
+              value={avatarUrl}
+              onChange={(e) => setAvatarUrl(e.target.value)}
+              fullWidth
               variant="outlined"
               placeholder="https://example.com/your-image.jpg"
               helperText="Enter the URL to your profile picture"
             />
-            
-            <TextField 
-              label="Bio" 
-              value={bio} 
-              onChange={e => setBio(e.target.value)} 
-              fullWidth 
-              multiline 
+
+            <TextField
+              label="Bio"
+              value={bio}
+              onChange={(e) => setBio(e.target.value)}
+              fullWidth
+              multiline
               rows={4}
               variant="outlined"
               placeholder="Tell us about yourself and your fitness journey"
@@ -171,10 +176,7 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
           </Stack>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}>
-          <Button
-            onClick={onClose}
-            disabled={loading}
-          >
+          <Button onClick={onClose} disabled={loading}>
             Cancel
           </Button>
           <Button
@@ -182,11 +184,11 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
             variant="contained"
             disabled={loading || !name}
             startIcon={loading ? <CircularProgress size={20} /> : null}
-            sx={{ 
-              bgcolor: '#2da58e', 
-              '&:hover': { 
-                bgcolor: '#1a8a73' 
-              } 
+            sx={{
+              bgcolor: 'primary.main',
+              '&:hover': {
+                bgcolor: 'primary.dark',
+              },
             }}
           >
             {loading ? 'Saving...' : 'Save Changes'}
@@ -198,17 +200,55 @@ export default function EditProfileForm({ profile, open = false, onClose, onSave
 
   // Render as a regular component (for backwards compatibility)
   return (
-    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, boxShadow: 0, border: '1px solid #e0e0e0', maxWidth: 400 }}>
-      <Typography variant="h6" sx={{ color: '#2da58e', mb: 2 }}>Edit Profile</Typography>
+    <Box
+      sx={{
+        p: 2,
+        bgcolor: 'brand.well',
+        borderRadius: 2,
+        boxShadow: 0,
+        border: '1px solid',
+        borderColor: 'divider',
+        maxWidth: 400,
+      }}
+    >
+      <Typography variant="h6" sx={{ color: 'primary.main', mb: 2 }}>
+        Edit Profile
+      </Typography>
       <Stack spacing={2}>
-        <TextField label="Name" value={name} onChange={e => setName(e.target.value)} size="small" fullWidth />
-        <TextField label="Bio" value={bio} onChange={e => setBio(e.target.value)} size="small" fullWidth multiline minRows={2} />
-        <TextField label="Avatar URL" value={avatarUrl} onChange={e => setAvatarUrl(e.target.value)} size="small" fullWidth />
-        <Button 
-          onClick={handleSave} 
-          disabled={loading || !name} 
-          variant="contained" 
-          sx={{ bgcolor: '#2da58e', color: '#fff', ':hover': { bgcolor: '#22796a' }, borderRadius: 1, textTransform: 'none' }}
+        <TextField
+          label="Name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          size="small"
+          fullWidth
+        />
+        <TextField
+          label="Bio"
+          value={bio}
+          onChange={(e) => setBio(e.target.value)}
+          size="small"
+          fullWidth
+          multiline
+          minRows={2}
+        />
+        <TextField
+          label="Avatar URL"
+          value={avatarUrl}
+          onChange={(e) => setAvatarUrl(e.target.value)}
+          size="small"
+          fullWidth
+        />
+        <Button
+          onClick={handleSave}
+          disabled={loading || !name}
+          variant="contained"
+          sx={{
+            bgcolor: 'primary.main',
+            color: '#fff',
+            ':hover': { bgcolor: 'primary.dark' },
+            borderRadius: 1,
+            textTransform: 'none',
+          }}
         >
           {loading ? 'Saving...' : 'Save'}
         </Button>

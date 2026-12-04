@@ -1,16 +1,16 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
-  Button, 
-  TextField, 
-  Stack, 
-  Typography, 
-  MenuItem, 
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  Stack,
+  Typography,
+  MenuItem,
   Box,
   InputAdornment,
   IconButton,
@@ -20,7 +20,7 @@ import {
   Tab,
   FormControl,
   InputLabel,
-  Select
+  Select,
 } from '@mui/material';
 import { createActivity } from '@/services/activityService';
 import CloseIcon from '@mui/icons-material/Close';
@@ -28,7 +28,11 @@ import { useUser } from '@/hooks/useUser';
 import { useSession } from 'next-auth/react';
 import { SportType, SportUnitMap, SportIconMap } from '@/types';
 import { useSnackbar } from '@/contexts/SnackbarProvider';
-import { getPrimaryUnit, getValidUnitsForActivity, isValidUnitForActivity } from '@/constants/activityNormalization';
+import {
+  getPrimaryUnit,
+  getValidUnitsForActivity,
+  isValidUnitForActivity,
+} from '@/constants/activityNormalization';
 
 interface TabPanelProps {
   children?: React.ReactNode;
@@ -47,11 +51,7 @@ function TabPanel(props: TabPanelProps) {
       aria-labelledby={`simple-tab-${index}`}
       {...other}
     >
-      {value === index && (
-        <Box sx={{ pt: 2 }}>
-          {children}
-        </Box>
-      )}
+      {value === index && <Box sx={{ pt: 2 }}>{children}</Box>}
     </div>
   );
 }
@@ -83,17 +83,17 @@ const getAllUnitOptions = () => [
 const getValidUnitsForType = (activityType: string): Array<{ value: string; label: string }> => {
   const validUnits = getValidUnitsForActivity(activityType);
   const allOptions = getAllUnitOptions();
-  return allOptions.filter(option => validUnits.includes(option.value));
+  return allOptions.filter((option) => validUnits.includes(option.value));
 };
 
 // Get primary unit info for an activity type
 const getPrimaryUnitInfo = (activityType: string): { unit: string; label: string } => {
   const primaryUnit = getPrimaryUnit(activityType);
   const allOptions = getAllUnitOptions();
-  const unitOption = allOptions.find(option => option.value === primaryUnit);
+  const unitOption = allOptions.find((option) => option.value === primaryUnit);
   return {
     unit: primaryUnit,
-    label: unitOption?.label || primaryUnit
+    label: unitOption?.label || primaryUnit,
   };
 };
 
@@ -102,33 +102,33 @@ const formatActivityType = (type: string): string => {
   return type.replace(/([A-Z])/g, ' $1').trim(); // Add spaces before capital letters
 };
 
-export default function CreateActivityDialog({ 
-  open, 
-  onClose, 
-  onSuccess 
-}: { 
-  open: boolean, 
-  onClose: () => void,
-  onSuccess?: () => void 
+export default function CreateActivityDialog({
+  open,
+  onClose,
+  onSuccess,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSuccess?: () => void;
 }) {
   const { data: session, status: sessionStatus } = useSession();
   const { user, loading: userLoading } = useUser();
   const { showSuccess, showError } = useSnackbar();
   const [tabValue, setTabValue] = useState(0);
-  
+
   // Basic activity fields
   const [type, setType] = useState<SportType>(SportType.Run);
   const [name, setName] = useState('');
   const [value, setValue] = useState('');
   const [unit, setUnit] = useState(SportUnitMap[SportType.Run]);
   const [date, setDate] = useState(new Date().toISOString().substring(0, 16));
-  
+
   // Update unit when activity type changes
   useEffect(() => {
     const primaryUnit = getPrimaryUnit(type);
     setUnit(primaryUnit);
   }, [type]);
-  
+
   // Get valid units for current activity type
   const validUnits = getValidUnitsForActivity(type);
   const unitOptions = [
@@ -139,14 +139,14 @@ export default function CreateActivityDialog({
     { value: 'hours', label: 'Hours' },
     { value: 'reps', label: 'Repetitions' },
     { value: 'calories', label: 'Calories' },
-  ].filter(option => validUnits.includes(option.value));
-  
+  ].filter((option) => validUnits.includes(option.value));
+
   const primaryUnitInfo = getPrimaryUnit(type);
-  
+
   // Advanced fields (optional)
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
-  
+
   const [loading, setLoading] = useState(false);
 
   // Combined authentication check
@@ -179,25 +179,25 @@ export default function CreateActivityDialog({
       showError('You must be logged in to create an activity');
       return;
     }
-    
+
     if (isAuthLoading) {
       showError('Please wait while we verify your login status...');
       return;
     }
-    
+
     // Get user ID from either session or user object
     // NextAuth ID is in session?.user?.id
     // Supabase user ID is in user?.id
     const userId = session?.user?.id || user?.id;
-    
+
     if (!userId) {
       console.error('Missing user ID:', { session, user });
       showError('Unable to determine your user ID. Please try refreshing the page.');
       return;
     }
-    
+
     setLoading(true);
-    
+
     try {
       await createActivity({
         userId,
@@ -209,7 +209,7 @@ export default function CreateActivityDialog({
         location,
         notes: description,
       });
-      
+
       showSuccess('Activity added successfully!');
       onSuccess?.(); // Optional callback for parent component
       handleClose();
@@ -228,41 +228,43 @@ export default function CreateActivityDialog({
   const isFormValid = type && date && value && !isNaN(parseFloat(value)) && parseFloat(value) > 0;
 
   return (
-    <Dialog 
-      open={open} 
-      onClose={loading ? undefined : handleClose} 
-      maxWidth="sm" 
+    <Dialog
+      open={open}
+      onClose={loading ? undefined : handleClose}
+      maxWidth="sm"
       fullWidth
       PaperProps={{
         sx: {
           borderRadius: 2,
           overflow: 'hidden',
-        }
+        },
       }}
     >
-      <DialogTitle sx={{ 
-        bgcolor: '#2da58e',
-        color: 'white',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        p: 2,
-      }}>
+      <DialogTitle
+        sx={{
+          bgcolor: 'primary.main',
+          color: 'white',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          p: 2,
+        }}
+      >
         <Typography variant="h6" component="div">
           Add New Activity
         </Typography>
-        <IconButton 
-          edge="end" 
-          color="inherit" 
-          onClick={handleClose} 
+        <IconButton
+          edge="end"
+          color="inherit"
+          onClick={handleClose}
           disabled={loading}
           aria-label="close"
         >
           <CloseIcon />
         </IconButton>
       </DialogTitle>
-      <Tabs 
-        value={tabValue} 
+      <Tabs
+        value={tabValue}
         onChange={handleTabChange}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
         centered
@@ -290,7 +292,9 @@ export default function CreateActivityDialog({
                   return (
                     <MenuItem key={type} value={type}>
                       <Box sx={{ display: 'flex', alignItems: 'center' }}>
-                        {React.createElement(IconComponent, { sx: { mr: 1, color: 'text.secondary' } })}
+                        {React.createElement(IconComponent, {
+                          sx: { mr: 1, color: 'text.secondary' },
+                        })}
                         {formatActivityType(type)}
                       </Box>
                     </MenuItem>
@@ -298,7 +302,7 @@ export default function CreateActivityDialog({
                 })}
               </Select>
             </FormControl>
-            
+
             <TextField
               label="Name (optional)"
               value={name}
@@ -306,7 +310,7 @@ export default function CreateActivityDialog({
               placeholder={type ? `${type.charAt(0).toUpperCase() + type.slice(1)}` : ''}
               fullWidth
             />
-            
+
             <Box sx={{ display: 'flex', gap: 2 }}>
               <TextField
                 label="Value"
@@ -317,7 +321,7 @@ export default function CreateActivityDialog({
                 required
                 inputProps={{ min: 0, step: 'any' }}
               />
-              
+
               <TextField
                 select
                 label="Unit"
@@ -333,7 +337,7 @@ export default function CreateActivityDialog({
                 ))}
               </TextField>
             </Box>
-            
+
             <TextField
               label="Date & Time"
               type="datetime-local"
@@ -347,7 +351,7 @@ export default function CreateActivityDialog({
             />
           </Stack>
         </TabPanel>
-        
+
         <TabPanel value={tabValue} index={1}>
           <Stack spacing={2}>
             <TextField
@@ -358,7 +362,7 @@ export default function CreateActivityDialog({
               multiline
               rows={3}
             />
-            
+
             <TextField
               label="Location"
               value={location}
@@ -370,22 +374,19 @@ export default function CreateActivityDialog({
         </TabPanel>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button 
-          onClick={handleClose} 
-          disabled={loading}
-        >
+        <Button onClick={handleClose} disabled={loading}>
           Cancel
         </Button>
-        <Button 
-          onClick={handleCreate} 
-          variant="contained" 
+        <Button
+          onClick={handleCreate}
+          variant="contained"
           disabled={loading || !isFormValid}
           startIcon={loading ? <CircularProgress size={20} /> : null}
-          sx={{ 
-            bgcolor: '#2da58e', 
-            '&:hover': { 
-              bgcolor: '#1a8a73' 
-            } 
+          sx={{
+            bgcolor: 'primary.main',
+            '&:hover': {
+              bgcolor: 'primary.dark',
+            },
           }}
         >
           {loading ? 'Adding...' : 'Add Activity'}
@@ -393,4 +394,4 @@ export default function CreateActivityDialog({
       </DialogActions>
     </Dialog>
   );
-} 
+}

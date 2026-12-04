@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import { Box, Typography, CircularProgress, IconButton } from '@mui/material';
 import DirectionsRunIcon from '@mui/icons-material/DirectionsRun';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
@@ -28,17 +28,17 @@ export default function ClubHeader({ club }: { club: Club }) {
     if (isR2Url(club.backgroundImageUrl)) {
       setImageLoading(true);
       // If it's a key, not a full URL, extract the key
-      const key = club.backgroundImageUrl!.startsWith('http') 
-        ? club.backgroundImageUrl!.split('/').slice(-2).join('/') 
+      const key = club.backgroundImageUrl!.startsWith('http')
+        ? club.backgroundImageUrl!.split('/').slice(-2).join('/')
         : club.backgroundImageUrl;
-      
+
       fetch('/api/r2/signed-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key }),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (!ignore && data.url) setSignedUrl(data.url);
         })
         .catch(() => {
@@ -77,7 +77,7 @@ export default function ClubHeader({ club }: { club: Club }) {
         minHeight: 180,
         maxHeight: 420,
         position: 'relative',
-        bgcolor: '#e0f7f3',
+        bgcolor: 'brand.tint',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -88,13 +88,15 @@ export default function ClubHeader({ club }: { club: Club }) {
         borderRadius: 3,
         boxShadow: 0,
         border: '1px solid',
-        borderColor: 'rgba(45, 165, 142, 0.1)',
+        borderColor: 'rgba(47, 114, 98, 0.1)',
         overflow: 'hidden',
-        ...(typeof window === 'undefined' ? {} : {
-          '@supports not (aspect-ratio: 21 / 9)': {
-            paddingTop: '42.85%',
-          },
-        }),
+        ...(typeof window === 'undefined'
+          ? {}
+          : {
+              '@supports not (aspect-ratio: 21 / 9)': {
+                paddingTop: '42.85%',
+              },
+            }),
       }}
     >
       {/* Back Button integrated in header */}
@@ -104,39 +106,43 @@ export default function ClubHeader({ club }: { club: Club }) {
           position: 'absolute',
           top: 20,
           left: 20,
-          backgroundColor: 'rgba(45, 165, 142, 0.1)',
-          color: '#2da58e',
+          backgroundColor: 'rgba(47, 114, 98, 0.1)',
+          color: 'primary.main',
           '&:hover': {
-            backgroundColor: 'rgba(45, 165, 142, 0.2)',
+            backgroundColor: 'rgba(47, 114, 98, 0.2)',
           },
-          zIndex: 3
+          zIndex: 3,
         }}
       >
         <ArrowBackIcon />
       </IconButton>
 
       {club.backgroundImageUrl && (
-        <Box sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
-          zIndex: 0,
-          borderRadius: 3,
-          overflow: 'hidden',
-          pointerEvents: 'none',
-        }}>
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            zIndex: 0,
+            borderRadius: 3,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }}
+        >
           {imageLoading ? (
-            <Box sx={{
-              width: '100%',
-              height: '120%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: '#e0f7f3'
-            }}>
-              <CircularProgress size={32} sx={{ color: '#2da58e' }} />
+            <Box
+              sx={{
+                width: '100%',
+                height: '120%',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                bgcolor: 'brand.tint',
+              }}
+            >
+              <CircularProgress size={32} sx={{ color: 'primary.main' }} />
             </Box>
           ) : signedUrl ? (
             <Box
@@ -192,28 +198,50 @@ export default function ClubHeader({ club }: { club: Club }) {
               />
             </Box>
           )}
-          <Box sx={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            bgcolor: 'rgba(45,165,142,0.13)',
-            borderRadius: 3,
-            zIndex: 1,
-          }} />
+          <Box
+            sx={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: '100%',
+              bgcolor: 'rgba(47, 114, 98,0.13)',
+              borderRadius: 3,
+              zIndex: 1,
+            }}
+          />
         </Box>
       )}
-      <Box sx={{ position: 'relative', zIndex: 2, width: '100%', textAlign: 'center', py: { xs: 2, sm: 4 } }}>
-        <DirectionsRunIcon sx={{ fontSize: 60, color: '#2da58e', mb: 1 }} aria-label="Running club icon" />
-        <Typography variant="h3" sx={{ color: '#2da58e', fontWeight: 800, textAlign: 'center', mb: 1 }}>
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 2,
+          width: '100%',
+          textAlign: 'center',
+          py: { xs: 2, sm: 4 },
+        }}
+      >
+        <DirectionsRunIcon
+          sx={{ fontSize: 60, color: 'primary.main', mb: 1 }}
+          aria-label="Running club icon"
+        />
+        <Typography
+          variant="h3"
+          sx={{ color: 'primary.main', fontWeight: 800, textAlign: 'center', mb: 1 }}
+        >
           {club.name}
         </Typography>
-        <Typography variant="subtitle1" sx={{ color: '#24977e', fontWeight: 500, textAlign: 'center', mb: 1 }}>
+        <Typography
+          variant="subtitle1"
+          sx={{ color: 'primary.main', fontWeight: 500, textAlign: 'center', mb: 1 }}
+        >
           Created: {new Date(club.created_at).toLocaleDateString()}
         </Typography>
         <Box sx={{ position: 'absolute', top: 8, right: 16, opacity: 0.12 }}>
-          <EmojiEventsIcon sx={{ fontSize: 100, color: '#2da58e' }} aria-label="Finisher badge background icon" />
+          <EmojiEventsIcon
+            sx={{ fontSize: 100, color: 'primary.main' }}
+            aria-label="Finisher badge background icon"
+          />
         </Box>
       </Box>
     </Box>

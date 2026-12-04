@@ -1,21 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Box, 
-  Typography, 
-  Card, 
-  CardContent, 
-  Button, 
+import {
+  Box,
+  Typography,
+  Card,
+  CardContent,
+  Button,
   Container,
   Skeleton,
-  Alert
+  Alert,
 } from '@mui/material';
 import {
   FitnessCenter as FitnessCenterIcon,
   DirectionsRun as RunIcon,
   Timeline as TimelineIcon,
-  EmojiEvents as ChallengesIcon
+  EmojiEvents as ChallengesIcon,
 } from '@mui/icons-material';
 import StatCard from '@/components/dashboard/StatCard';
 import RecentActivities from '@/components/dashboard/RecentActivities';
@@ -33,7 +33,7 @@ export default function DashboardPage() {
 
   // Filter upcoming challenges (start date in the future)
   const upcomingChallenges = challenges
-    .filter(challenge => new Date(challenge.startDate) > new Date())
+    .filter((challenge) => new Date(challenge.startDate) > new Date())
     .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
     .slice(0, 2);
 
@@ -49,7 +49,7 @@ export default function DashboardPage() {
     const start = new Date(startDate);
     const diffTime = start.getTime() - now.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
+
     if (diffDays === 0) return 'Starts today';
     if (diffDays === 1) return 'Starts tomorrow';
     return `Starts in ${diffDays} days`;
@@ -59,7 +59,7 @@ export default function DashboardPage() {
     <MainLayout>
       <Container maxWidth="lg">
         <Box sx={{ mb: 4 }}>
-          <Typography variant="h4" component="h1" fontWeight="bold" sx={{ mb: 1 }}>
+          <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
             Dashboard
           </Typography>
           <Typography variant="body1" color="text.secondary" gutterBottom>
@@ -77,53 +77,57 @@ export default function DashboardPage() {
           {/* Stats Cards */}
           <Box sx={{ width: { xs: '100%', sm: '50%', lg: '25%' }, px: 1.5, mb: 3 }}>
             {statsLoading ? (
-              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: 2 }} />
+              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: '24px' }} />
             ) : (
-              <StatCard 
-                title="Activities" 
+              <StatCard
+                title="Activities"
                 value={stats.last365DaysActivities.toString()}
-                subtitle="Last 365 days" 
+                subtitle="Last 365 days"
                 icon={<FitnessCenterIcon />}
                 color="primary"
+                tone="forest"
               />
             )}
           </Box>
           <Box sx={{ width: { xs: '100%', sm: '50%', lg: '25%' }, px: 1.5, mb: 3 }}>
             {statsLoading ? (
-              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: 2 }} />
+              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: '24px' }} />
             ) : (
-              <StatCard 
-                title="Distance" 
+              <StatCard
+                title="Distance"
                 value={formatDistance(stats.last365DaysDistance)}
-                subtitle="Last 365 days" 
+                subtitle="Last 365 days"
                 icon={<RunIcon />}
                 color="info"
+                tone="mint"
               />
             )}
           </Box>
           <Box sx={{ width: { xs: '100%', sm: '50%', lg: '25%' }, px: 1.5, mb: 3 }}>
             {statsLoading ? (
-              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: 2 }} />
+              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: '24px' }} />
             ) : (
-              <StatCard 
-                title="Active Days" 
+              <StatCard
+                title="Active Days"
                 value={stats.last365DaysActiveDays.toString()}
-                subtitle="Last 365 days" 
+                subtitle="Last 365 days"
                 icon={<TimelineIcon />}
                 color="success"
+                tone="leaf"
               />
             )}
           </Box>
           <Box sx={{ width: { xs: '100%', sm: '50%', lg: '25%' }, px: 1.5, mb: 3 }}>
             {statsLoading ? (
-              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: 2 }} />
+              <Skeleton variant="rectangular" height={120} sx={{ borderRadius: '24px' }} />
             ) : (
-              <StatCard 
-                title="Challenges" 
+              <StatCard
+                title="Challenges"
                 value={stats.challengesCount.toString()}
-                subtitle="In progress" 
+                subtitle="In progress"
                 icon={<ChallengesIcon />}
                 color="warning"
+                tone="pine"
               />
             )}
           </Box>
@@ -137,38 +141,40 @@ export default function DashboardPage() {
           <Box sx={{ width: { xs: '100%', md: '50%' }, px: 1.5, mb: 3 }}>
             <Card>
               <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    mb: 2,
+                  }}
+                >
                   <Typography variant="h6" sx={{ fontWeight: 600 }}>
                     Upcoming Challenges
                   </Typography>
-                  <Button 
-                    size="small" 
-                    color="primary" 
-                    sx={{ color: '#2da58e' }}
-                    onClick={() => router.push('/challenges')}
-                  >
+                  <Button size="small" color="primary" onClick={() => router.push('/challenges')}>
                     View All
                   </Button>
                 </Box>
-                
+
                 {challengesLoading ? (
                   <Box>
                     {[1, 2].map((i) => (
                       <Box key={i} sx={{ mb: 2 }}>
-                        <Skeleton variant="rectangular" height={80} sx={{ borderRadius: 2 }} />
+                        <Skeleton variant="rectangular" height={80} sx={{ borderRadius: '24px' }} />
                       </Box>
                     ))}
                   </Box>
                 ) : upcomingChallenges.length > 0 ? (
                   upcomingChallenges.map((challenge) => (
-                    <Box 
+                    <Box
                       key={challenge.id}
-                      sx={{ 
-                        p: 2, 
-                        backgroundColor: 'rgba(45, 165, 142, 0.1)', 
-                        borderRadius: 2, 
+                      sx={{
+                        p: 2,
+                        backgroundColor: 'brand.well',
+                        borderRadius: '16px',
                         mb: 2,
-                        '&:last-child': { mb: 0 }
+                        '&:last-child': { mb: 0 },
                       }}
                     >
                       <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
@@ -177,14 +183,20 @@ export default function DashboardPage() {
                       <Typography variant="body2" sx={{ mb: 1 }}>
                         {challenge.description}
                       </Typography>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                        }}
+                      >
                         <Typography variant="caption" color="text.secondary">
                           {getTimeUntilStart(challenge.startDate)}
                         </Typography>
-                        <Button 
-                          size="small" 
-                          variant="outlined" 
-                          sx={{ borderColor: '#2da58e', color: '#2da58e' }}
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          color="primary"
                           onClick={() => router.push(`/challenges/${challenge.id}`)}
                         >
                           View
@@ -197,10 +209,10 @@ export default function DashboardPage() {
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
                       No upcoming challenges
                     </Typography>
-                    <Button 
-                      size="small" 
-                      variant="outlined" 
-                      sx={{ borderColor: '#2da58e', color: '#2da58e' }}
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      color="primary"
                       onClick={() => router.push('/challenges')}
                     >
                       Browse Challenges
@@ -213,9 +225,9 @@ export default function DashboardPage() {
         </Box>
 
         {/* Create Activity Dialog */}
-        <CreateActivityDialog 
-          open={isCreateDialogOpen} 
-          onClose={() => setIsCreateDialogOpen(false)} 
+        <CreateActivityDialog
+          open={isCreateDialogOpen}
+          onClose={() => setIsCreateDialogOpen(false)}
         />
       </Container>
     </MainLayout>

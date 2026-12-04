@@ -20,7 +20,7 @@ import {
   CircularProgress,
   IconButton,
   Stack,
-  useTheme
+  useTheme,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
@@ -32,7 +32,7 @@ import {
   ExitToApp as LeaveIcon,
   Add as JoinIcon,
   Star as StarIcon,
-  Schedule as ScheduleIcon
+  Schedule as ScheduleIcon,
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { useChallengeDetail } from '@/hooks/useChallengeDetail';
@@ -48,7 +48,7 @@ const MotionChip = motion(Chip);
 export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
   const router = useRouter();
   const theme = useTheme();
-  
+
   const {
     challenge,
     loading,
@@ -58,14 +58,15 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
     leaveChallenge,
     updateProgress,
     getChallengeStatus,
-    getDaysRemaining
+    getDaysRemaining,
   } = useChallengeDetail(challengeId);
 
   // Dialog states
   const [joinDialogOpen, setJoinDialogOpen] = useState(false);
-  const [alertMessage, setAlertMessage] = useState<{ type: 'success' | 'error', message: string } | null>(null);
-
-
+  const [alertMessage, setAlertMessage] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
 
   const handleJoinChallenge = async () => {
     const result = await joinChallenge();
@@ -86,8 +87,6 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
     }
   };
 
-
-
   const formatStatusText = (status: string) => {
     if (!status || typeof status !== 'string') return 'Unknown';
     return status.charAt(0).toUpperCase() + status.slice(1);
@@ -95,11 +94,16 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'success';
-      case 'completed': return 'info';
-      case 'ended': return 'error';
-      case 'upcoming': return 'warning';
-      default: return 'default';
+      case 'active':
+        return 'success';
+      case 'completed':
+        return 'info';
+      case 'ended':
+        return 'error';
+      case 'upcoming':
+        return 'warning';
+      default:
+        return 'default';
     }
   };
 
@@ -117,8 +121,8 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
         <Alert severity="error" sx={{ mb: 2 }}>
           {error || 'Challenge not found'}
         </Alert>
-        <Button 
-          startIcon={<ArrowBackIcon />} 
+        <Button
+          startIcon={<ArrowBackIcon />}
           onClick={() => router.back()}
           sx={{ color: theme.palette.primary.main }}
         >
@@ -132,29 +136,25 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
     <>
       {/* Alert Messages */}
       {alertMessage && (
-        <Alert 
-          severity={alertMessage.type} 
-          sx={{ mb: 3 }}
-          onClose={() => setAlertMessage(null)}
-        >
+        <Alert severity={alertMessage.type} sx={{ mb: 3 }} onClose={() => setAlertMessage(null)}>
           {alertMessage.message}
         </Alert>
       )}
 
       {/* Hero Section */}
-      <MotionCard 
+      <MotionCard
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        sx={{ 
+        sx={{
           mb: 4,
-          background: challenge.backgroundImageUrl 
-            ? `linear-gradient(135deg, rgba(45,165,142,0.9) 0%, rgba(27,125,107,0.9) 100%), url(${challenge.backgroundImageUrl})`
+          background: challenge.backgroundImageUrl
+            ? `linear-gradient(135deg, rgba(47, 114, 98,0.9) 0%, rgba(31, 74, 65,0.9) 100%), url(${challenge.backgroundImageUrl})`
             : `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           color: 'white',
           overflow: 'hidden',
-          position: 'relative'
+          position: 'relative',
         }}
       >
         {/* Back Button integrated in header */}
@@ -173,7 +173,7 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
               backgroundColor: 'rgba(255, 255, 255, 0.2)',
               borderColor: 'rgba(255, 255, 255, 0.3)',
             },
-            zIndex: 2
+            zIndex: 2,
           }}
         >
           <ArrowBackIcon />
@@ -185,14 +185,19 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
             <Box>
               <Typography variant="h3" fontWeight="bold" gutterBottom>
                 {/* 16 px to the right of the title */}
-                <Box sx={{ ml: 3 }}>
-                  {challenge.title || 'Untitled Challenge'}
-                </Box>
+                <Box sx={{ ml: 3 }}>{challenge.title || 'Untitled Challenge'}</Box>
               </Typography>
               <Stack direction="row" spacing={1} flexWrap="wrap">
                 <MotionChip
                   label={formatStatusText(getChallengeStatus())}
-                  color={getStatusColor(getChallengeStatus()) as 'success' | 'info' | 'error' | 'warning' | 'default'}
+                  color={
+                    getStatusColor(getChallengeStatus()) as
+                      | 'success'
+                      | 'info'
+                      | 'error'
+                      | 'warning'
+                      | 'default'
+                  }
                   variant="filled"
                   whileHover={{ scale: 1.05 }}
                 />
@@ -210,7 +215,7 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
                   <MotionChip
                     icon={<StarIcon />}
                     label="Featured"
-                    sx={{ bgcolor: '#ffd700', color: '#000' }}
+                    sx={{ bgcolor: 'brand.leaf', color: 'brand.forest' }}
                     whileHover={{ scale: 1.05 }}
                   />
                 )}
@@ -242,23 +247,26 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
 
             {/* Progress for Participants */}
             {challenge.isParticipant && (
-              <Box sx={{ 
-                bgcolor: 'rgba(255,255,255,0.1)', 
-                borderRadius: 2, 
-                p: 2,
-                backdropFilter: 'blur(10px)'
-              }}>
+              <Box
+                sx={{
+                  bgcolor: 'rgba(255,255,255,0.1)',
+                  borderRadius: 2,
+                  p: 2,
+                  backdropFilter: 'blur(10px)',
+                }}
+              >
                 <Typography variant="h5" fontWeight="bold" sx={{ mb: 1 }}>
-                  Your Progress: {challenge.currentProgress || 0} / {challenge.targetValue || 0} {challenge.unit || 'units'}
+                  Your Progress: {challenge.currentProgress || 0} / {challenge.targetValue || 0}{' '}
+                  {challenge.unit || 'units'}
                 </Typography>
                 <LinearProgress
                   variant="determinate"
                   value={challenge.progressPercentage || 0}
-                  sx={{ 
-                    height: 12, 
+                  sx={{
+                    height: 12,
                     borderRadius: 6,
                     bgcolor: 'rgba(255,255,255,0.2)',
-                    '& .MuiLinearProgress-bar': { bgcolor: '#fff' }
+                    '& .MuiLinearProgress-bar': { bgcolor: '#fff' },
                   }}
                 />
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 1 }}>
@@ -269,7 +277,7 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
                     <Chip
                       label="🏆 Completed!"
                       size="small"
-                      sx={{ bgcolor: '#ffd700', color: '#000', fontWeight: 'bold' }}
+                      sx={{ bgcolor: 'brand.leaf', color: 'brand.forest', fontWeight: 'bold' }}
                     />
                   )}
                 </Box>
@@ -285,36 +293,38 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
                   onClick={handleLeaveChallenge}
                   disabled={actionLoading}
                   startIcon={<LeaveIcon />}
-                  sx={{ 
+                  sx={{
                     borderColor: 'rgba(255,255,255,0.5)',
                     color: 'white',
-                    '&:hover': { 
+                    '&:hover': {
                       borderColor: 'white',
-                      bgcolor: 'rgba(255,255,255,0.1)'
-                    }
+                      bgcolor: 'rgba(255,255,255,0.1)',
+                    },
                   }}
                 >
                   Leave
                 </Button>
               ) : (
-                getChallengeStatus() === 'active' && (
-                  !(challenge.maxParticipants && challenge.participantCount >= challenge.maxParticipants) && (
-                    <Button
-                      variant="contained"
-                      size="large"
-                      startIcon={<JoinIcon />}
-                      onClick={() => setJoinDialogOpen(true)}
-                      disabled={actionLoading}
-                      sx={{ 
-                        bgcolor: 'rgba(255,255,255,0.2)', 
-                        '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' },
-                        color: 'white',
-                        py: 1.5
-                      }}
-                    >
-                      Join Challenge
-                    </Button>
-                  )
+                getChallengeStatus() === 'active' &&
+                !(
+                  challenge.maxParticipants &&
+                  challenge.participantCount >= challenge.maxParticipants
+                ) && (
+                  <Button
+                    variant="contained"
+                    size="large"
+                    startIcon={<JoinIcon />}
+                    onClick={() => setJoinDialogOpen(true)}
+                    disabled={actionLoading}
+                    sx={{
+                      bgcolor: 'rgba(255,255,255,0.2)',
+                      '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' },
+                      color: 'white',
+                      py: 1.5,
+                    }}
+                  >
+                    Join Challenge
+                  </Button>
                 )
               )}
             </Stack>
@@ -323,7 +333,12 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
       </MotionCard>
 
       {/* Dialogs */}
-      <Dialog open={joinDialogOpen} onClose={() => setJoinDialogOpen(false)} maxWidth="sm" fullWidth>
+      <Dialog
+        open={joinDialogOpen}
+        onClose={() => setJoinDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
         <DialogTitle sx={{ bgcolor: theme.palette.primary.main, color: 'white' }}>
           Join Challenge
         </DialogTitle>
@@ -332,7 +347,8 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
             Are you ready to take on the &quot;{challenge?.title || 'this'}&quot; challenge?
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            By joining, you&apos;ll be able to track your progress and compete with other participants.
+            By joining, you&apos;ll be able to track your progress and compete with other
+            participants.
           </Typography>
         </DialogContent>
         <DialogActions sx={{ p: 3 }}>
@@ -341,18 +357,15 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
             onClick={handleJoinChallenge}
             variant="contained"
             disabled={actionLoading}
-            sx={{ bgcolor: theme.palette.primary.main, '&:hover': { bgcolor: theme.palette.primary.dark } }}
+            sx={{
+              bgcolor: theme.palette.primary.main,
+              '&:hover': { bgcolor: theme.palette.primary.dark },
+            }}
           >
             {actionLoading ? <CircularProgress size={20} /> : 'Join Challenge'}
           </Button>
         </DialogActions>
       </Dialog>
-
-
     </>
   );
-} 
-
-
-
-
+}

@@ -1,28 +1,20 @@
 'use client';
 
-import { 
-  Box, 
-  Button, 
-  Container, 
-  Typography,
-  Card, 
-  CardContent,
-  Stack
-} from '@mui/material';
+import { Box, Button, Container, Typography, Card, CardContent, Stack } from '@mui/material';
 import {
   DirectionsRun as RunIcon,
   FitnessCenter as WorkoutIcon,
   Groups as ClubIcon,
-  EmojiEvents as ChallengeIcon
+  EmojiEvents as ChallengeIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { 
-  fadeIn, 
-  fadeInUp, 
-  staggerChildren, 
-  itemVariants, 
-  containerVariants 
+import {
+  fadeIn,
+  fadeInUp,
+  staggerChildren,
+  itemVariants,
+  containerVariants,
 } from '@/utils/animations';
 
 // Create motion components
@@ -37,59 +29,60 @@ export default function Home() {
   return (
     <Box sx={{ bgcolor: 'background.default' }}>
       {/* Hero Section */}
-      <MotionBox 
+      <MotionBox
         initial="hidden"
         animate="visible"
         variants={fadeIn}
-        sx={{ 
-          pt: { xs: 10, md: 12 }, 
+        sx={{
+          pt: { xs: 10, md: 12 },
           pb: { xs: 8, md: 10 },
-          backgroundColor: '#2da58e', // Solid color instead of gradient
-          color: 'white'
+          backgroundColor: 'brand.forest',
+          color: 'white',
         }}
       >
         <Container maxWidth="lg">
           <Box sx={{ display: 'flex', flexWrap: 'wrap', mx: -2 }}>
             <Box sx={{ width: { xs: '100%', md: '50%' }, px: 2 }}>
-              <MotionTypography 
-                variant="h2" 
-                sx={{ 
+              <MotionTypography
+                variant="h2"
+                sx={{
                   fontSize: { xs: '2.5rem', md: '3.5rem' },
                   fontWeight: 'bold',
-                  mb: 2
+                  mb: 2,
                 }}
                 variants={fadeInUp}
               >
                 Track Your Fitness Journey
               </MotionTypography>
-              <MotionTypography 
-                variant="h5" 
-                sx={{ mb: 4, opacity: 0.9 }}
-                variants={fadeInUp}
-              >
-                Monitor your exercises, join challenges, and connect with like-minded fitness enthusiasts with Scaffold Your Shape.
+              <MotionTypography variant="h5" sx={{ mb: 4, opacity: 0.9 }} variants={fadeInUp}>
+                Monitor your exercises, join challenges, and connect with like-minded fitness
+                enthusiasts with Scaffold Your Shape.
               </MotionTypography>
-              <MotionStack 
-                direction={{ xs: 'column', sm: 'row' }} 
+              <MotionStack
+                direction={{ xs: 'column', sm: 'row' }}
                 spacing={2}
                 variants={staggerChildren}
               >
-                <Link href="/sign-in" passHref style={{ textDecoration: 'none', display: 'flex', justifyContent: 'center' }}>
-                  <MotionButton 
-                    variant="contained" 
-                    color="secondary" 
+                <Link
+                  href="/sign-in"
+                  passHref
+                  style={{ textDecoration: 'none', display: 'flex', justifyContent: 'center' }}
+                >
+                  <MotionButton
+                    variant="contained"
+                    color="secondary"
                     size="large"
                     variants={itemVariants}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    sx={{ 
-                      px: 4, 
+                    sx={{
+                      px: 4,
                       py: 1.5,
-                      bgcolor: 'white',
-                      color: '#2da58e',
+                      bgcolor: 'brand.mint',
+                      color: 'brand.forest',
                       '&:hover': {
-                        bgcolor: 'rgba(255, 255, 255, 0.9)',
-                      }
+                        bgcolor: 'brand.leaf',
+                      },
                     }}
                   >
                     Get Started
@@ -102,48 +95,52 @@ export default function Home() {
       </MotionBox>
 
       {/* Features Section */}
-      <MotionContainer 
-        maxWidth="lg" 
+      <MotionContainer
+        maxWidth="lg"
         sx={{ py: { xs: 8, md: 10 } }}
         initial="hidden"
         whileInView="visible"
         viewport={{ once: true, amount: 0.3 }}
         variants={containerVariants}
       >
-        <MotionTypography 
-          variant="h3" 
-          sx={{ 
-            mb: 6, 
+        <MotionTypography
+          variant="h3"
+          sx={{
+            mb: 6,
             fontWeight: 'bold',
-            textAlign: 'center'
+            textAlign: 'center',
           }}
           variants={fadeInUp}
         >
           Why Choose Scaffold Your Shape?
         </MotionTypography>
-        
+
         <Box sx={{ display: 'flex', flexWrap: 'wrap', mx: -2 }}>
           <Box sx={{ width: { xs: '100%', sm: '50%', md: '25%' }, px: 2, mb: 4 }}>
-            <MotionCard 
-              sx={{ 
+            <MotionCard
+              sx={{
                 height: '100%',
+                bgcolor: 'brand.mint',
+                color: 'brand.forest',
+                boxShadow: 'none',
+                '& .MuiTypography-body1': { color: 'brand.onTile' },
               }}
               variants={itemVariants}
               whileHover={{ y: -8, transition: { duration: 0.2 } }}
             >
               <CardContent sx={{ textAlign: 'center', p: 4 }}>
-                <MotionBox 
-                  sx={{ 
-                    display: 'inline-flex', 
-                    p: 2, 
-                    borderRadius: '50%', 
-                    bgcolor: '#4cceac20', 
-                    color: '#2da58e',
-                    mb: 2
+                <MotionBox
+                  sx={{
+                    display: 'inline-flex',
+                    p: 2,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(255,255,255,0.55)',
+                    color: 'inherit',
+                    mb: 2,
                   }}
                   initial={{ scale: 0.8, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                   viewport={{ once: true }}
                 >
                   <WorkoutIcon fontSize="large" />
@@ -157,28 +154,32 @@ export default function Home() {
               </CardContent>
             </MotionCard>
           </Box>
-          
+
           <Box sx={{ width: { xs: '100%', sm: '50%', md: '25%' }, px: 2, mb: 4 }}>
-            <MotionCard 
-              sx={{ 
+            <MotionCard
+              sx={{
                 height: '100%',
+                bgcolor: 'brand.leaf',
+                color: 'brand.forest',
+                boxShadow: 'none',
+                '& .MuiTypography-body1': { color: 'brand.onTile' },
               }}
               variants={itemVariants}
               whileHover={{ y: -8, transition: { duration: 0.2 } }}
             >
               <CardContent sx={{ textAlign: 'center', p: 4 }}>
-                <MotionBox 
-                  sx={{ 
-                    display: 'inline-flex', 
-                    p: 2, 
-                    borderRadius: '50%', 
-                    bgcolor: '#60a5fa20', 
-                    color: '#3b82f6',
-                    mb: 2
+                <MotionBox
+                  sx={{
+                    display: 'inline-flex',
+                    p: 2,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(255,255,255,0.55)',
+                    color: 'inherit',
+                    mb: 2,
                   }}
                   initial={{ scale: 0.8, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.1 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.1 }}
                   viewport={{ once: true }}
                 >
                   <RunIcon fontSize="large" />
@@ -192,28 +193,32 @@ export default function Home() {
               </CardContent>
             </MotionCard>
           </Box>
-          
+
           <Box sx={{ width: { xs: '100%', sm: '50%', md: '25%' }, px: 2, mb: 4 }}>
-            <MotionCard 
-              sx={{ 
+            <MotionCard
+              sx={{
                 height: '100%',
+                bgcolor: 'brand.pine',
+                color: 'common.white',
+                boxShadow: 'none',
+                '& .MuiTypography-body1': { color: 'brand.tint' },
               }}
               variants={itemVariants}
               whileHover={{ y: -8, transition: { duration: 0.2 } }}
             >
               <CardContent sx={{ textAlign: 'center', p: 4 }}>
-                <MotionBox 
-                  sx={{ 
-                    display: 'inline-flex', 
-                    p: 2, 
-                    borderRadius: '50%', 
-                    bgcolor: '#f59e0b20', 
-                    color: '#f59e0b',
-                    mb: 2
+                <MotionBox
+                  sx={{
+                    display: 'inline-flex',
+                    p: 2,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(255,255,255,0.16)',
+                    color: 'inherit',
+                    mb: 2,
                   }}
                   initial={{ scale: 0.8, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.2 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.2 }}
                   viewport={{ once: true }}
                 >
                   <ChallengeIcon fontSize="large" />
@@ -227,28 +232,32 @@ export default function Home() {
               </CardContent>
             </MotionCard>
           </Box>
-          
+
           <Box sx={{ width: { xs: '100%', sm: '50%', md: '25%' }, px: 2, mb: 4 }}>
-            <MotionCard 
-              sx={{ 
+            <MotionCard
+              sx={{
                 height: '100%',
+                bgcolor: 'brand.forest',
+                color: 'common.white',
+                boxShadow: 'none',
+                '& .MuiTypography-body1': { color: 'brand.mint' },
               }}
               variants={itemVariants}
               whileHover={{ y: -8, transition: { duration: 0.2 } }}
             >
               <CardContent sx={{ textAlign: 'center', p: 4 }}>
-                <MotionBox 
-                  sx={{ 
-                    display: 'inline-flex', 
-                    p: 2, 
-                    borderRadius: '50%', 
-                    bgcolor: '#10b98120', 
-                    color: '#10b981',
-                    mb: 2
+                <MotionBox
+                  sx={{
+                    display: 'inline-flex',
+                    p: 2,
+                    borderRadius: '50%',
+                    bgcolor: 'rgba(163,209,198,0.18)',
+                    color: 'inherit',
+                    mb: 2,
                   }}
                   initial={{ scale: 0.8, opacity: 0 }}
                   whileInView={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 300, damping: 20, delay: 0.3 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20, delay: 0.3 }}
                   viewport={{ once: true }}
                 >
                   <ClubIcon fontSize="large" />
@@ -264,13 +273,14 @@ export default function Home() {
           </Box>
         </Box>
       </MotionContainer>
-      
+
       {/* Call to Action */}
-      <MotionBox 
-        sx={{ 
-          bgcolor: '#2da58e', 
+      <MotionBox
+        sx={{
+          bgcolor: 'primary.main',
+          color: 'common.white',
           py: { xs: 8, md: 10 },
-          textAlign: 'center'
+          textAlign: 'center',
         }}
         initial="hidden"
         whileInView="visible"
@@ -278,39 +288,39 @@ export default function Home() {
         variants={fadeIn}
       >
         <Container maxWidth="md">
-          <MotionTypography 
-            variant="h3" 
-            sx={{ 
+          <MotionTypography
+            variant="h3"
+            sx={{
               fontWeight: 'bold',
               color: 'white',
-              mb: 1
+              mb: 1,
             }}
             variants={fadeInUp}
           >
             Ready to Start Your Fitness Journey?
           </MotionTypography>
-          <MotionTypography 
-            variant="h6" 
+          <MotionTypography
+            variant="h6"
             sx={{ mb: 4, opacity: 0.9, color: 'white' }}
             variants={fadeInUp}
           >
             Join thousands of users already tracking their fitness goals.
           </MotionTypography>
           <Link href="/sign-in" passHref style={{ textDecoration: 'none' }}>
-            <MotionButton 
-              variant="contained" 
+            <MotionButton
+              variant="contained"
               size="large"
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               variants={fadeInUp}
-              sx={{ 
-                px: 6, 
-                py: 1.5, 
-                bgcolor: 'white', 
-                color: '#2da58e',
+              sx={{
+                px: 6,
+                py: 1.5,
+                bgcolor: 'white',
+                color: 'primary.main',
                 '&:hover': {
                   bgcolor: 'rgba(255, 255, 255, 0.9)',
-                }
+                },
               }}
             >
               Join Now
@@ -318,9 +328,9 @@ export default function Home() {
           </Link>
         </Container>
       </MotionBox>
-      
+
       {/* Footer */}
-      <Box sx={{ bgcolor: 'background.paper', py: 6 }}>
+      <Box sx={{ bgcolor: 'background.default', py: 6 }}>
         <Container maxWidth="lg">
           <Typography variant="body2" color="text.secondary" align="center">
             {new Date().getFullYear()} Scaffold Your Shape. All rights reserved.

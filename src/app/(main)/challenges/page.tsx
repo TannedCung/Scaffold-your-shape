@@ -2,14 +2,14 @@
 
 import React from 'react';
 import { useChallengesWithParticipations } from '@/hooks/useChallengesWithParticipations';
-import { 
-  Container, 
-  Typography, 
-  Box, 
+import {
+  Container,
+  Typography,
+  Box,
   TextField,
   InputAdornment,
   Button,
-  Tab, 
+  Tab,
   Tabs,
   Divider,
   MenuItem,
@@ -18,12 +18,12 @@ import {
   InputLabel,
   Dialog,
   DialogTitle,
-  DialogContent
+  DialogContent,
 } from '@mui/material';
-import { 
+import {
   Search as SearchIcon,
   Add as AddIcon,
-  FilterList as FilterIcon
+  FilterList as FilterIcon,
 } from '@mui/icons-material';
 import MainLayout from '@/components/layout/MainLayout';
 import ChallengeCard from '@/components/challenges/ChallengeCard';
@@ -44,15 +44,12 @@ export default function ChallengesPage() {
   return (
     <MainLayout>
       <Container maxWidth="lg">
-        <MotionBox 
-          initial="hidden"
-          animate="visible"
-          variants={fadeInUp}
-          sx={{ mb: 4 }}
-        >
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-            <MotionTypography 
-              variant="h4" 
+        <MotionBox initial="hidden" animate="visible" variants={fadeInUp} sx={{ mb: 4 }}>
+          <Box
+            sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}
+          >
+            <MotionTypography
+              variant="h4"
               fontWeight="bold"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -60,25 +57,25 @@ export default function ChallengesPage() {
             >
               Challenges
             </MotionTypography>
-            <MotionButton 
-              variant="contained" 
+            <MotionButton
+              variant="contained"
               startIcon={<AddIcon />}
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
-              sx={{ 
+              sx={{
                 borderRadius: 2,
-                bgcolor: '#2da58e',
+                bgcolor: 'primary.main',
                 '&:hover': {
-                  bgcolor: '#1b7d6b',
-                }
+                  bgcolor: 'primary.dark',
+                },
               }}
               onClick={() => setCreateOpen(true)}
             >
               Create Challenge
             </MotionButton>
           </Box>
-          <MotionTypography 
-            variant="body1" 
+          <MotionTypography
+            variant="body1"
             color="text.secondary"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -89,27 +86,22 @@ export default function ChallengesPage() {
         </MotionBox>
 
         {/* Tabs */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 4 }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.4 }}
         >
-          <Tabs 
+          <Tabs
             value={0}
-            TabIndicatorProps={{
-              style: {
-                backgroundColor: '#2da58e',
-              }
-            }}
             sx={{
               '& .MuiTab-root': {
                 color: 'text.secondary',
                 '&.Mui-selected': {
-                  color: '#2da58e',
-                  fontWeight: 600
-                }
-              }
+                  color: 'primary.main',
+                  fontWeight: 600,
+                },
+              },
             }}
           >
             <Tab label="Discover" />
@@ -120,7 +112,7 @@ export default function ChallengesPage() {
         </MotionBox>
 
         {/* Search and Filter */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 4 }}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -142,7 +134,7 @@ export default function ChallengesPage() {
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: 2,
-                  }
+                  },
                 }}
               />
             </Box>
@@ -171,13 +163,17 @@ export default function ChallengesPage() {
         </MotionBox>
 
         <Dialog open={createOpen} onClose={() => setCreateOpen(false)} maxWidth="xs" fullWidth>
-          <DialogTitle sx={{ bgcolor: '#2da58e', color: '#fff' }}>Create Challenge</DialogTitle>
+          <DialogTitle sx={{ bgcolor: 'primary.main', color: '#fff' }}>
+            Create Challenge
+          </DialogTitle>
           <DialogContent>
-            <CreateChallengeForm onSuccess={() => { 
-              setCreateOpen(false); 
-              refreshParticipations();
-              window.location.reload(); 
-            }} />
+            <CreateChallengeForm
+              onSuccess={() => {
+                setCreateOpen(false);
+                refreshParticipations();
+                window.location.reload();
+              }}
+            />
           </DialogContent>
         </Dialog>
         <ChallengeList />
@@ -186,7 +182,7 @@ export default function ChallengesPage() {
         {error && <Typography color="error">{error}</Typography>}
 
         {/* Trending Challenges Section */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 5 }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -197,9 +193,12 @@ export default function ChallengesPage() {
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', mx: -2 }}>
             {challenges.slice(0, 3).map((challenge) => (
-              <Box key={challenge.id} sx={{ width: { xs: '100%', sm: '50%', md: '33.333%' }, p: 2 }}>
-                <ChallengeCard 
-                  challenge={challenge} 
+              <Box
+                key={challenge.id}
+                sx={{ width: { xs: '100%', sm: '50%', md: '33.333%' }, p: 2 }}
+              >
+                <ChallengeCard
+                  challenge={challenge}
                   isParticipant={challenge.isParticipant}
                   currentProgress={challenge.currentProgress || 0}
                 />
@@ -209,7 +208,7 @@ export default function ChallengesPage() {
         </MotionBox>
 
         {/* Upcoming Challenges Section */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 5 }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -220,9 +219,12 @@ export default function ChallengesPage() {
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', mx: -2 }}>
             {challenges.slice(2, 5).map((challenge) => (
-              <Box key={challenge.id} sx={{ width: { xs: '100%', sm: '50%', md: '33.333%' }, p: 2 }}>
-                <ChallengeCard 
-                  challenge={challenge} 
+              <Box
+                key={challenge.id}
+                sx={{ width: { xs: '100%', sm: '50%', md: '33.333%' }, p: 2 }}
+              >
+                <ChallengeCard
+                  challenge={challenge}
                   isParticipant={challenge.isParticipant}
                   currentProgress={challenge.currentProgress || 0}
                 />
@@ -232,7 +234,7 @@ export default function ChallengesPage() {
         </MotionBox>
 
         {/* All Challenges Section */}
-        <MotionBox 
+        <MotionBox
           sx={{ mb: 4 }}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -243,9 +245,12 @@ export default function ChallengesPage() {
           </Typography>
           <Box sx={{ display: 'flex', flexWrap: 'wrap', mx: -2 }}>
             {challenges.map((challenge) => (
-              <Box key={challenge.id} sx={{ width: { xs: '100%', sm: '50%', md: '33.333%' }, p: 2 }}>
-                <ChallengeCard 
-                  challenge={challenge} 
+              <Box
+                key={challenge.id}
+                sx={{ width: { xs: '100%', sm: '50%', md: '33.333%' }, p: 2 }}
+              >
+                <ChallengeCard
+                  challenge={challenge}
                   isParticipant={challenge.isParticipant}
                   currentProgress={challenge.currentProgress || 0}
                 />

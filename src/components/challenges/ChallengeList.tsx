@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from 'react';
 import { Box, Typography, Paper, CircularProgress, IconButton } from '@mui/material';
@@ -18,7 +18,7 @@ export default function ChallengeList() {
     const fetchChallenges = async () => {
       try {
         const { data, error } = await challengeApi.getAll();
-        
+
         if (error) {
           throw new Error(error);
         }
@@ -38,12 +38,12 @@ export default function ChallengeList() {
     e.stopPropagation(); // Prevent card click when deleting
     try {
       const { error } = await challengeApi.delete(deleteId);
-      
+
       if (error) {
         throw new Error(error);
       }
 
-      setChallenges(challenges.filter(challenge => challenge.id !== deleteId));
+      setChallenges(challenges.filter((challenge) => challenge.id !== deleteId));
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Failed to delete challenge');
     }
@@ -86,15 +86,15 @@ export default function ChallengeList() {
           onClick={() => handleChallengeClick(challenge.id)}
           sx={{
             p: 2,
-            bgcolor: '#f7faf9',
+            bgcolor: 'brand.well',
             borderRadius: 2,
             cursor: 'pointer',
             transition: 'all 0.2s ease-in-out',
             '&:hover': {
-              bgcolor: '#e8f5f3',
+              bgcolor: 'brand.tint',
               transform: 'translateY(-2px)',
-              boxShadow: '0 4px 12px rgba(45, 165, 142, 0.15)',
-            }
+              boxShadow: '0 4px 12px rgba(47, 114, 98, 0.15)',
+            },
           }}
         >
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -108,12 +108,12 @@ export default function ChallengeList() {
             </Box>
             <IconButton
               onClick={(e) => handleDelete(e, challenge.id)}
-              sx={{ 
+              sx={{
                 color: 'error.main',
                 '&:hover': {
                   bgcolor: 'error.light',
                   color: 'white',
-                }
+                },
               }}
             >
               <DeleteIcon />
