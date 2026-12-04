@@ -7,22 +7,12 @@
  */
 
 import React from 'react';
-import {
-  Box,
-  Typography,
-  Avatar,
-  CircularProgress,
-  Alert,
-  Paper,
-  Chip,
-} from '@mui/material';
-import {
-  TrendingUp as TrendingUpIcon,
-  EmojiEvents as TrophyIcon,
-} from '@mui/icons-material';
+import { Box, Typography, Avatar, CircularProgress, Alert, Paper, Chip } from '@mui/material';
+import { TrendingUp as TrendingUpIcon, EmojiEvents as TrophyIcon } from '@mui/icons-material';
 import { useLeaderboard } from '@/hooks/useLeaderboard';
 import { LeaderboardResult, LeaderboardEntry } from '@/lib/leaderboard';
 import { formatScore, formatActivityValue } from '@/utils/formatUtils';
+import { MEDAL, PINE } from '@/constants/colors';
 
 interface ClubLeaderboardSidebarProps {
   clubId: string;
@@ -45,13 +35,13 @@ const getRankIcon = (rank: number): string => {
 const getRankColor = (rank: number): string => {
   switch (rank) {
     case 1:
-      return '#ffd700'; // Gold
+      return MEDAL.gold;
     case 2:
-      return '#c0c0c0'; // Silver
+      return MEDAL.silver;
     case 3:
-      return '#cd7f32'; // Bronze
+      return MEDAL.bronze;
     default:
-      return '#2da58e';
+      return PINE[600];
   }
 };
 
@@ -59,11 +49,7 @@ export default function ClubLeaderboardSidebar({
   clubId,
   activityType = 'run',
 }: ClubLeaderboardSidebarProps) {
-  const {
-    leaderboard,
-    loading,
-    error,
-  } = useLeaderboard({
+  const { leaderboard, loading, error } = useLeaderboard({
     clubId,
     activityType,
     limit: 3,
@@ -71,27 +57,27 @@ export default function ClubLeaderboardSidebar({
   });
 
   return (
-    <Paper elevation={0} sx={{ p: 2, bgcolor: '#f7faf9', mb: 3 }}>
+    <Paper elevation={0} sx={{ p: 2, bgcolor: 'brand.well', mb: 3 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-        <TrophyIcon sx={{ color: '#2da58e', fontSize: 24 }} />
-        <Typography variant="h6" sx={{ color: '#2da58e', fontWeight: 700 }}>
+        <TrophyIcon sx={{ color: 'primary.main', fontSize: 24 }} />
+        <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 700 }}>
           Top Performers
         </Typography>
-        <Chip 
-          label={activityType} 
-          size="small" 
-          sx={{ 
-            bgcolor: '#2da58e', 
-            color: 'white', 
+        <Chip
+          label={activityType}
+          size="small"
+          sx={{
+            bgcolor: 'primary.main',
+            color: 'white',
             textTransform: 'capitalize',
-            fontSize: '0.75rem'
-          }} 
+            fontSize: '0.75rem',
+          }}
         />
       </Box>
 
       {loading && (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
-          <CircularProgress size={24} sx={{ color: '#2da58e' }} />
+          <CircularProgress size={24} sx={{ color: 'primary.main' }} />
         </Box>
       )}
 
@@ -105,7 +91,7 @@ export default function ClubLeaderboardSidebar({
         <>
           {leaderboard.entries.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 3, opacity: 0.8 }}>
-              <TrendingUpIcon sx={{ fontSize: 32, mb: 1, color: '#2da58e', opacity: 0.5 }} />
+              <TrendingUpIcon sx={{ fontSize: 32, mb: 1, color: 'primary.main', opacity: 0.5 }} />
               <Typography variant="body2" color="text.secondary">
                 No activities yet for {activityType}
               </Typography>
@@ -120,7 +106,8 @@ export default function ClubLeaderboardSidebar({
                     alignItems: 'center',
                     gap: 2,
                     py: 1,
-                    borderBottom: entry.rank < 3 ? '1px solid #e0f7f3' : 'none',
+                    borderBottom: entry.rank < 3 ? '1px solid' : 'none',
+                    borderColor: 'divider',
                   }}
                 >
                   <Typography
@@ -134,7 +121,7 @@ export default function ClubLeaderboardSidebar({
                   >
                     {getRankIcon(entry.rank)}
                   </Typography>
-                  
+
                   <Avatar
                     sx={{
                       width: 32,
@@ -146,19 +133,17 @@ export default function ClubLeaderboardSidebar({
                   >
                     {entry.name.charAt(0).toUpperCase()}
                   </Avatar>
-                  
+
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography variant="body2" fontWeight="medium" noWrap>
                       {entry.name}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                       {activityType === 'overall' ? (
-                        <>
-                          {formatScore(entry.score)} pts
-                        </>
+                        <>{formatScore(entry.score)} pts</>
                       ) : (
                         <>
-                          {formatActivityValue(entry.activityValue, entry.activityUnit)} 
+                          {formatActivityValue(entry.activityValue, entry.activityUnit)}
                           {entry.activityValue && (
                             <span style={{ opacity: 0.7 }}> • {formatScore(entry.score)} pts</span>
                           )}
@@ -168,7 +153,7 @@ export default function ClubLeaderboardSidebar({
                   </Box>
                 </Box>
               ))}
-              
+
               {leaderboard.totalMembers > 3 && (
                 <Box sx={{ textAlign: 'center', pt: 2 }}>
                   <Typography variant="caption" color="text.secondary">
@@ -182,4 +167,4 @@ export default function ClubLeaderboardSidebar({
       )}
     </Paper>
   );
-} 
+}

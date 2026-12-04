@@ -1,17 +1,17 @@
-"use client";
+'use client';
 import type { Club, ClubMember } from '@/types';
 import { clubApi } from '@/lib/api';
 import React, { useState, useEffect } from 'react';
-import { 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
-  Button, 
-  TextField, 
-  Stack, 
-  Typography, 
-  Switch, 
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  Stack,
+  Typography,
+  Switch,
   FormControlLabel,
   Box,
   Input,
@@ -28,29 +28,29 @@ import {
   IconButton,
   Menu,
   MenuItem,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
-import { 
-  CloudUpload as CloudUploadIcon, 
+import {
+  CloudUpload as CloudUploadIcon,
   PhotoCamera as PhotoCameraIcon,
   AdminPanelSettings as AdminIcon,
   Person as PersonIcon,
   MoreVert as MoreVertIcon,
   Delete as DeleteIcon,
-  SupervisorAccount as SupervisorIcon
+  SupervisorAccount as SupervisorIcon,
 } from '@mui/icons-material';
 import Image from 'next/image';
 
-export default function ClubEditDialog({ 
-  open, 
-  club, 
+export default function ClubEditDialog({
+  open,
+  club,
   onClose,
   onSuccess,
   userRole,
-  members
-}: { 
-  open: boolean; 
-  club: Club | null; 
+  members,
+}: {
+  open: boolean;
+  club: Club | null;
   onClose: () => void;
   onSuccess?: () => void;
   userRole?: 'admin' | 'member' | null;
@@ -70,7 +70,7 @@ export default function ClubEditDialog({
   const [selectedMember, setSelectedMember] = useState<ClubMember | null>(null);
   const [memberActionLoading, setMemberActionLoading] = useState(false);
   const [loadingCurrentImage, setLoadingCurrentImage] = useState(false);
-  
+
   const isAdmin = userRole === 'admin';
   const canEdit = isAdmin;
 
@@ -94,17 +94,17 @@ export default function ClubEditDialog({
         if (isR2Url(club.backgroundImageUrl)) {
           setLoadingCurrentImage(true);
           // If it's a key, not a full URL, extract the key
-          const key = club.backgroundImageUrl.startsWith('http') 
-            ? club.backgroundImageUrl.split('/').slice(-2).join('/') 
+          const key = club.backgroundImageUrl.startsWith('http')
+            ? club.backgroundImageUrl.split('/').slice(-2).join('/')
             : club.backgroundImageUrl;
-          
+
           fetch('/api/r2/signed-url', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ key }),
           })
-            .then(res => res.json())
-            .then(data => {
+            .then((res) => res.json())
+            .then((data) => {
               if (data.url) {
                 setBackgroundImagePreview(data.url);
               } else {
@@ -151,12 +151,12 @@ export default function ClubEditDialog({
 
   const handlePromoteToAdmin = async () => {
     if (!selectedMember || !club) return;
-    
+
     setMemberActionLoading(true);
     try {
       const { error } = await clubApi.updateMemberRole(club.id, selectedMember.userId, 'admin');
       if (error) throw new Error(error);
-      
+
       if (onSuccess) onSuccess();
       handleMemberMenuClose();
     } catch (err) {
@@ -168,12 +168,12 @@ export default function ClubEditDialog({
 
   const handleDemoteToMember = async () => {
     if (!selectedMember || !club) return;
-    
+
     setMemberActionLoading(true);
     try {
       const { error } = await clubApi.updateMemberRole(club.id, selectedMember.userId, 'member');
       if (error) throw new Error(error);
-      
+
       if (onSuccess) onSuccess();
       handleMemberMenuClose();
     } catch (err) {
@@ -185,12 +185,12 @@ export default function ClubEditDialog({
 
   const handleRemoveMember = async () => {
     if (!selectedMember || !club) return;
-    
+
     setMemberActionLoading(true);
     try {
       const { error } = await clubApi.removeMember(club.id, selectedMember.userId);
       if (error) throw new Error(error);
-      
+
       if (onSuccess) onSuccess();
       handleMemberMenuClose();
     } catch (err) {
@@ -231,7 +231,7 @@ export default function ClubEditDialog({
     setLoading(true);
     setError(null);
     setSuccess(false);
-    
+
     try {
       let backgroundImageUrl = club.backgroundImageUrl;
 
@@ -240,25 +240,25 @@ export default function ClubEditDialog({
         backgroundImageUrl = await uploadImageToR2(backgroundImage);
       }
 
-      const { error } = await clubApi.update(club.id, { 
-        name, 
-        description, 
+      const { error } = await clubApi.update(club.id, {
+        name,
+        description,
         isPrivate: isPrivate,
-        backgroundImageUrl
+        backgroundImageUrl,
       });
-      
+
       if (error) {
         console.error('Club update error:', error);
         throw new Error(error);
       }
-      
+
       setSuccess(true);
-      
+
       // Call success callback to refresh data
       if (onSuccess) {
         onSuccess();
       }
-      
+
       // Close dialog after a short delay to show success message
       setTimeout(() => {
         onClose();
@@ -272,27 +272,27 @@ export default function ClubEditDialog({
 
   return (
     <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
-      <DialogTitle sx={{ borderBottom: '1px solid #e0e0e0', pb: 2 }}>
+      <DialogTitle sx={{ borderBottom: '1px solid', borderBottomColor: 'divider', pb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-          <SupervisorIcon sx={{ color: '#2da58e' }} />
+          <SupervisorIcon sx={{ color: 'primary.main' }} />
           <Typography variant="h6" fontWeight={600}>
             Manage Club
           </Typography>
         </Box>
-        <Tabs 
-          value={currentTab} 
+        <Tabs
+          value={currentTab}
           onChange={(e, newValue) => setCurrentTab(newValue)}
-          sx={{ 
+          sx={{
             mt: 2,
             '& .MuiTab-root': {
               textTransform: 'none',
               fontWeight: 500,
             },
             '& .Mui-selected': {
-              color: '#2da58e !important',
+              color: (theme) => `${theme.palette.primary.main} !important`,
             },
             '& .MuiTabs-indicator': {
-              backgroundColor: '#2da58e',
+              backgroundColor: 'primary.main',
             },
           }}
         >
@@ -306,179 +306,217 @@ export default function ClubEditDialog({
           <Stack spacing={3}>
             {/* Permission Notice */}
             {!canEdit && (
-              <Box sx={{
-                bgcolor: '#fff3cd',
-                border: '1px solid #ffeaa7',
-                borderRadius: 2,
-                p: 2,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1
-              }}>
-                <Typography variant="body2" sx={{ color: '#856404', fontWeight: 500 }}>
+              <Box
+                sx={{
+                  bgcolor: 'warning.light',
+                  border: '1px solid',
+                  borderColor: 'warning.light',
+                  borderRadius: 2,
+                  p: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 1,
+                }}
+              >
+                <Typography variant="body2" sx={{ color: 'warning.main', fontWeight: 500 }}>
                   ⚠️ Only club administrators can edit club information
                 </Typography>
               </Box>
             )}
 
             {/* Basic Information */}
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#2da58e' }}>
-              Basic Information
-            </Typography>
-            <Stack spacing={2}>
-              <TextField 
-                label="Club Name *" 
-                value={name} 
-                onChange={e => setName(e.target.value)} 
-                fullWidth
-                required
-                disabled={!canEdit}
-                error={!name && canEdit}
-                helperText={!canEdit ? 'Editing requires admin privileges' : (!name ? 'Club name is required' : '')}
-              />
-              <TextField 
-                label="Description *" 
-                value={description} 
-                onChange={e => setDescription(e.target.value)} 
-                fullWidth 
-                multiline 
-                minRows={3}
-                required
-                disabled={!canEdit}
-                error={!description && canEdit}
-                helperText={!canEdit ? 'Editing requires admin privileges' : (!description ? 'Description is required' : '')}
-              />
-            </Stack>
-          </Box>
-
-          {/* Background Image */}
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#2da58e' }}>
-              Background Image
-            </Typography>
-            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              {/* Current/Preview Image */}
-              {loadingCurrentImage ? (
-                <Box sx={{ 
-                  position: 'relative', 
-                  width: '100%', 
-                  height: 200, 
-                  borderRadius: 2, 
-                  overflow: 'hidden',
-                  border: '2px solid #e0e0e0',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: '#f5f5f5'
-                }}>
-                  <CircularProgress size={32} sx={{ color: '#2da58e' }} />
-                  <Typography variant="body2" sx={{ ml: 2, color: '#666' }}>
-                    Loading current image...
-                  </Typography>
-                </Box>
-              ) : backgroundImagePreview ? (
-                <Box sx={{ 
-                  position: 'relative', 
-                  width: '100%', 
-                  height: 200, 
-                  borderRadius: 2, 
-                  overflow: 'hidden',
-                  border: '2px solid #e0e0e0'
-                }}>
-                  <Image
-                    src={backgroundImagePreview}
-                    alt="Club background preview"
-                    fill
-                    style={{ objectFit: 'cover' }}
-                  />
-                </Box>
-              ) : null}
-
-              {/* Upload Button */}
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                <input
-                  accept="image/*"
-                  style={{ display: 'none' }}
-                  id="background-image-upload"
-                  type="file"
-                  onChange={handleImageUpload}
+            <Box>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontWeight: 600, mb: 2, color: 'primary.main' }}
+              >
+                Basic Information
+              </Typography>
+              <Stack spacing={2}>
+                <TextField
+                  label="Club Name *"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  fullWidth
+                  required
                   disabled={!canEdit}
+                  error={!name && canEdit}
+                  helperText={
+                    !canEdit
+                      ? 'Editing requires admin privileges'
+                      : !name
+                        ? 'Club name is required'
+                        : ''
+                  }
                 />
-                <label htmlFor="background-image-upload">
-                  <Button
-                    variant="outlined"
-                    component="span"
-                    startIcon={uploadingImage ? <CircularProgress size={16} /> : <PhotoCameraIcon />}
-                    disabled={uploadingImage || !canEdit}
-                    sx={{ 
-                      borderColor: canEdit ? '#2da58e' : '#ccc', 
-                      color: canEdit ? '#2da58e' : '#999',
-                      '&:hover': canEdit ? { 
-                        borderColor: '#1b7d6b', 
-                        bgcolor: 'rgba(45, 165, 142, 0.04)' 
-                      } : {},
-                      '&:disabled': {
-                        borderColor: '#ccc',
-                        color: '#999'
-                      }
+                <TextField
+                  label="Description *"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  fullWidth
+                  multiline
+                  minRows={3}
+                  required
+                  disabled={!canEdit}
+                  error={!description && canEdit}
+                  helperText={
+                    !canEdit
+                      ? 'Editing requires admin privileges'
+                      : !description
+                        ? 'Description is required'
+                        : ''
+                  }
+                />
+              </Stack>
+            </Box>
+
+            {/* Background Image */}
+            <Box>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontWeight: 600, mb: 2, color: 'primary.main' }}
+              >
+                Background Image
+              </Typography>
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {/* Current/Preview Image */}
+                {loadingCurrentImage ? (
+                  <Box
+                    sx={{
+                      position: 'relative',
+                      width: '100%',
+                      height: 200,
+                      borderRadius: 2,
+                      overflow: 'hidden',
+                      border: '2px solid',
+                      borderColor: 'divider',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      bgcolor: 'brand.well',
                     }}
                   >
-                    {uploadingImage ? 'Uploading...' : (canEdit ? 'Choose Background Image' : 'Admin Required')}
-                  </Button>
-                </label>
-                <Typography variant="body2" color="text.secondary">
-                  Recommended: 1200x400px or larger
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
+                    <CircularProgress size={32} sx={{ color: 'primary.main' }} />
+                    <Typography variant="body2" sx={{ ml: 2, color: 'text.secondary' }}>
+                      Loading current image...
+                    </Typography>
+                  </Box>
+                ) : backgroundImagePreview ? (
+                  <Box
+                    sx={{
+                      position: 'relative',
+                      width: '100%',
+                      height: 200,
+                      borderRadius: 2,
+                      overflow: 'hidden',
+                      border: '2px solid',
+                      borderColor: 'divider',
+                    }}
+                  >
+                    <Image
+                      src={backgroundImagePreview}
+                      alt="Club background preview"
+                      fill
+                      style={{ objectFit: 'cover' }}
+                    />
+                  </Box>
+                ) : null}
 
-          {/* Privacy Settings */}
-          <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#2da58e' }}>
-              Privacy Settings
-            </Typography>
-            <FormControlLabel 
-              control={
-                <Switch 
-                  checked={isPrivate} 
-                  onChange={e => setIsPrivate(e.target.checked)} 
-                  disabled={!canEdit}
-                  sx={{
-                    '& .MuiSwitch-switchBase.Mui-checked': {
-                      color: canEdit ? '#2da58e' : '#ccc',
-                    },
-                    '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                      backgroundColor: canEdit ? '#2da58e' : '#ccc',
-                    },
-                  }}
-                />
-              } 
-              label={
-                <Box>
-                  <Typography variant="body1" fontWeight={500}>
-                    Private Club
-                  </Typography>
+                {/* Upload Button */}
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                  <input
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    id="background-image-upload"
+                    type="file"
+                    onChange={handleImageUpload}
+                    disabled={!canEdit}
+                  />
+                  <label htmlFor="background-image-upload">
+                    <Button
+                      variant="outlined"
+                      component="span"
+                      startIcon={
+                        uploadingImage ? <CircularProgress size={16} /> : <PhotoCameraIcon />
+                      }
+                      disabled={uploadingImage || !canEdit}
+                      sx={{
+                        borderColor: canEdit ? 'primary.main' : 'action.disabledBackground',
+                        color: canEdit ? 'primary.main' : 'text.disabled',
+                        '&:hover': canEdit
+                          ? {
+                              borderColor: 'primary.dark',
+                              bgcolor: 'rgba(47, 114, 98, 0.04)',
+                            }
+                          : {},
+                        '&:disabled': {
+                          borderColor: 'action.disabledBackground',
+                          color: 'text.disabled',
+                        },
+                      }}
+                    >
+                      {uploadingImage
+                        ? 'Uploading...'
+                        : canEdit
+                          ? 'Choose Background Image'
+                          : 'Admin Required'}
+                    </Button>
+                  </label>
                   <Typography variant="body2" color="text.secondary">
-                    Only members can see club content and activities
+                    Recommended: 1200x400px or larger
                   </Typography>
                 </Box>
-              }
-            />
-          </Box>
+              </Box>
+            </Box>
 
-          {/* Status Messages */}
-          {success && (
-            <Typography color="success.main" sx={{ textAlign: 'center', fontWeight: 600 }}>
-              ✓ Club updated successfully!
-            </Typography>
-          )}
-          {error && (
-            <Typography color="error.main" sx={{ textAlign: 'center' }}>
-              {error}
-            </Typography>
-          )}
+            {/* Privacy Settings */}
+            <Box>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontWeight: 600, mb: 2, color: 'primary.main' }}
+              >
+                Privacy Settings
+              </Typography>
+              <FormControlLabel
+                control={
+                  <Switch
+                    checked={isPrivate}
+                    onChange={(e) => setIsPrivate(e.target.checked)}
+                    disabled={!canEdit}
+                    sx={{
+                      '& .MuiSwitch-switchBase.Mui-checked': {
+                        color: canEdit ? 'primary.main' : 'action.disabledBackground',
+                      },
+                      '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                        backgroundColor: canEdit ? 'primary.main' : 'action.disabledBackground',
+                      },
+                    }}
+                  />
+                }
+                label={
+                  <Box>
+                    <Typography variant="body1" fontWeight={500}>
+                      Private Club
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      Only members can see club content and activities
+                    </Typography>
+                  </Box>
+                }
+              />
+            </Box>
+
+            {/* Status Messages */}
+            {success && (
+              <Typography color="success.main" sx={{ textAlign: 'center', fontWeight: 600 }}>
+                ✓ Club updated successfully!
+              </Typography>
+            )}
+            {error && (
+              <Typography color="error.main" sx={{ textAlign: 'center' }}>
+                {error}
+              </Typography>
+            )}
           </Stack>
         )}
 
@@ -486,7 +524,10 @@ export default function ClubEditDialog({
         {currentTab === 1 && (
           <Stack spacing={3}>
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 2, color: '#2da58e' }}>
+              <Typography
+                variant="subtitle1"
+                sx={{ fontWeight: 600, mb: 2, color: 'primary.main' }}
+              >
                 Member Management
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
@@ -494,23 +535,21 @@ export default function ClubEditDialog({
               </Typography>
 
               {members && members.length > 0 ? (
-                <List sx={{ bgcolor: '#f8f9fa', borderRadius: 2, p: 1 }}>
+                <List sx={{ bgcolor: 'brand.well', borderRadius: 2, p: 1 }}>
                   {members.map((member) => (
-                    <ListItem 
+                    <ListItem
                       key={member.id}
                       sx={{
                         bgcolor: 'white',
                         borderRadius: 1,
                         mb: 1,
                         '&:last-child': { mb: 0 },
-                        border: '1px solid #e0e0e0'
+                        border: '1px solid',
+                        borderColor: 'divider',
                       }}
                     >
                       <ListItemAvatar>
-                        <Avatar 
-                          src={member.profile?.avatar_url}
-                          sx={{ bgcolor: '#2da58e' }}
-                        >
+                        <Avatar src={member.profile?.avatar_url} sx={{ bgcolor: 'primary.main' }}>
                           {member.profile?.name?.[0]?.toUpperCase() || '?'}
                         </Avatar>
                       </ListItemAvatar>
@@ -526,14 +565,14 @@ export default function ClubEditDialog({
                               size="small"
                               color={member.role === 'admin' ? 'secondary' : 'default'}
                               variant={member.role === 'admin' ? 'filled' : 'outlined'}
-                              sx={{ 
+                              sx={{
                                 fontSize: '0.75rem',
                                 height: 20,
                                 ...(member.role === 'admin' && {
-                                  bgcolor: '#2da58e',
+                                  bgcolor: 'primary.main',
                                   color: 'white',
-                                  '& .MuiChip-icon': { color: 'white' }
-                                })
+                                  '& .MuiChip-icon': { color: 'white' },
+                                }),
                               }}
                             />
                           </Box>
@@ -546,7 +585,7 @@ export default function ClubEditDialog({
                       />
                       <ListItemSecondaryAction>
                         <Tooltip title="Member Actions">
-                          <IconButton 
+                          <IconButton
                             onClick={(e) => handleMemberMenuOpen(e, member)}
                             disabled={memberActionLoading}
                             size="small"
@@ -559,14 +598,17 @@ export default function ClubEditDialog({
                   ))}
                 </List>
               ) : (
-                <Box sx={{ 
-                  textAlign: 'center', 
-                  py: 4,
-                  bgcolor: '#f8f9fa',
-                  borderRadius: 2,
-                  border: '1px solid #e0e0e0'
-                }}>
-                  <PersonIcon sx={{ fontSize: 48, color: '#ccc', mb: 1 }} />
+                <Box
+                  sx={{
+                    textAlign: 'center',
+                    py: 4,
+                    bgcolor: 'brand.well',
+                    borderRadius: 2,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                  }}
+                >
+                  <PersonIcon sx={{ fontSize: 48, color: 'action.disabledBackground', mb: 1 }} />
                   <Typography variant="body1" color="text.secondary">
                     No members found
                   </Typography>
@@ -583,26 +625,28 @@ export default function ClubEditDialog({
           </Stack>
         )}
       </DialogContent>
-      <DialogActions sx={{ borderTop: '1px solid #e0e0e0', pt: 2, px: 3, pb: 3 }}>
-        <Button 
-          onClick={onClose} 
+      <DialogActions
+        sx={{ borderTop: '1px solid', borderTopColor: 'divider', pt: 2, px: 3, pb: 3 }}
+      >
+        <Button
+          onClick={onClose}
           disabled={loading || uploadingImage || memberActionLoading}
           sx={{ px: 3 }}
         >
           {currentTab === 0 ? 'Cancel' : 'Close'}
         </Button>
         {currentTab === 0 && (
-          <Button 
-            onClick={handleSave} 
-            disabled={loading || uploadingImage || !name || !description || !canEdit} 
-            variant="contained" 
-            sx={{ 
-              bgcolor: canEdit ? '#2da58e' : '#e0e0e0', 
-              color: canEdit ? '#fff' : '#999', 
+          <Button
+            onClick={handleSave}
+            disabled={loading || uploadingImage || !name || !description || !canEdit}
+            variant="contained"
+            sx={{
+              bgcolor: canEdit ? 'primary.main' : 'divider',
+              color: canEdit ? '#fff' : 'text.disabled',
               px: 4,
               fontWeight: 600,
-              '&:hover': canEdit ? { bgcolor: '#22796a' } : {},
-              '&:disabled': { bgcolor: '#e0e0e0', color: '#999' }
+              '&:hover': canEdit ? { bgcolor: 'primary.dark' } : {},
+              '&:disabled': { bgcolor: 'divider', color: 'text.disabled' },
             }}
           >
             {loading ? (
@@ -629,29 +673,29 @@ export default function ClubEditDialog({
             minWidth: 180,
             borderRadius: 2,
             boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
-          }
+          },
         }}
       >
         {selectedMember?.role === 'member' ? (
-          <MenuItem 
+          <MenuItem
             onClick={handlePromoteToAdmin}
             disabled={memberActionLoading}
             sx={{ gap: 1, py: 1.5 }}
           >
-            <AdminIcon fontSize="small" sx={{ color: '#2da58e' }} />
+            <AdminIcon fontSize="small" sx={{ color: 'primary.main' }} />
             <Typography>Promote to Admin</Typography>
           </MenuItem>
         ) : (
-          <MenuItem 
+          <MenuItem
             onClick={handleDemoteToMember}
             disabled={memberActionLoading}
             sx={{ gap: 1, py: 1.5 }}
           >
-            <PersonIcon fontSize="small" sx={{ color: '#666' }} />
+            <PersonIcon fontSize="small" sx={{ color: 'text.secondary' }} />
             <Typography>Demote to Member</Typography>
           </MenuItem>
         )}
-        <MenuItem 
+        <MenuItem
           onClick={handleRemoveMember}
           disabled={memberActionLoading}
           sx={{ gap: 1, py: 1.5, color: 'error.main' }}
