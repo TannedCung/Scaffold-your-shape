@@ -14,7 +14,7 @@ import {
   FormControlLabel,
   Switch,
   Alert,
-  CircularProgress
+  CircularProgress,
 } from '@mui/material';
 
 import { challengeApi } from '@/lib/api';
@@ -41,14 +41,14 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
     maxParticipants: undefined as number | undefined,
     autoJoin: false,
     featured: false,
-    rules: ''
+    rules: '',
   });
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleInputChange = (field: string, value: string | number | boolean | undefined) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (error) setError(null);
   };
 
@@ -56,9 +56,12 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
     if (!formData.title.trim()) return 'Title is required';
     if (!formData.description.trim()) return 'Description is required';
     if (formData.targetValue <= 0) return 'Target value must be greater than 0';
-    if (new Date(formData.startDate) >= new Date(formData.endDate)) return 'End date must be after start date';
-    if (formData.rewardType === 'points' && formData.rewardValue <= 0) return 'Reward value must be greater than 0 for points';
-    if (formData.maxParticipants && formData.maxParticipants <= 0) return 'Max participants must be greater than 0';
+    if (new Date(formData.startDate) >= new Date(formData.endDate))
+      return 'End date must be after start date';
+    if (formData.rewardType === 'points' && formData.rewardValue <= 0)
+      return 'Reward value must be greater than 0 for points';
+    if (formData.maxParticipants && formData.maxParticipants <= 0)
+      return 'Max participants must be greater than 0';
     return null;
   };
 
@@ -74,7 +77,7 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
 
     try {
       const { data, error: apiError } = await challengeApi.create(formData);
-      
+
       if (apiError) {
         throw new Error(apiError);
       }
@@ -109,7 +112,7 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
           fullWidth
           required
         />
-        
+
         <TextField
           label="Description"
           value={formData.description}
@@ -197,7 +200,12 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
           label="Max Participants (Optional)"
           type="number"
           value={formData.maxParticipants || ''}
-          onChange={(e) => handleInputChange('maxParticipants', e.target.value ? parseInt(e.target.value) : undefined)}
+          onChange={(e) =>
+            handleInputChange(
+              'maxParticipants',
+              e.target.value ? parseInt(e.target.value) : undefined,
+            )
+          }
           fullWidth
         />
 
@@ -220,7 +228,7 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
             }
             label="Public Challenge"
           />
-          
+
           <FormControlLabel
             control={
               <Switch
@@ -240,9 +248,9 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
             variant="contained"
             onClick={handleSubmit}
             disabled={loading}
-            sx={{ 
-              bgcolor: '#2da58e',
-              '&:hover': { bgcolor: '#1b7d6b' }
+            sx={{
+              bgcolor: 'primary.main',
+              '&:hover': { bgcolor: 'primary.dark' },
             }}
             startIcon={loading ? <CircularProgress size={20} /> : null}
           >

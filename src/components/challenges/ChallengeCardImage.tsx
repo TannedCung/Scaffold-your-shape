@@ -22,14 +22,16 @@ export default function ChallengeCardImage({ imageUrl, alt, sx }: ChallengeCardI
     if (isR2Url(imageUrl)) {
       setLoading(true);
       // If it's a key, not a full URL, extract the key
-      const key = imageUrl!.startsWith('http') ? imageUrl!.split('/').slice(-2).join('/') : imageUrl;
+      const key = imageUrl!.startsWith('http')
+        ? imageUrl!.split('/').slice(-2).join('/')
+        : imageUrl;
       fetch('/api/r2/signed-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key }),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (!ignore) setSignedUrl(data.url);
         })
         .catch(() => {
@@ -47,7 +49,21 @@ export default function ChallengeCardImage({ imageUrl, alt, sx }: ChallengeCardI
   }, [imageUrl]);
 
   if (loading) {
-    return <CardMedia component="div" sx={{ height: 140, display: 'flex', alignItems: 'center', justifyContent: 'center', bgcolor: '#e0f7f3', ...sx }}><CircularProgress size={24} color="inherit" /></CardMedia>;
+    return (
+      <CardMedia
+        component="div"
+        sx={{
+          height: 140,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: 'brand.tint',
+          ...sx,
+        }}
+      >
+        <CircularProgress size={24} color="inherit" />
+      </CardMedia>
+    );
   }
 
   return (
@@ -56,7 +72,7 @@ export default function ChallengeCardImage({ imageUrl, alt, sx }: ChallengeCardI
       height="140"
       image={signedUrl || imageUrl || '/challenge-wallpaper-placeholder.png'}
       alt={alt}
-      sx={{ bgcolor: '#e0f7f3', ...sx }}
+      sx={{ bgcolor: 'brand.tint', ...sx }}
     />
   );
 }
