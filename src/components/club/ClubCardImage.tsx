@@ -1,4 +1,4 @@
-"use client";
+'use client';
 import React, { useEffect, useState } from 'react';
 import { CardMedia, CircularProgress } from '@mui/material';
 
@@ -23,14 +23,16 @@ export default function ClubCardImage({ imageUrl, alt }: ClubCardImageProps) {
     if (isR2Url(imageUrl)) {
       setLoading(true);
       // If it's a key, not a full URL, extract the key
-      const key = imageUrl!.startsWith('http') ? imageUrl!.split('/').slice(-2).join('/') : imageUrl;
+      const key = imageUrl!.startsWith('http')
+        ? imageUrl!.split('/').slice(-2).join('/')
+        : imageUrl;
       fetch('/api/r2/signed-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ key }),
       })
-        .then(res => res.json())
-        .then(data => {
+        .then((res) => res.json())
+        .then((data) => {
           if (!ignore && data.url) setSignedUrl(data.url);
         })
         .catch(() => {
@@ -50,14 +52,14 @@ export default function ClubCardImage({ imageUrl, alt }: ClubCardImageProps) {
   // Show loading spinner while fetching signed URL
   if (loading) {
     return (
-      <CardMedia 
-        component="div" 
-        sx={{ 
-          height: 220, 
-          display: 'flex', 
-          alignItems: 'center', 
-          justifyContent: 'center', 
-          bgcolor: '#e0f7f3' 
+      <CardMedia
+        component="div"
+        sx={{
+          height: 220,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: 'brand.tint',
         }}
       >
         <CircularProgress size={24} color="inherit" />
@@ -70,11 +72,11 @@ export default function ClubCardImage({ imageUrl, alt }: ClubCardImageProps) {
       component="img"
       image={signedUrl || '/images/club-wallpaper-placeholder.png'}
       alt={alt}
-      sx={{ 
+      sx={{
         height: 220,
         width: '100%',
         objectFit: 'cover',
-        bgcolor: '#e0f7f3'
+        bgcolor: 'brand.tint',
       }}
     />
   );

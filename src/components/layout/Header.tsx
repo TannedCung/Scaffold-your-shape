@@ -1,23 +1,24 @@
 'use client';
 
+import { alpha } from '@mui/material/styles';
 import React, { useState } from 'react';
-import { 
-  AppBar, 
-  Toolbar, 
-  IconButton, 
-  Typography, 
-  Box, 
+import {
+  AppBar,
+  Toolbar,
+  IconButton,
+  Typography,
+  Box,
   Button,
   Avatar,
   Menu,
   MenuItem,
-  Tooltip
+  Tooltip,
 } from '@mui/material';
-import { 
+import {
   Menu as MenuIcon,
   Notifications as NotificationsIcon,
   Add as AddIcon,
-  ChevronLeft as ChevronLeftIcon
+  ChevronLeft as ChevronLeftIcon,
 } from '@mui/icons-material';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
@@ -29,12 +30,16 @@ interface HeaderProps {
   sidebarWidth?: number;
 }
 
-export default function Header({ onMenuClick, sidebarOpen = true, sidebarWidth = 280 }: HeaderProps) {
+export default function Header({
+  onMenuClick,
+  sidebarOpen = true,
+  sidebarWidth = 280,
+}: HeaderProps) {
   const { data: session } = useSession();
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [notificationAnchorEl, setNotificationAnchorEl] = useState<null | HTMLElement>(null);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  
+
   const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
@@ -58,82 +63,78 @@ export default function Header({ onMenuClick, sidebarOpen = true, sidebarWidth =
 
   return (
     <>
-      <AppBar 
-        position="fixed" 
-        color="default" 
-        elevation={1}
+      <AppBar
+        position="fixed"
+        elevation={0}
         sx={{
           width: { sm: sidebarOpen ? `calc(100% - ${sidebarWidth}px)` : '100%' },
           ml: { sm: sidebarOpen ? `${sidebarWidth}px` : 0 },
-          transition: theme => theme.transitions.create(['margin', 'width'], {
-            easing: theme.transitions.easing.easeOut,
-            duration: theme.transitions.duration.standard,
-          }),
-          bgcolor: 'background.paper',
+          transition: (theme) =>
+            theme.transitions.create(['margin', 'width'], {
+              easing: theme.transitions.easing.easeOut,
+              duration: theme.transitions.duration.standard,
+            }),
+          bgcolor: (theme) => alpha(theme.palette.background.default, 0.85),
+          backdropFilter: 'blur(12px)',
           borderBottom: '1px solid',
           borderColor: 'divider',
-          zIndex: theme => theme.zIndex.drawer + 1,
+          zIndex: (theme) => theme.zIndex.drawer + 1,
         }}
       >
         <Toolbar>
-          <IconButton
-            color="inherit"
-            edge="start"
-            onClick={onMenuClick}
-            sx={{ mr: 2 }}
-          >
+          <IconButton color="inherit" edge="start" onClick={onMenuClick} sx={{ mr: 2 }}>
             {sidebarOpen ? <ChevronLeftIcon /> : <MenuIcon />}
           </IconButton>
-          
-          <Typography 
-            variant="h6" 
-            component="div" 
-            sx={{ 
+
+          <Typography
+            variant="h6"
+            component="div"
+            sx={{
               display: { xs: 'none', sm: 'block' },
               fontWeight: 'bold',
-              color: '#2da58e'
+              color: 'primary.main',
             }}
           >
             Scaffold Your Shape
           </Typography>
-          
+
           <Box sx={{ flexGrow: 1 }} />
-          
+
           {session ? (
             <>
-              <Button 
-                variant="contained" 
-                size="small" 
+              <Button
+                variant="contained"
+                size="small"
                 startIcon={<AddIcon />}
                 onClick={() => setIsCreateDialogOpen(true)}
-                sx={{ 
+                sx={{
                   mr: { xs: 1, sm: 2 },
                   display: { xs: 'none', sm: 'flex' },
-                  bgcolor: '#2da58e',
+                  bgcolor: 'primary.main',
                   '&:hover': {
-                    bgcolor: '#1b7d6b',
-                  }
+                    bgcolor: 'primary.dark',
+                  },
                 }}
               >
                 Log Activity
               </Button>
-              
+
               <Tooltip title="Notifications">
-                <IconButton 
-                  color="inherit" 
+                <IconButton
+                  color="inherit"
                   onClick={handleNotificationMenuOpen}
                   sx={{ mr: { xs: 1, sm: 2 } }}
                 >
                   <NotificationsIcon />
                 </IconButton>
               </Tooltip>
-              
+
               <Menu
                 anchorEl={notificationAnchorEl}
                 open={Boolean(notificationAnchorEl)}
                 onClose={handleNotificationMenuClose}
                 PaperProps={{
-                  sx: { width: 320, maxHeight: 400 }
+                  sx: { width: 320, maxHeight: 400 },
                 }}
               >
                 <MenuItem onClick={handleNotificationMenuClose}>
@@ -161,38 +162,38 @@ export default function Header({ onMenuClick, sidebarOpen = true, sidebarWidth =
                   </Box>
                 </MenuItem>
               </Menu>
-              
+
               <Tooltip title="Account">
-                <IconButton
-                  onClick={handleProfileMenuOpen}
-                  size="small"
-                  sx={{ p: 0 }}
-                >
-                  <Avatar 
-                    alt={session.user?.name || 'User'} 
+                <IconButton onClick={handleProfileMenuOpen} size="small" sx={{ p: 0 }}>
+                  <Avatar
+                    alt={session.user?.name || 'User'}
                     src={session.user?.image || undefined}
                   />
                 </IconButton>
               </Tooltip>
-              
-              <Menu
-                anchorEl={anchorEl}
-                open={Boolean(anchorEl)}
-                onClose={handleMenuClose}
-              >
+
+              <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
                 <MenuItem onClick={handleMenuClose}>
-                  <Link href="/profile" passHref style={{ color: 'inherit', textDecoration: 'none' }}>
+                  <Link
+                    href="/profile"
+                    passHref
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
                     Profile
                   </Link>
                 </MenuItem>
                 <MenuItem onClick={handleMenuClose}>
-                  <Link href="/settings" passHref style={{ color: 'inherit', textDecoration: 'none' }}>
+                  <Link
+                    href="/settings"
+                    passHref
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
                     Settings
                   </Link>
                 </MenuItem>
                 <MenuItem onClick={handleLogout}>Logout</MenuItem>
               </Menu>
-              
+
               {/* GitHub Repo Link */}
               <Box sx={{ ml: 2 }}>
                 <Button
@@ -203,14 +204,14 @@ export default function Header({ onMenuClick, sidebarOpen = true, sidebarWidth =
                   variant="outlined"
                   size="small"
                   sx={{
-                    borderColor: '#2da58e',
-                    color: '#2da58e',
+                    borderColor: 'primary.main',
+                    color: 'primary.main',
                     textTransform: 'none',
                     fontWeight: 600,
                     ml: 1,
                     '&:hover': {
-                      borderColor: '#22796a',
-                      background: 'rgba(45,165,142,0.04)',
+                      borderColor: 'primary.dark',
+                      background: 'rgba(47, 114, 98,0.04)',
                     },
                   }}
                 >
@@ -220,13 +221,13 @@ export default function Header({ onMenuClick, sidebarOpen = true, sidebarWidth =
             </>
           ) : (
             <Link href="/sign-in" passHref>
-              <Button 
+              <Button
                 variant="contained"
-                sx={{ 
-                  bgcolor: '#2da58e',
+                sx={{
+                  bgcolor: 'primary.main',
                   '&:hover': {
-                    bgcolor: '#1b7d6b',
-                  }
+                    bgcolor: 'primary.dark',
+                  },
                 }}
               >
                 Sign In
@@ -235,10 +236,10 @@ export default function Header({ onMenuClick, sidebarOpen = true, sidebarWidth =
           )}
         </Toolbar>
       </AppBar>
-      
-      <CreateActivityDialog 
-        open={isCreateDialogOpen} 
-        onClose={() => setIsCreateDialogOpen(false)} 
+
+      <CreateActivityDialog
+        open={isCreateDialogOpen}
+        onClose={() => setIsCreateDialogOpen(false)}
       />
     </>
   );

@@ -1,18 +1,18 @@
-"use client";
+'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { useUser } from '@/hooks/useUser';
 import { useBatchSocialData } from '@/hooks/useBatchSocialData';
 import BatchSocialInteractions from './BatchSocialInteractions';
-import { 
-  Box, 
-  Typography, 
-  IconButton, 
-  Stack, 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
+import {
+  Box,
+  Typography,
+  IconButton,
+  Stack,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
   Button,
   Card,
   CardContent,
@@ -75,7 +75,7 @@ export default function ActivityList({
 
   useEffect(() => {
     if (showSocial && activities.length > 0) {
-      const activityIds = activities.map(a => a.id);
+      const activityIds = activities.map((a) => a.id);
       fetchForActivities(activityIds);
     }
   }, [activities, showSocial, fetchForActivities]);
@@ -141,29 +141,31 @@ export default function ActivityList({
   const getActivityIcon = (type: string) => {
     // Try to match with SportType enum
     const sportType = Object.values(SportType).find(
-      (sport) => sport.toLowerCase() === type.toLowerCase()
+      (sport) => sport.toLowerCase() === type.toLowerCase(),
     );
-    
+
     if (sportType && SportIconMap[sportType]) {
       const IconComponent = SportIconMap[sportType];
       return React.createElement(IconComponent, { sx: { color: SportColorMap[sportType] } });
     }
-    
+
     // Fallback to default icon
     const DefaultIconComponent = SportIconMap[SportType.Workout];
-    return React.createElement(DefaultIconComponent, { sx: { color: SportColorMap[SportType.Workout] } });
+    return React.createElement(DefaultIconComponent, {
+      sx: { color: SportColorMap[SportType.Workout] },
+    });
   };
 
   const getActivityColor = (type: string) => {
     // Try to match with SportType enum
     const sportType = Object.values(SportType).find(
-      (sport) => sport.toLowerCase() === type.toLowerCase()
+      (sport) => sport.toLowerCase() === type.toLowerCase(),
     );
-    
+
     if (sportType && SportColorMap[sportType]) {
       return SportColorMap[sportType];
     }
-    
+
     // Fallback to default color
     return SportColorMap[SportType.Workout];
   };
@@ -183,7 +185,7 @@ export default function ActivityList({
     <Box>
       {loading && <LinearProgress sx={{ mb: 2, borderRadius: 1 }} />}
       {error && (
-        <Paper sx={{ p: 2, mb: 2, bgcolor: '#fee2e2', color: '#b91c1c' }}>
+        <Paper sx={{ p: 2, mb: 2, bgcolor: 'error.light', color: 'error.main' }}>
           <Typography>{error}</Typography>
         </Paper>
       )}
@@ -193,15 +195,16 @@ export default function ActivityList({
           component={motion.div}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          sx={{ 
-            p: 4, 
+          sx={{
+            p: 4,
             textAlign: 'center',
             borderRadius: 2,
-            bgcolor: '#f8fafc',
-            border: '1px dashed #cbd5e1'
+            bgcolor: 'brand.well',
+            border: '1px dashed',
+            borderColor: 'divider',
           }}
         >
-          <Typography variant="h6" sx={{ mb: 1, color: '#64748b' }}>
+          <Typography variant="h6" sx={{ mb: 1, color: 'text.secondary' }}>
             No activities found
           </Typography>
           <Typography color="text.secondary">
@@ -211,7 +214,7 @@ export default function ActivityList({
       )}
 
       <Grid container spacing={3}>
-        {activities.map(activity => {
+        {activities.map((activity) => {
           const activitySocialData = socialData[activity.id] || {
             reactions: {},
             totalReactions: 0,
@@ -230,7 +233,13 @@ export default function ActivityList({
               >
                 <CardActionArea component="div" onClick={() => handleActivityClick(activity)}>
                   <CardContent>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                      }}
+                    >
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
                         <Avatar
                           sx={{
@@ -242,9 +251,12 @@ export default function ActivityList({
                         </Avatar>
                         <Box>
                           <Typography variant="h6" sx={{ mb: 0.5 }}>
-                            {activity.name || activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
+                            {activity.name ||
+                              activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
                           </Typography>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                          <Box
+                            sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
+                          >
                             <Chip
                               label={activity.type.charAt(0).toUpperCase() + activity.type.slice(1)}
                               size="small"
@@ -255,7 +267,11 @@ export default function ActivityList({
                               }}
                               variant="outlined"
                             />
-                            <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                            <Typography
+                              variant="body2"
+                              color="text.secondary"
+                              sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                            >
                               <CalendarTodayIcon fontSize="small" />
                               {formatDate(activity.date)}
                             </Typography>
@@ -264,7 +280,7 @@ export default function ActivityList({
                       </Box>
                       {userId === user?.id && (
                         <IconButton
-                          onClick={e => handleMenuOpen(e, activity)}
+                          onClick={(e) => handleMenuOpen(e, activity)}
                           aria-label="activity options"
                         >
                           <MoreVertIcon />
@@ -274,14 +290,27 @@ export default function ActivityList({
 
                     <Divider sx={{ my: 2 }} />
 
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <Typography variant="h5" fontWeight="bold" color={getActivityColor(activity.type)}>
-                        {activity.value} <Typography component="span" variant="body2" color="text.secondary">{activity.unit}</Typography>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Typography
+                        variant="h5"
+                        fontWeight="bold"
+                        color={getActivityColor(activity.type)}
+                      >
+                        {activity.value}{' '}
+                        <Typography component="span" variant="body2" color="text.secondary">
+                          {activity.unit}
+                        </Typography>
                       </Typography>
                     </Box>
                   </CardContent>
                 </CardActionArea>
-                
+
                 {showSocial && !socialLoading && (
                   <CardContent>
                     <BatchSocialInteractions
@@ -308,21 +337,21 @@ export default function ActivityList({
       >
         <MenuItem onClick={handleViewDetails}>
           <ListItemIcon>
-            <VisibilityIcon fontSize="small" sx={{ color: '#2da58e' }} />
+            <VisibilityIcon fontSize="small" sx={{ color: 'primary.main' }} />
           </ListItemIcon>
           <ListItemText>View Details</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleEdit}>
           <ListItemIcon>
-            <EditIcon fontSize="small" sx={{ color: '#3b82f6' }} />
+            <EditIcon fontSize="small" sx={{ color: 'info.main' }} />
           </ListItemIcon>
           <ListItemText>Edit</ListItemText>
         </MenuItem>
         <MenuItem onClick={handleDeleteClick}>
           <ListItemIcon>
-            <DeleteIcon fontSize="small" sx={{ color: '#ef4444' }} />
+            <DeleteIcon fontSize="small" sx={{ color: 'error.main' }} />
           </ListItemIcon>
-          <ListItemText primary="Delete" primaryTypographyProps={{ sx: { color: '#ef4444' } }} />
+          <ListItemText primary="Delete" primaryTypographyProps={{ sx: { color: 'error.main' } }} />
         </MenuItem>
       </Menu>
 
@@ -339,15 +368,15 @@ export default function ActivityList({
         <Dialog open={!!deleteId} onClose={() => setDeleteId(null)}>
           <DialogTitle>Delete Activity?</DialogTitle>
           <DialogContent>
-            <Typography>Are you sure you want to delete this activity? This action cannot be undone.</Typography>
+            <Typography>
+              Are you sure you want to delete this activity? This action cannot be undone.
+            </Typography>
           </DialogContent>
           <DialogActions>
-            <Button onClick={() => setDeleteId(null)} disabled={deleting}>Cancel</Button>
-            <Button 
-              onClick={handleDelete} 
-              color="error" 
-              disabled={deleting}
-            >
+            <Button onClick={() => setDeleteId(null)} disabled={deleting}>
+              Cancel
+            </Button>
+            <Button onClick={handleDelete} color="error" disabled={deleting}>
               {deleting ? 'Deleting...' : 'Delete'}
             </Button>
           </DialogActions>

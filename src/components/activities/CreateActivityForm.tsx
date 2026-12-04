@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import React, { useState } from 'react';
 import { activityApi } from '@/lib/api';
@@ -11,7 +11,6 @@ const activityTypes = [
   { value: 'swim', label: 'Swim' },
   { value: 'cycle', label: 'Cycle' },
   { value: 'hike', label: 'Hike' },
-  
 ];
 
 export default function CreateActivityForm() {
@@ -33,11 +32,11 @@ export default function CreateActivityForm() {
         movingTime: duration ? Number(duration) : undefined,
         date,
         location,
-        notes
+        notes,
       });
-      
+
       if (error) throw new Error(error);
-      
+
       showSuccess('Activity created successfully!');
       setType('run');
       setDistance('');
@@ -53,18 +52,88 @@ export default function CreateActivityForm() {
   };
 
   return (
-    <Box sx={{ p: 2, bgcolor: '#f8fafc', borderRadius: 2, boxShadow: 0, border: '1px solid #e0e0e0', maxWidth: 400 }}>
-      <Typography variant="h6" sx={{ color: '#2da58e', mb: 2 }}>Add Activity</Typography>
+    <Box
+      sx={{
+        p: 2,
+        bgcolor: 'brand.well',
+        borderRadius: 2,
+        boxShadow: 0,
+        border: '1px solid',
+        borderColor: 'divider',
+        maxWidth: 400,
+      }}
+    >
+      <Typography variant="h6" sx={{ color: 'primary.main', mb: 2 }}>
+        Add Activity
+      </Typography>
       <Stack spacing={2}>
-        <TextField select label="Type" value={type} onChange={e => setType(e.target.value)} size="small" fullWidth>
-          {activityTypes.map(opt => <MenuItem key={opt.value} value={opt.value}>{opt.label}</MenuItem>)}
+        <TextField
+          select
+          label="Type"
+          value={type}
+          onChange={(e) => setType(e.target.value)}
+          size="small"
+          fullWidth
+        >
+          {activityTypes.map((opt) => (
+            <MenuItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </MenuItem>
+          ))}
         </TextField>
-        <TextField label="Distance (meters)" value={distance} onChange={e => setDistance(e.target.value)} size="small" fullWidth type="number" />
-        <TextField label="Duration (seconds)" value={duration} onChange={e => setDuration(e.target.value)} size="small" fullWidth type="number" />
-        <TextField label="Date" value={date} onChange={e => setDate(e.target.value)} size="small" fullWidth type="datetime-local" InputLabelProps={{ shrink: true }} />
-        <TextField label="Location" value={location} onChange={e => setLocation(e.target.value)} size="small" fullWidth />
-        <TextField label="Notes" value={notes} onChange={e => setNotes(e.target.value)} size="small" fullWidth multiline minRows={2} />
-        <Button onClick={handleCreate} disabled={loading || !type || !date} variant="contained" sx={{ bgcolor: '#2da58e', color: '#fff', ':hover': { bgcolor: '#22796a' }, borderRadius: 1, textTransform: 'none' }}>
+        <TextField
+          label="Distance (meters)"
+          value={distance}
+          onChange={(e) => setDistance(e.target.value)}
+          size="small"
+          fullWidth
+          type="number"
+        />
+        <TextField
+          label="Duration (seconds)"
+          value={duration}
+          onChange={(e) => setDuration(e.target.value)}
+          size="small"
+          fullWidth
+          type="number"
+        />
+        <TextField
+          label="Date"
+          value={date}
+          onChange={(e) => setDate(e.target.value)}
+          size="small"
+          fullWidth
+          type="datetime-local"
+          InputLabelProps={{ shrink: true }}
+        />
+        <TextField
+          label="Location"
+          value={location}
+          onChange={(e) => setLocation(e.target.value)}
+          size="small"
+          fullWidth
+        />
+        <TextField
+          label="Notes"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          size="small"
+          fullWidth
+          multiline
+          minRows={2}
+        />
+        <Button
+          onClick={handleCreate}
+          disabled={loading || !type || !date}
+          variant="contained"
+          sx={{
+            bgcolor: 'primary.main',
+            color: '#fff',
+            ':hover': { bgcolor: 'primary.dark' },
+            borderRadius: 1,
+            textTransform: 'none',
+          }}
+        >
           {loading ? 'Adding...' : 'Add Activity'}
         </Button>
       </Stack>
