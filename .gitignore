@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -48,6 +49,11 @@ third-party/
 
 data/
 logs/
+# supabase cli local state
+supabase/.temp/
+supabase/.branches/
+supabase/supabase/
 
-# Temporary ignore those md files
-*.md
+# editor / backup files
+*.bak
+.eslintcache
