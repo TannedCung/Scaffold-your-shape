@@ -21,11 +21,7 @@ export interface MCPSuccess<T = unknown> {
 export type MCPResponse<T = unknown> = MCPSuccess<T> | { error: MCPError };
 
 // Create MCP error
-export function createMCPError(
-  code: string,
-  message: string,
-  details?: unknown
-): MCPError {
+export function createMCPError(code: string, message: string, details?: unknown): MCPError {
   return {
     code,
     message,
@@ -34,10 +30,7 @@ export function createMCPError(
 }
 
 // Create MCP success response
-export function createMCPSuccess<T>(
-  data: T,
-  metadata?: MCPSuccess<T>['metadata']
-): MCPSuccess<T> {
+export function createMCPSuccess<T>(data: T, metadata?: MCPSuccess<T>['metadata']): MCPSuccess<T> {
   return {
     data,
     metadata,
@@ -47,7 +40,7 @@ export function createMCPSuccess<T>(
 // Validate MCP request
 export function validateMCPRequest<T>(
   schema: z.ZodSchema<T>,
-  data: unknown
+  data: unknown,
 ): { success: true; data: T } | { success: false; error: MCPError } {
   try {
     const validatedData = schema.parse(data);
@@ -56,55 +49,35 @@ export function validateMCPRequest<T>(
     if (error instanceof z.ZodError) {
       return {
         success: false,
-        error: createMCPError(
-          'VALIDATION_ERROR',
-          'Invalid request data',
-          (error as z.ZodError).errors
-        ),
+        error: createMCPError('VALIDATION_ERROR', 'Invalid request data', error.issues),
       };
     }
     return {
       success: false,
-      error: createMCPError(
-        'UNKNOWN_ERROR',
-        'An unexpected error occurred'
-      ),
+      error: createMCPError('UNKNOWN_ERROR', 'An unexpected error occurred'),
     };
   }
 }
 
 // Cache key generator
-export function generateCacheKey(
-  resource: string,
-  params: Record<string, unknown>
-): string {
+export function generateCacheKey(resource: string, params: Record<string, unknown>): string {
   const sortedParams = Object.entries(params)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([key, value]) => `${key}:${JSON.stringify(value)}`)
     .join('|');
-  
+
   return `mcp:${resource}:${sortedParams}`;
 }
 
 // Rate limit key generator
-export function generateRateLimitKey(
-  userId: string,
-  action: string
-): string {
+export function generateRateLimitKey(userId: string, action: string): string {
   return `mcp:ratelimit:${userId}:${action}`;
 }
 
 // Check if response should be cached
-export function shouldCacheResponse(
-  method: string,
-  resource: string
-): boolean {
+export function shouldCacheResponse(method: string, resource: string): boolean {
   const config = getMCPConfig('cache');
-  return (
-    method === 'GET' &&
-    ['activities', 'profiles'].includes(resource) &&
-    config.ttl > 0
-  );
+  return method === 'GET' && ['activities', 'profiles'].includes(resource) && config.ttl > 0;
 }
 
 // Format processing time
@@ -117,31 +90,22 @@ export function sanitizeError(error: unknown): MCPError {
   if (error instanceof Error) {
     return createMCPError(
       'INTERNAL_ERROR',
-      process.env.NODE_ENV === 'production'
-        ? 'An internal error occurred'
-        : error.message
+      process.env.NODE_ENV === 'production' ? 'An internal error occurred' : error.message,
     );
   }
-  
+
   if (typeof error === 'object' && error !== null) {
-    return createMCPError(
-      'INTERNAL_ERROR',
-      'An internal error occurred',
-      error
-    );
+    return createMCPError('INTERNAL_ERROR', 'An internal error occurred', error);
   }
-  
-  return createMCPError(
-    'INTERNAL_ERROR',
-    'An internal error occurred'
-  );
+
+  return createMCPError('INTERNAL_ERROR', 'An internal error occurred');
 }
 
 // Validate resource access
 export function validateResourceAccess(
   userId: string,
   resourceId: string,
-  resourceType: 'activities' | 'profiles'
+  resourceType: 'activities' | 'profiles',
 ): boolean {
   // Add your resource access validation logic here
   // For example, check if the user owns the resource
@@ -149,12 +113,9 @@ export function validateResourceAccess(
 }
 
 // Format response metadata
-export function formatResponseMetadata(
-  startTime: number,
-  cached: boolean
-): MCPSuccess['metadata'] {
+export function formatResponseMetadata(startTime: number, cached: boolean): MCPSuccess['metadata'] {
   return {
     processingTime: formatProcessingTime(startTime),
     cached,
   };
-} 
+}
