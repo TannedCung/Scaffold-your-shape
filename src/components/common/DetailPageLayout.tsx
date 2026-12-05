@@ -1,16 +1,8 @@
 'use client';
 
 import React from 'react';
-import {
-  Container,
-  Box,
-  Grid,
-  CircularProgress,
-  Alert,
-  useTheme,
-  alpha
-} from '@mui/material';
-import { motion } from 'framer-motion';
+import { Container, Box, Grid, CircularProgress, Alert, useTheme, alpha } from '@mui/material';
+import { motion, type Variants } from 'framer-motion';
 
 interface DetailPageLayoutProps {
   children: React.ReactNode;
@@ -38,52 +30,52 @@ interface DetailPageSectionProps {
 }
 
 // Animation variants for consistent transitions
-const pageVariants = {
+const pageVariants: Variants = {
   hidden: { opacity: 0, y: 20 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     y: 0,
     transition: {
       duration: 0.6,
-      ease: "easeOut",
-      staggerChildren: 0.1
-    }
-  }
+      ease: 'easeOut',
+      staggerChildren: 0.1,
+    },
+  },
 };
 
-const sectionVariants = {
+const sectionVariants: Variants = {
   hidden: { opacity: 0, y: 15 },
-  visible: { 
-    opacity: 1, 
+  visible: {
+    opacity: 1,
     y: 0,
     transition: {
       duration: 0.4,
-      ease: "easeOut"
-    }
-  }
+      ease: 'easeOut',
+    },
+  },
 };
 
 const MotionBox = motion(Box);
 
 // Main layout wrapper
-export function DetailPageLayout({ 
-  children, 
-  loading = false, 
-  error = null, 
+export function DetailPageLayout({
+  children,
+  loading = false,
+  error = null,
   maxWidth = 'xl',
-  containerPadding = true 
+  containerPadding = true,
 }: DetailPageLayoutProps) {
   const theme = useTheme();
 
   if (loading) {
     return (
       <Container maxWidth={maxWidth} sx={{ py: containerPadding ? 4 : 0 }}>
-        <Box 
-          sx={{ 
-            display: 'flex', 
-            justifyContent: 'center', 
-            alignItems: 'center', 
-            minHeight: '50vh'
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            minHeight: '50vh',
           }}
         >
           <CircularProgress size={48} />
@@ -105,18 +97,14 @@ export function DetailPageLayout({
   }
 
   return (
-    <Container 
-      maxWidth={maxWidth} 
-      sx={{ 
+    <Container
+      maxWidth={maxWidth}
+      sx={{
         py: containerPadding ? 4 : 0,
-        px: { xs: 2, sm: 3 }
+        px: { xs: 2, sm: 3 },
       }}
     >
-      <MotionBox
-        variants={pageVariants}
-        initial="hidden"
-        animate="visible"
-      >
+      <MotionBox variants={pageVariants} initial="hidden" animate="visible">
         {children}
       </MotionBox>
     </Container>
@@ -124,13 +112,13 @@ export function DetailPageLayout({
 }
 
 // Header section with optional background
-export function DetailPageHeader({ 
-  children, 
-  backgroundImage, 
-  backgroundColor 
+export function DetailPageHeader({
+  children,
+  backgroundImage,
+  backgroundColor,
 }: DetailPageHeaderProps) {
   const theme = useTheme();
-  
+
   return (
     <MotionBox
       variants={sectionVariants}
@@ -143,12 +131,13 @@ export function DetailPageHeader({
           backgroundImage: `linear-gradient(45deg, ${alpha(theme.palette.primary.main, 0.9)}, ${alpha(theme.palette.secondary.main, 0.8)}), url(${backgroundImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          color: 'white'
+          color: 'white',
         }),
-        ...(backgroundColor && !backgroundImage && {
-          background: `linear-gradient(135deg, ${backgroundColor}22, ${backgroundColor}11)`,
-          border: `1px solid ${backgroundColor}33`
-        })
+        ...(backgroundColor &&
+          !backgroundImage && {
+            background: `linear-gradient(135deg, ${backgroundColor}22, ${backgroundColor}11)`,
+            border: `1px solid ${backgroundColor}33`,
+          }),
       }}
     >
       {children}
@@ -157,35 +146,29 @@ export function DetailPageHeader({
 }
 
 // Content area with optional sidebar
-export function DetailPageContent({ 
-  children, 
-  sidebar, 
-  fullWidth = false 
+export function DetailPageContent({
+  children,
+  sidebar,
+  fullWidth = false,
 }: DetailPageContentProps) {
   if (fullWidth || !sidebar) {
-    return (
-      <MotionBox variants={sectionVariants}>
-        {children}
-      </MotionBox>
-    );
+    return <MotionBox variants={sectionVariants}>{children}</MotionBox>;
   }
 
   return (
     <Grid container spacing={4}>
       {/* Main Content */}
       <Grid size={{ xs: 12, lg: 8 }}>
-        <MotionBox variants={sectionVariants}>
-          {children}
-        </MotionBox>
+        <MotionBox variants={sectionVariants}>{children}</MotionBox>
       </Grid>
-      
+
       {/* Sidebar */}
       <Grid size={{ xs: 12, lg: 4 }}>
-        <MotionBox 
+        <MotionBox
           variants={sectionVariants}
-          sx={{ 
+          sx={{
             position: { lg: 'sticky' },
-            top: { lg: '24px' }
+            top: { lg: '24px' },
           }}
         >
           {sidebar}
@@ -196,20 +179,13 @@ export function DetailPageContent({
 }
 
 // Section wrapper for consistent spacing
-export function DetailPageSection({ 
-  children, 
-  spacing = 3 
-}: DetailPageSectionProps) {
+export function DetailPageSection({ children, spacing = 3 }: DetailPageSectionProps) {
   return (
-    <MotionBox 
-      variants={sectionVariants}
-      sx={{ mb: spacing }}
-    >
+    <MotionBox variants={sectionVariants} sx={{ mb: spacing }}>
       {children}
     </MotionBox>
   );
 }
 
 // Export variants for custom animations
-export { pageVariants, sectionVariants }; 
-
+export { pageVariants, sectionVariants };
