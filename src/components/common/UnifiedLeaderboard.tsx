@@ -244,9 +244,9 @@ export default function UnifiedLeaderboard({
                   {topThree[1].name}
                 </Typography>
                 <Typography variant="caption" color="text.secondary">
-                  {showActivityValues && topThree[1].activityValue
-                    ? `${topThree[1].activityValue} ${topThree[1].activityUnit}`
-                    : `${topThree[1].score || topThree[1].currentValue} points`}
+                  {showActivityValues && topThree[1].activityValue !== undefined
+                    ? `${topThree[1].activityValue} ${topThree[1].activityUnit || ''}`
+                    : `${topThree[1].score ?? topThree[1].currentValue ?? 0} points`}
                 </Typography>
               </Box>
             )}
@@ -274,9 +274,9 @@ export default function UnifiedLeaderboard({
                   {topThree[0].name}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {showActivityValues && topThree[0].activityValue
-                    ? `${topThree[0].activityValue} ${topThree[0].activityUnit}`
-                    : `${topThree[0].score || topThree[0].currentValue} points`}
+                  {showActivityValues && topThree[0].activityValue !== undefined
+                    ? `${topThree[0].activityValue} ${topThree[0].activityUnit || ''}`
+                    : `${topThree[0].score ?? topThree[0].currentValue ?? 0} points`}
                 </Typography>
               </Box>
             )}
@@ -309,9 +309,9 @@ export default function UnifiedLeaderboard({
                   {topThree[2].name}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
-                  {showActivityValues && topThree[2].activityValue
-                    ? `${topThree[2].activityValue} ${topThree[2].activityUnit}`
-                    : `${topThree[2].score || topThree[2].currentValue} points`}
+                  {showActivityValues && topThree[2].activityValue !== undefined
+                    ? `${topThree[2].activityValue} ${topThree[2].activityUnit || ''}`
+                    : `${topThree[2].score ?? topThree[2].currentValue ?? 0} points`}
                 </Typography>
               </Box>
             )}
@@ -392,9 +392,9 @@ export default function UnifiedLeaderboard({
                         }}
                       >
                         <Typography variant="body2" fontWeight="medium">
-                          {showActivityValues && entry.activityValue
-                            ? `${entry.activityValue} ${entry.activityUnit}`
-                            : `${entry.score || entry.currentValue} ${type === 'challenge' ? 'units' : 'points'}`}
+                          {showActivityValues && entry.activityValue !== undefined
+                            ? `${entry.activityValue} ${entry.activityUnit || ''}`
+                            : `${entry.score ?? entry.currentValue ?? 0} ${type === 'challenge' ? 'units' : 'points'}`}
                           {showProgress && entry.progressPercentage !== undefined && (
                             <span style={{ marginLeft: 8, color: theme.palette.text.secondary }}>
                               ({entry.progressPercentage.toFixed(1)}%)

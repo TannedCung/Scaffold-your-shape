@@ -27,30 +27,39 @@ export default function ChallengeLeaderboard({ challengeId }: ChallengeLeaderboa
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [challengeInfo, setChallengeInfo] = useState<{ title?: string; participantCount?: number } | null>(null);
+  const [challengeInfo, setChallengeInfo] = useState<{
+    title?: string;
+    participantCount?: number;
+  } | null>(null);
 
-  const fetchLeaderboard = useCallback(async (rebuild = false) => {
-    try {
-      setLoading(true);
-      setError(null);
-      
-      const url = `/api/challenges/${challengeId}/leaderboard?limit=50${rebuild ? '&rebuild=true' : ''}`;
-      const response = await fetch(url);
-      const result = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(result.error || 'Failed to fetch leaderboard');
+  const fetchLeaderboard = useCallback(
+    async (rebuild = false) => {
+      try {
+        setLoading(true);
+        setError(null);
+
+        const url = `/api/challenges/${challengeId}/leaderboard?limit=50${rebuild ? '&rebuild=true' : ''}`;
+        const response = await fetch(url);
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || 'Failed to fetch leaderboard');
+        }
+
+        setLeaderboard(result.data || []);
+        setChallengeInfo({
+          title: result.challengeInfo?.title,
+          participantCount: result.pagination?.total ?? (result.data?.length || 0),
+        });
+      } catch (err) {
+        console.error('Error fetching challenge leaderboard:', err);
+        setError(err instanceof Error ? err.message : 'Failed to fetch leaderboard');
+      } finally {
+        setLoading(false);
       }
-      
-      setLeaderboard(result.data || []);
-      setChallengeInfo(result.challengeInfo);
-    } catch (err) {
-      console.error('Error fetching challenge leaderboard:', err);
-      setError(err instanceof Error ? err.message : 'Failed to fetch leaderboard');
-    } finally {
-      setLoading(false);
-    }
-  }, [challengeId]);
+    },
+    [challengeId],
+  );
 
   const handleRefresh = () => {
     fetchLeaderboard(false);
@@ -67,7 +76,7 @@ export default function ChallengeLeaderboard({ challengeId }: ChallengeLeaderboa
   }, [challengeId, fetchLeaderboard]);
 
   // Transform data for UnifiedLeaderboard
-  const transformedEntries = leaderboard.map(entry => ({
+  const transformedEntries = leaderboard.map((entry) => ({
     userId: entry.userId,
     name: entry.profile?.fullName || 'Unknown',
     rank: entry.rank,
@@ -75,7 +84,7 @@ export default function ChallengeLeaderboard({ challengeId }: ChallengeLeaderboa
     progressPercentage: entry.progressPercentage,
     completed: entry.progressPercentage >= 100,
     lastActivityDate: entry.lastActivityDate,
-    avatarUrl: entry.profile?.avatarUrl
+    avatarUrl: entry.profile?.avatarUrl,
   }));
 
   return (
@@ -84,7 +93,11 @@ export default function ChallengeLeaderboard({ challengeId }: ChallengeLeaderboa
       loading={loading}
       error={error}
       title="Challenge Leaderboard"
-      subtitle={challengeInfo ? `${challengeInfo.title} • ${challengeInfo.participantCount} participants` : undefined}
+      subtitle={
+        challengeInfo?.title
+          ? `${challengeInfo.title} • ${challengeInfo.participantCount ?? 0} participant${challengeInfo.participantCount === 1 ? '' : 's'}`
+          : undefined
+      }
       showTopPodium={true}
       showProgress={true}
       showActivityValues={false}
@@ -95,4 +108,4 @@ export default function ChallengeLeaderboard({ challengeId }: ChallengeLeaderboa
       type="challenge"
     />
   );
-} 
+}

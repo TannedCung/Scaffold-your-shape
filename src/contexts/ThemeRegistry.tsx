@@ -177,8 +177,9 @@ const theme = createTheme({
       styleOverrides: {
         root: { fontWeight: 600, borderRadius: 999 },
         filled: { backgroundColor: NEUTRAL.tonal },
-        colorPrimary: { backgroundColor: PINE[600] },
+        filledPrimary: { backgroundColor: PINE[600], color: '#FFFFFF' },
         outlined: { borderColor: NEUTRAL.divider },
+        outlinedPrimary: { borderColor: PINE[400], color: PINE[700] },
       },
     },
     MuiOutlinedInput: {

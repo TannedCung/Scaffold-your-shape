@@ -1,15 +1,13 @@
 'use client';
 
 import React, { useState, ReactNode } from 'react';
-import { Box, Toolbar, useMediaQuery, CssBaseline, Fab, Tooltip, AppBar } from '@mui/material';
+import { Box, Toolbar, useMediaQuery, CssBaseline, Fab, Tooltip } from '@mui/material';
 import Header from './Header';
 import Sidebar from './Sidebar';
 import Footer from './Footer';
 import { Add as AddIcon } from '@mui/icons-material';
 import CreateActivityDialog from '@/components/activities/CreateActivityDialog';
 import ChatPopup from '@/components/common/ChatPopup';
-import Image from 'next/image';
-import Link from 'next/link';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -30,20 +28,6 @@ export default function MainLayout({ children }: MainLayoutProps) {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       <CssBaseline />
-      <AppBar position="static">
-        <Toolbar sx={{ minHeight: 64 }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-            <Image
-              src="/logo.ico"
-              alt="App Logo"
-              width={40}
-              height={40}
-              style={{ marginRight: 12 }}
-            />
-          </Link>
-          {/* You can add app name or nav here if needed */}
-        </Toolbar>
-      </AppBar>
       <Header
         onMenuClick={handleDrawerToggle}
         sidebarOpen={sidebarOpen}

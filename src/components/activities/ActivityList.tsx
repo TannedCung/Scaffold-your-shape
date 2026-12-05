@@ -312,7 +312,7 @@ export default function ActivityList({
                 </CardActionArea>
 
                 {showSocial && !socialLoading && (
-                  <CardContent>
+                  <CardContent sx={{ pt: 0 }}>
                     <BatchSocialInteractions
                       activityId={activity.id}
                       activity={activity}

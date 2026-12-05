@@ -38,6 +38,7 @@ import {
   DetailPageContent,
 } from '@/components/common/DetailPageLayout';
 import { getExerciseTypeChipStyles, getExerciseDifficultyChipStyles } from '@/constants/colors';
+import { getExerciseFallbackImage } from '@/utils/activityTypeUI';
 
 // Helper function to extract YouTube video ID from URL
 function getYouTubeVideoId(url: string): string | null {
@@ -128,7 +129,7 @@ export default function ExerciseDetailPage() {
                   {!imageLoaded && <Skeleton variant="rectangular" width="100%" height="100%" />}
                   <CardMedia
                     component="img"
-                    image={exercise.imageUrl || '/images/workout-club.jpg'}
+                    image={getExerciseFallbackImage(exercise)}
                     alt={exercise.name}
                     onLoad={() => setImageLoaded(true)}
                     sx={{

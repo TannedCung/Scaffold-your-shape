@@ -372,9 +372,9 @@ function ProfileContent() {
             <Box
               sx={{
                 textAlign: 'center',
-                p: 2,
-                backgroundColor: 'rgba(47, 114, 98, 0.1)',
-                borderRadius: 2,
+                p: 2.5,
+                bgcolor: 'brand.tint',
+                borderRadius: '18px',
               }}
             >
               {statsLoading ? (
@@ -391,53 +391,53 @@ function ProfileContent() {
             <Box
               sx={{
                 textAlign: 'center',
-                p: 2,
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                borderRadius: 2,
+                p: 2.5,
+                bgcolor: 'brand.mint',
+                borderRadius: '18px',
               }}
             >
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" color="secondary">
+                <Typography variant="h4" fontWeight="bold" sx={{ color: 'brand.forest' }}>
                   {formatDistance(stats.totalDistance)}
                 </Typography>
               )}
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'brand.onTile' }}>
                 Distance
               </Typography>
             </Box>
             <Box
               sx={{
                 textAlign: 'center',
-                p: 2,
-                backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                borderRadius: 2,
+                p: 2.5,
+                bgcolor: 'brand.leaf',
+                borderRadius: '18px',
               }}
             >
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" sx={{ color: 'success.main' }}>
+                <Typography variant="h4" fontWeight="bold" sx={{ color: 'brand.forest' }}>
                   {stats.totalChallenges}
                 </Typography>
               )}
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" sx={{ color: 'brand.onTile' }}>
                 Challenges
               </Typography>
             </Box>
             <Box
               sx={{
                 textAlign: 'center',
-                p: 2,
-                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                borderRadius: 2,
+                p: 2.5,
+                bgcolor: 'brand.well',
+                borderRadius: '18px',
               }}
             >
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" sx={{ color: 'warning.main' }}>
+                <Typography variant="h4" fontWeight="bold" color="primary">
                   {stats.totalClubs}
                 </Typography>
               )}

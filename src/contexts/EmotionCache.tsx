@@ -19,23 +19,24 @@ export function NextAppDirEmotionCacheProvider(props: NextAppDirEmotionCacheProv
     cache.compat = true;
     const prevInsert = cache.insert;
     let inserted: { name: string; isGlobal: boolean }[] = [];
-    
+
     cache.insert = (...args) => {
       const [selector, serialized] = args;
-      if (serialized.name !== undefined) {
-        const name = serialized.name;
-        const isGlobal = selector === '';
-        inserted.push({ name, isGlobal });
+      if (cache.inserted[serialized.name] === undefined) {
+        inserted.push({
+          name: serialized.name,
+          isGlobal: !selector,
+        });
       }
       return prevInsert(...args);
     };
-    
+
     const flush = () => {
       const prevInserted = inserted;
       inserted = [];
       return prevInserted;
     };
-    
+
     return { cache, flush };
   });
 
@@ -45,28 +46,35 @@ export function NextAppDirEmotionCacheProvider(props: NextAppDirEmotionCacheProv
       return null;
     }
 
-    const styles = '';
-    const dataEmotionAttributes = new Set<string>();
+    let styles = '';
+    let dataEmotionAttribute = registry.cache.key;
+
+    const globals: { name: string; style: string }[] = [];
 
     inserted.forEach(({ name, isGlobal }) => {
-      dataEmotionAttributes.add(`${registry.cache.key}-${name}`);
-
-      if (isGlobal) {
-        dataEmotionAttributes.add(`${registry.cache.key}-global`);
+      const style = registry.cache.inserted[name];
+      if (typeof style === 'string') {
+        if (isGlobal) {
+          globals.push({ name, style });
+        } else {
+          styles += style;
+          dataEmotionAttribute += ` ${name}`;
+        }
       }
     });
 
-    registry.cache.sheet.flush();
-
     return (
       <>
-        {Array.from(dataEmotionAttributes).map((dataEmotionAttribute) => (
+        {globals.map(({ name, style }) => (
           <style
-            key={dataEmotionAttribute}
-            data-emotion={dataEmotionAttribute}
-            dangerouslySetInnerHTML={{ __html: styles }}
+            key={name}
+            data-emotion={`${registry.cache.key}-global ${name}`}
+            dangerouslySetInnerHTML={{ __html: style }}
           />
         ))}
+        {styles && (
+          <style data-emotion={dataEmotionAttribute} dangerouslySetInnerHTML={{ __html: styles }} />
+        )}
       </>
     );
   });
