@@ -1,11 +1,14 @@
-'use client';
-
-import { ThemeProvider, createTheme, alpha } from '@mui/material/styles';
+import { createTheme, alpha } from '@mui/material/styles';
 import type { Shadows } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import { ReactNode } from 'react';
-import { NextAppDirEmotionCacheProvider } from './EmotionCache';
-import { PINE, LEAF, NEUTRAL, STATUS, CARD_SHADOW, CARD_SHADOW_HOVER } from '@/constants/colors';
+import {
+  PINE,
+  LEAF,
+  NEUTRAL,
+  STATUS,
+  CARD_SHADOW,
+  CARD_SHADOW_HOVER,
+  OVERLAY_SHADOW,
+} from '@/constants/colors';
 
 declare module '@mui/material/styles' {
   interface Palette {
@@ -44,27 +47,28 @@ const shadows = [
   CARD_SHADOW,
   CARD_SHADOW,
   CARD_SHADOW_HOVER,
-  ...Array(21).fill('0 4px 8px rgba(21,51,45,0.08), 0 24px 48px -16px rgba(21,51,45,0.28)'),
+  ...Array(21).fill(OVERLAY_SHADOW),
 ] as Shadows;
 
-const theme = createTheme({
+export const theme = createTheme({
   palette: {
+    common: { white: NEUTRAL.onDark },
     primary: {
       light: PINE[500],
       main: PINE[600],
       dark: PINE[700],
-      contrastText: '#FFFFFF',
+      contrastText: NEUTRAL.onDark,
     },
     secondary: {
       light: LEAF[300],
       main: LEAF[700],
-      dark: '#365A2E',
-      contrastText: '#FFFFFF',
+      dark: LEAF[800],
+      contrastText: NEUTRAL.onDark,
     },
-    success: { main: STATUS.success.main, light: STATUS.success.bg, contrastText: '#FFFFFF' },
-    warning: { main: STATUS.warning.main, light: STATUS.warning.bg, contrastText: '#FFFFFF' },
-    error: { main: STATUS.error.main, light: STATUS.error.bg, contrastText: '#FFFFFF' },
-    info: { main: STATUS.info.main, light: STATUS.info.bg, contrastText: '#FFFFFF' },
+    success: { main: STATUS.success.main, light: STATUS.success.bg, contrastText: NEUTRAL.onDark },
+    warning: { main: STATUS.warning.main, light: STATUS.warning.bg, contrastText: NEUTRAL.onDark },
+    error: { main: STATUS.error.main, light: STATUS.error.bg, contrastText: NEUTRAL.onDark },
+    info: { main: STATUS.info.main, light: STATUS.info.bg, contrastText: NEUTRAL.onDark },
     background: {
       default: NEUTRAL.ground,
       paper: NEUTRAL.card,
@@ -174,11 +178,24 @@ const theme = createTheme({
       styleOverrides: { root: { boxShadow: CARD_SHADOW_HOVER } },
     },
     MuiChip: {
+      // `filled`/`outlined` are applied after `root` and `colorX`, so colour cases live inside them.
       styleOverrides: {
         root: { fontWeight: 600, borderRadius: 999 },
-        filled: { backgroundColor: NEUTRAL.tonal },
-        colorPrimary: { backgroundColor: PINE[600] },
-        outlined: { borderColor: NEUTRAL.divider },
+        filled: {
+          backgroundColor: NEUTRAL.tonal,
+          variants: [
+            {
+              props: { color: 'primary' },
+              style: { backgroundColor: PINE[600], color: NEUTRAL.onDark },
+            },
+          ],
+        },
+        outlined: {
+          borderColor: NEUTRAL.divider,
+          variants: [
+            { props: { color: 'primary' }, style: { borderColor: PINE[400], color: PINE[700] } },
+          ],
+        },
       },
     },
     MuiOutlinedInput: {
@@ -199,7 +216,8 @@ const theme = createTheme({
       defaultProps: { elevation: 0, color: 'inherit' },
       styleOverrides: {
         root: {
-          backgroundColor: NEUTRAL.ground,
+          backgroundColor: alpha(NEUTRAL.ground, 0.85),
+          backdropFilter: 'blur(12px)',
           color: NEUTRAL.ink,
           borderBottom: `1px solid ${NEUTRAL.divider}`,
         },
@@ -230,11 +248,11 @@ const theme = createTheme({
         root: {
           borderRadius: 12,
           '&.Mui-selected': {
-            backgroundColor: PINE[50],
-            color: PINE[700],
+            backgroundColor: alpha(PINE[600], 0.12),
+            color: PINE[600],
             fontWeight: 600,
             '& .MuiListItemIcon-root': { color: PINE[600] },
-            '&:hover': { backgroundColor: PINE[100] },
+            '&:hover': { backgroundColor: alpha(PINE[600], 0.18) },
           },
         },
       },
@@ -304,14 +322,3 @@ const theme = createTheme({
     },
   },
 });
-
-export default function ThemeRegistry({ children }: { children: ReactNode }) {
-  return (
-    <NextAppDirEmotionCacheProvider options={{ key: 'mui' }}>
-      <ThemeProvider theme={theme}>
-        <CssBaseline />
-        {children}
-      </ThemeProvider>
-    </NextAppDirEmotionCacheProvider>
-  );
-}

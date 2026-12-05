@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
+import { isProtectedPath, site } from '@/config/site';
+import { env } from '@/lib/env';
 
-// Protect all main app routes from unauthenticated access
 export async function proxy(req: NextRequest) {
-  // List of protected routes
-  const protectedRoutes = ['/dashboard', '/club', '/challenges', '/profile'];
-  if (protectedRoutes.some((route) => req.nextUrl.pathname.startsWith(route))) {
-    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
-    if (!token) {
-      const signInUrl = new URL('/sign-in', req.url);
-      return NextResponse.redirect(signInUrl);
-    }
-  }
-  return NextResponse.next();
+  const { pathname, search } = req.nextUrl;
+  if (!isProtectedPath(pathname)) return NextResponse.next();
+
+  const token = await getToken({ req, secret: env.NEXTAUTH_SECRET });
+  if (token) return NextResponse.next();
+
+  const signInUrl = new URL(site.signInPath, req.url);
+  signInUrl.searchParams.set('callbackUrl', `${pathname}${search}`);
+  return NextResponse.redirect(signInUrl);
 }
 
-// Protect all main routes
+// Next requires a static matcher; which pages need a session is decided by PROTECTED_PREFIXES above.
 export const config = {
-  matcher: ['/dashboard/:path*', '/club/:path*', '/challenges/:path*', '/profile/:path*'],
+  matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],
 };

@@ -1,187 +1,101 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { Snackbar, Alert, AlertProps, Slide, SlideProps } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { Alert, Slide, Snackbar, type SlideProps } from '@mui/material';
 
-// Snackbar message interface
-export interface SnackbarMessage {
-  id: string;
-  message: string;
-  severity: 'success' | 'error' | 'warning' | 'info';
-  duration?: number;
-  action?: ReactNode;
+type Severity = 'success' | 'error' | 'info';
+
+interface Message {
+  id: number;
+  text: string;
+  severity: Severity;
+  duration: number;
 }
 
-// Context interface
-interface SnackbarContextType {
-  showSnackbar: (
-    message: string,
-    severity?: 'success' | 'error' | 'warning' | 'info',
-    duration?: number,
-    action?: ReactNode,
-  ) => void;
+interface SnackbarApi {
   showSuccess: (message: string, duration?: number) => void;
   showError: (message: string, duration?: number) => void;
-  showWarning: (message: string, duration?: number) => void;
   showInfo: (message: string, duration?: number) => void;
-  hideSnackbar: () => void;
 }
 
-// Create context
-const SnackbarContext = createContext<SnackbarContextType | undefined>(undefined);
+const DEFAULT_DURATION = 6000;
+const ERROR_DURATION = 8000;
 
-// Slide transition component
-function SlideTransition(props: SlideProps) {
+const SnackbarContext = createContext<SnackbarApi | null>(null);
+
+function SlideUp(props: SlideProps) {
   return <Slide {...props} direction="up" />;
 }
 
-// Provider component
+/** The app's single user-feedback channel: messages queue and show one at a time. */
 export function SnackbarProvider({ children }: { children: ReactNode }) {
-  const theme = useTheme();
-  const [snackbars, setSnackbars] = useState<SnackbarMessage[]>([]);
-  const [currentSnackbar, setCurrentSnackbar] = useState<SnackbarMessage | null>(null);
+  const [queue, setQueue] = useState<Message[]>([]);
+  const [open, setOpen] = useState(true);
+  const nextId = useRef(0);
+  const current = queue[0];
 
-  // Show snackbar function
-  const showSnackbar = useCallback(
-    (
-      message: string,
-      severity: 'success' | 'error' | 'warning' | 'info' = 'info',
-      duration: number = 6000,
-      action?: ReactNode,
-    ) => {
-      const id = Date.now().toString();
-      const newSnackbar: SnackbarMessage = {
-        id,
-        message,
-        severity,
-        duration,
-        action,
-      };
+  const enqueue = useCallback((text: string, severity: Severity, duration: number) => {
+    const id = nextId.current++;
+    setQueue((q) => [...q, { id, text, severity, duration }]);
+  }, []);
 
-      setSnackbars((prev) => [...prev, newSnackbar]);
-
-      // If no snackbar is currently showing, show this one immediately
-      if (!currentSnackbar) {
-        setCurrentSnackbar(newSnackbar);
-      }
-    },
-    [currentSnackbar],
+  const api = useMemo<SnackbarApi>(
+    () => ({
+      showSuccess: (message, duration = DEFAULT_DURATION) => enqueue(message, 'success', duration),
+      showError: (message, duration = ERROR_DURATION) => enqueue(message, 'error', duration),
+      showInfo: (message, duration = DEFAULT_DURATION) => enqueue(message, 'info', duration),
+    }),
+    [enqueue],
   );
 
-  // Convenience methods
-  const showSuccess = useCallback(
-    (message: string, duration?: number) => {
-      showSnackbar(message, 'success', duration);
-    },
-    [showSnackbar],
-  );
+  const close = (_event?: unknown, reason?: string) => {
+    if (reason !== 'clickaway') setOpen(false);
+  };
 
-  const showError = useCallback(
-    (message: string, duration?: number) => {
-      showSnackbar(message, 'error', duration || 8000); // Errors show longer by default
-    },
-    [showSnackbar],
-  );
-
-  const showWarning = useCallback(
-    (message: string, duration?: number) => {
-      showSnackbar(message, 'warning', duration);
-    },
-    [showSnackbar],
-  );
-
-  const showInfo = useCallback(
-    (message: string, duration?: number) => {
-      showSnackbar(message, 'info', duration);
-    },
-    [showSnackbar],
-  );
-
-  // Hide current snackbar and show next one in queue
-  const hideSnackbar = useCallback(() => {
-    if (currentSnackbar) {
-      setSnackbars((prev) => prev.filter((snackbar) => snackbar.id !== currentSnackbar.id));
-      setCurrentSnackbar(null);
-    }
-  }, [currentSnackbar]);
-
-  // Handle snackbar close
-  const handleClose = useCallback(
-    (_event?: React.SyntheticEvent | Event | null, reason?: string) => {
-      if (reason === 'clickaway') {
-        return;
-      }
-      hideSnackbar();
-    },
-    [hideSnackbar],
-  );
-
-  // Show next snackbar when current one is hidden
-  React.useEffect(() => {
-    if (!currentSnackbar && snackbars.length > 0) {
-      setCurrentSnackbar(snackbars[0]);
-    }
-  }, [currentSnackbar, snackbars]);
-
-  const contextValue: SnackbarContextType = {
-    showSnackbar,
-    showSuccess,
-    showError,
-    showWarning,
-    showInfo,
-    hideSnackbar,
+  const showNext = () => {
+    setQueue((q) => q.slice(1));
+    setOpen(true);
   };
 
   return (
-    <SnackbarContext.Provider value={contextValue}>
+    <SnackbarContext.Provider value={api}>
       {children}
-
-      {/* Snackbar Component */}
-      {currentSnackbar && (
+      {current && (
         <Snackbar
-          open={!!currentSnackbar}
-          autoHideDuration={currentSnackbar?.duration || 6000}
-          onClose={handleClose}
+          key={current.id}
+          open={open}
+          autoHideDuration={current.duration}
+          onClose={close}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
-          sx={{
-            '& .MuiSnackbarContent-root': {
-              borderRadius: 2,
-            },
-          }}
-          slots={{
-            transition: SlideTransition,
-          }}
+          slots={{ transition: SlideUp }}
+          slotProps={{ transition: { onExited: showNext } }}
         >
           <Alert
-            onClose={handleClose}
-            severity={currentSnackbar.severity}
+            onClose={close}
+            severity={current.severity}
             variant="filled"
-            action={currentSnackbar.action}
             sx={{
               width: '100%',
               borderRadius: 2,
               fontWeight: 500,
-              '& .MuiAlert-icon': {
-                fontSize: '1.25rem',
-              },
-              '& .MuiAlert-message': {
-                fontSize: '0.875rem',
-                lineHeight: 1.4,
-              },
-              ...(currentSnackbar.severity === 'success' && {
-                backgroundColor: theme.palette.primary.main,
-                color: '#fff',
-                '& .MuiAlert-icon': {
-                  color: '#fff',
-                },
-                '& .MuiIconButton-root': {
-                  color: '#fff',
-                },
+              '& .MuiAlert-icon': { fontSize: '1.25rem' },
+              '& .MuiAlert-message': { fontSize: '0.875rem', lineHeight: 1.4 },
+              ...(current.severity === 'success' && {
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
+                '& .MuiAlert-icon, & .MuiIconButton-root': { color: 'primary.contrastText' },
               }),
             }}
           >
-            {currentSnackbar.message}
+            {current.text}
           </Alert>
         </Snackbar>
       )}
@@ -189,11 +103,8 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Custom hook to use snackbar
-export function useSnackbar() {
+export function useSnackbar(): SnackbarApi {
   const context = useContext(SnackbarContext);
-  if (context === undefined) {
-    throw new Error('useSnackbar must be used within a SnackbarProvider');
-  }
+  if (!context) throw new Error('useSnackbar must be used within a SnackbarProvider');
   return context;
 }

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { Inter, Space_Grotesk } from 'next/font/google';
-import './globals.css';
 import { NextAuthProvider } from '@/contexts/AuthProvider';
-import ThemeRegistry from '@/contexts/ThemeRegistry';
+import ThemeRegistry from '@/ui/theme/ThemeRegistry';
 import { SnackbarProvider } from '@/contexts/SnackbarProvider';
 import { QueryProvider } from '@/lib/queryClient';
+import { site } from '@/config/site';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 const displayFont = Space_Grotesk({
@@ -13,27 +14,17 @@ const displayFont = Space_Grotesk({
   display: 'swap',
 });
 
+// The favicon comes from the `app/icon.ico` file convention.
 export const metadata: Metadata = {
-  title: 'Scaffold Your Shape - Track Your Fitness Journey',
-  description:
-    'Track your workouts, join fitness challenges and connect with other fitness enthusiasts',
-  keywords: ['fitness tracker', 'workout', 'exercise', 'challenge', 'fitness community'],
-  icons: {
-    icon: '/logo.ico',
-  },
+  title: `${site.name} - ${site.tagline}`,
+  description: site.description,
+  keywords: [...site.keywords],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
-      <head>
-        <link rel="icon" href="/logo.ico" type="image/png" />
-      </head>
-      <body className="antialiased">
+      <body>
         <ThemeRegistry>
           <SnackbarProvider>
             <NextAuthProvider>

@@ -9,8 +9,6 @@
  * (canvas/WebGL/map markers, or values concatenated with an alpha suffix).
  */
 
-import { ExerciseType, ExerciseDifficulty } from '@/types';
-
 /** Pine — primary. Actions, focus, navigation, selected states. */
 export const PINE = {
   50: '#EEF7F4',
@@ -35,6 +33,7 @@ export const LEAF = {
   500: '#74AE63',
   600: '#5A904B',
   700: '#44703A',
+  800: '#365A2E',
 } as const;
 
 /** Cream & ink — neutrals. */
@@ -48,6 +47,7 @@ export const NEUTRAL = {
   text2: '#4D635D', // secondary text (6.30:1)
   ink: '#17302A', // primary text (13.75:1)
   onTile: '#1F4A41', // secondary text on mint / leaf tiles (≥ 5.9:1)
+  onDark: '#FFFFFF', // text on pine / forest / status fills
 } as const;
 
 /** Semantic status colours: foreground on its own tint. Always pair with an icon + label. */
@@ -62,6 +62,9 @@ export const STATUS = {
 export const CARD_SHADOW = '0 1px 2px rgba(21,51,45,0.06), 0 6px 18px -8px rgba(21,51,45,0.14)';
 export const CARD_SHADOW_HOVER =
   '0 2px 4px rgba(21,51,45,0.06), 0 14px 28px -10px rgba(21,51,45,0.22)';
+/** Floating surfaces: dialogs, menus. */
+export const OVERLAY_SHADOW =
+  '0 4px 8px rgba(21,51,45,0.08), 0 24px 48px -16px rgba(21,51,45,0.28)';
 
 /**
  * Activity categories — earth tones, fixed order, never cycled.
@@ -77,9 +80,6 @@ export const CATEGORY_COLORS = {
   other: '#A6B4AC',
 } as const;
 
-/** Sequential intensity ramp (heatmaps, streak calendars). "None" is neutral, not a step. */
-export const INTENSITY = ['#EEF1E4', '#7FBDAD', '#4F9C88', '#2F7262', '#1F4A41'] as const;
-
 /** Leaderboard medals. */
 export const MEDAL = {
   gold: '#D4A72C',
@@ -89,65 +89,3 @@ export const MEDAL = {
 
 /** Third-party brand colours that must not be re-themed. */
 export const STRAVA_ORANGE = '#FC4C02';
-
-/** Exercise type colours, drawn from the activity category palette. */
-export const EXERCISE_TYPE_COLORS: Record<ExerciseType, string> = {
-  strength: CATEGORY_COLORS.strength,
-  cardio: CATEGORY_COLORS.run,
-  flexibility: CATEGORY_COLORS.yoga,
-  balance: CATEGORY_COLORS.walk,
-} as const;
-
-/** Exercise difficulty colours — one hue, light → dark, like the intensity ramp. */
-export const EXERCISE_DIFFICULTY_COLORS: Record<ExerciseDifficulty, string> = {
-  beginner: LEAF[200],
-  intermediate: PINE[300],
-  advanced: PINE[700],
-} as const;
-
-/** Picks ink or white text for a solid background, by relative luminance. */
-const getContrastTextColor = (bgColor: string): string => {
-  const hex = bgColor.replace('#', '');
-  const [r, g, b] = [0, 2, 4].map((i) => {
-    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return luminance > 0.23 ? NEUTRAL.ink : '#FFFFFF';
-};
-
-/** Solid chip for exercise types. */
-export const getExerciseTypeChipStyles = (type: ExerciseType) => ({
-  backgroundColor: EXERCISE_TYPE_COLORS[type],
-  color: getContrastTextColor(EXERCISE_TYPE_COLORS[type]),
-  fontWeight: 600,
-});
-
-/** Solid chip for exercise difficulty. */
-export const getExerciseDifficultyChipStyles = (difficulty: ExerciseDifficulty) => ({
-  backgroundColor: EXERCISE_DIFFICULTY_COLORS[difficulty],
-  color: getContrastTextColor(EXERCISE_DIFFICULTY_COLORS[difficulty]),
-  fontWeight: 600,
-});
-
-/** Tinted chip for exercise types (on cards): category tint, ink text, colour dot carries identity. */
-export const getExerciseTypeChipStylesWithAlpha = (type: ExerciseType) => ({
-  backgroundColor: `${EXERCISE_TYPE_COLORS[type]}24`,
-  color: NEUTRAL.ink,
-  fontWeight: 600,
-  '&::before': {
-    content: '""',
-    width: 8,
-    height: 8,
-    borderRadius: '50%',
-    marginLeft: '10px',
-    backgroundColor: EXERCISE_TYPE_COLORS[type],
-  },
-});
-
-/** Tinted chip for exercise difficulty (on cards). */
-export const getExerciseDifficultyChipStylesWithAlpha = (difficulty: ExerciseDifficulty) => ({
-  backgroundColor: `${EXERCISE_DIFFICULTY_COLORS[difficulty]}55`,
-  color: NEUTRAL.ink,
-  fontWeight: 600,
-});

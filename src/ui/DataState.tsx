@@ -13,32 +13,36 @@ interface DataStateProps<T> {
   children: (data: T) => ReactNode;
 }
 
+export function LoadingState() {
+  return (
+    <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+      <CircularProgress />
+    </Box>
+  );
+}
+
+export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => unknown }) {
+  return (
+    <Alert
+      severity="error"
+      action={
+        onRetry ? (
+          <Button color="inherit" size="small" onClick={() => onRetry()}>
+            Retry
+          </Button>
+        ) : undefined
+      }
+    >
+      {message ?? 'Something went wrong'}
+    </Alert>
+  );
+}
+
 /** The one loading / error / empty / data switch every data view uses. */
 export function DataState<T>({ query, isEmpty, empty, loading, children }: DataStateProps<T>) {
-  if (query.isPending) {
-    return (
-      loading ?? (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
-          <CircularProgress />
-        </Box>
-      )
-    );
-  }
+  if (query.isPending) return loading ?? <LoadingState />;
   if (query.error || query.data === undefined) {
-    return (
-      <Alert
-        severity="error"
-        action={
-          query.refetch ? (
-            <Button color="inherit" size="small" onClick={() => query.refetch?.()}>
-              Retry
-            </Button>
-          ) : undefined
-        }
-      >
-        {query.error?.message ?? 'Something went wrong'}
-      </Alert>
-    );
+    return <ErrorState message={query.error?.message} onRetry={query.refetch} />;
   }
   if (isEmpty?.(query.data)) {
     return (
