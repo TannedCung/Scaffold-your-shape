@@ -13,7 +13,7 @@
  */
 
 import { getRedis, isRedisAvailable } from './redis';
-import { db } from './db';
+import { db } from './legacyDb';
 
 export interface ChallengeLeaderboardEntry {
   userId: string;

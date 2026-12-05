@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { headers } from 'next/headers';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 import { normalizeActivityInput, isValidUnitForActivity } from '@/constants/activityNormalization';
 
 // Define tool schemas for the allowed MCP tools only

@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getLeaderboard, rebuildLeaderboard, testRedisConnection } from '@/lib/leaderboard';
 import { getRedis, getLeaderboardKey, isRedisAvailable } from '@/lib/redis';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {

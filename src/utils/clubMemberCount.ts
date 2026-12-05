@@ -1,4 +1,4 @@
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 
 /**
  * Updates a club's member_count by counting actual members in the club_members table

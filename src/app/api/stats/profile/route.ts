@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 
 // Helper functions for processing analytics data
 function processMonthlyData(activities: Array<{ date: string; value: number; unit: string }>) {

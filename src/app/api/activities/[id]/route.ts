@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 import { authOptions } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {

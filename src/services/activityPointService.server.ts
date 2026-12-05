@@ -1,6 +1,6 @@
 import { ActivityPointConversion, ClubPointConversion, ChallengePointConversion } from '@/types';
 import { DEFAULT_ACTIVITY_POINT_CONVERSION } from '@/constants/defaultActivityPointConversion';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 
 // Server-side function to fetch global conversion rates
 export async function fetchGlobalConversionRatesServer(): Promise<ActivityPointConversion[]> {

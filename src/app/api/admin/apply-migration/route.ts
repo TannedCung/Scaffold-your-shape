@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { db, executeRawSql } from '@/lib/db';
+import { db, executeRawSql } from '@/lib/legacyDb';
 import fs from 'fs';
 import path from 'path';
 

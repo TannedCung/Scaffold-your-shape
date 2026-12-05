@@ -3,7 +3,7 @@ import { getServerSession } from 'next-auth';
 import { getStravaActivities } from '@/services/stravaService';
 import { authOptions } from '@/lib/auth';
 import { mapProfileDbToProfile } from '@/types';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 import { StravaActivity, StravaSegment, ActivityInsert } from '@/types/strava';
 import { mapStravaTypeToActivityType, SportUnitMap, SportType } from '@/types';
 import { updateLeaderboard } from '@/lib/leaderboard';

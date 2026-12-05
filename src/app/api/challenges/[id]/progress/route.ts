@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 import { authOptions } from '@/lib/auth';
 import { updateChallengeLeaderboard } from '@/lib/challengeLeaderboard';
 

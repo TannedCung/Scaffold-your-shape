@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 import { normalizeActivityInput, isValidUnitForActivity } from '@/constants/activityNormalization';
 import { updateLeaderboard } from '@/lib/leaderboard';
 import { updateChallengeProgressFromActivity } from '@/lib/challengeLeaderboard';

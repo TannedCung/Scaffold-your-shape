@@ -4,6 +4,7 @@ import './globals.css';
 import { NextAuthProvider } from '@/contexts/AuthProvider';
 import ThemeRegistry from '@/contexts/ThemeRegistry';
 import { SnackbarProvider } from '@/contexts/SnackbarProvider';
+import { QueryProvider } from '@/lib/queryClient';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 const displayFont = Space_Grotesk({
@@ -35,7 +36,9 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeRegistry>
           <SnackbarProvider>
-            <NextAuthProvider>{children}</NextAuthProvider>
+            <NextAuthProvider>
+              <QueryProvider>{children}</QueryProvider>
+            </NextAuthProvider>
           </SnackbarProvider>
         </ThemeRegistry>
       </body>

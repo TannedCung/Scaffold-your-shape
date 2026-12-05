@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { db } from '@/lib/db';
+import { db } from '@/lib/legacyDb';
 import { mapExerciseDbToExercise, ExerciseDb } from '@/types';
 
 export async function GET(req: NextRequest) {

@@ -23,7 +23,7 @@
  */
 
 import { getRedis, getLeaderboardKey, isRedisAvailable } from './redis';
-import { db } from './db';
+import { db } from './legacyDb';
 import { fetchClubConversionRatesServer } from '@/services/activityPointService.server';
 import { calculateActivityPoints } from '@/utils/activityPoints';
 import { Activity, ClubPointConversion, ActivityPointConversion } from '@/types';
