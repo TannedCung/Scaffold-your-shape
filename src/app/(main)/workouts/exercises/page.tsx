@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
+import { getExerciseFallbackImage } from '@/utils/activityTypeUI';
 import {
   Container,
   Typography,
@@ -628,7 +629,7 @@ function ExerciseCard({ exercise }: ExerciseCardProps) {
                 <CardMedia
                   component="img"
                   height="200"
-                  image={exercise.imageUrl || '/images/workout-club.jpg'}
+                  image={getExerciseFallbackImage(exercise)}
                   alt={exercise.name}
                   onLoad={() => setImageLoaded(true)}
                   sx={{

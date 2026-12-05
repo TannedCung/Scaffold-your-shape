@@ -88,11 +88,13 @@ export default function Header({
 
           <Typography
             variant="h6"
-            component="div"
+            component={Link}
+            href={session ? '/dashboard' : '/'}
             sx={{
               display: { xs: 'none', sm: 'block' },
               fontWeight: 'bold',
               color: 'primary.main',
+              textDecoration: 'none',
             }}
           >
             Scaffold Your Shape
@@ -190,23 +192,11 @@ export default function Header({
               </Tooltip>
 
               <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleMenuClose}>
-                <MenuItem onClick={handleMenuClose}>
-                  <Link
-                    href="/profile"
-                    passHref
-                    style={{ color: 'inherit', textDecoration: 'none' }}
-                  >
-                    Profile
-                  </Link>
+                <MenuItem component={Link} href="/profile" onClick={handleMenuClose}>
+                  Profile
                 </MenuItem>
-                <MenuItem onClick={handleMenuClose}>
-                  <Link
-                    href="/settings"
-                    passHref
-                    style={{ color: 'inherit', textDecoration: 'none' }}
-                  >
-                    Settings
-                  </Link>
+                <MenuItem component={Link} href="/activities" onClick={handleMenuClose}>
+                  My Activities
                 </MenuItem>
                 <MenuItem onClick={handleLogout}>Logout</MenuItem>
               </Menu>

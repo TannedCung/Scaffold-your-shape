@@ -42,7 +42,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import MainLayout from '@/components/layout/MainLayout';
-import { getActivityIcon, getActivityColor } from '@/utils/activityTypeUI';
+import { getActivityIcon, getActivityColor, getActivityHeroImage } from '@/utils/activityTypeUI';
 import { fetchActivityById } from '@/services/activityService';
 import dynamic from 'next/dynamic';
 import { activityApi } from '@/lib/api';
@@ -106,15 +106,7 @@ function formatSpeed(speed: number): string {
 
 // Helper function to get activity background image
 function getActivityImage(type: string): string {
-  const imageMap: { [key: string]: string } = {
-    run: '/images/running.jpg',
-    walk: '/images/walking.jpg',
-    swim: '/images/swimming.jpg',
-    cycle: '/images/cycling.jpg',
-    hike: '/images/running.jpg', // Fallback to running
-    workout: '/images/fitness.jpg',
-  };
-  return imageMap[type] || '/images/fitness.jpg';
+  return getActivityHeroImage(type);
 }
 
 // Metric Card Component

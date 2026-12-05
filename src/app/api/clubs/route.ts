@@ -59,7 +59,7 @@ export async function POST(request: Request) {
         is_private: isPrivate || false,
         image_url: imageUrl || null,
         background_image_url: backgroundImageUrl || null,
-        member_count: 1, // Creator is the first member
+        member_count: 0, // Incremented by club_members insert trigger
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
       })

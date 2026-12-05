@@ -17,6 +17,7 @@ import {
 } from '@mui/material';
 import {
   DashboardOutlined as DashboardIcon,
+  DirectionsRunOutlined as ActivitiesIcon,
   PeopleOutlined as ClubIcon,
   EmojiEventsOutlined as ChallengesIcon,
   PersonOutlined as ProfileIcon,
@@ -48,6 +49,7 @@ export default function Sidebar({ isMobile, open, onClose, width = 280 }: Sideba
 
   const menuItems = [
     { text: 'Dashboard', icon: <DashboardIcon />, path: '/dashboard' },
+    { text: 'Activities', icon: <ActivitiesIcon />, path: '/activities' },
     { text: 'Club', icon: <ClubIcon />, path: '/club' },
     { text: 'Challenges', icon: <ChallengesIcon />, path: '/challenges' },
     { text: 'Profile', icon: <ProfileIcon />, path: '/profile' },

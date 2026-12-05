@@ -14,6 +14,8 @@ import {
   CircularProgress,
   Snackbar,
 } from '@mui/material';
+import { ArrowBack as ArrowBackIcon } from '@mui/icons-material';
+import Link from 'next/link';
 import {
   fetchChallengeConversionRates,
   upsertChallengeConversionRates,
@@ -63,63 +65,74 @@ export default function PointConversionSettings({ challengeId }: { challengeId: 
     );
 
   return (
-    <Paper sx={{ p: 3, maxWidth: 600, mx: 'auto', mt: 4 }}>
-      <Typography variant="h5" sx={{ mb: 2, color: 'primary.main', fontWeight: 700 }}>
-        Challenge Activity Point Conversion
-      </Typography>
-      <Table size="small">
-        <TableHead>
-          <TableRow>
-            <TableCell>Activity Type</TableCell>
-            <TableCell>Unit</TableCell>
-            <TableCell>Points per Unit</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {rows.map((row, idx) => (
-            <TableRow key={row.activity_type + row.unit}>
-              <TableCell>{row.activity_type}</TableCell>
-              <TableCell>{row.unit}</TableCell>
-              <TableCell>
-                <TextField
-                  type="number"
-                  size="small"
-                  value={row.rate}
-                  onChange={(e) => handleRateChange(idx, parseFloat(e.target.value))}
-                  sx={{ width: 100 }}
-                  slotProps={{
-                    htmlInput: { min: 0, step: 0.01 },
-                  }}
-                />
-              </TableCell>
+    <Box sx={{ maxWidth: 680, mx: 'auto', mt: 2 }}>
+      <Button
+        component={Link}
+        href={`/challenges/${challengeId}`}
+        startIcon={<ArrowBackIcon />}
+        size="small"
+        sx={{ mb: 2, color: 'text.secondary' }}
+      >
+        Back to Challenge
+      </Button>
+      <Paper sx={{ p: 3 }}>
+        <Typography variant="h5" sx={{ mb: 2, color: 'primary.main', fontWeight: 700 }}>
+          Challenge Activity Point Conversion
+        </Typography>
+        <Table size="small">
+          <TableHead>
+            <TableRow>
+              <TableCell>Activity Type</TableCell>
+              <TableCell>Unit</TableCell>
+              <TableCell>Points per Unit</TableCell>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <Box sx={{ mt: 2, textAlign: 'right' }}>
-        <Button
-          variant="contained"
-          sx={{
-            bgcolor: 'primary.main',
-            color: '#fff',
-            fontWeight: 700,
-            px: 4,
-            borderRadius: 2,
-            ':hover': { bgcolor: 'primary.main' },
-          }}
-          onClick={handleSave}
-          disabled={saving}
-        >
-          {saving ? 'Saving...' : 'Save'}
-        </Button>
-      </Box>
-      <Snackbar
-        open={success}
-        autoHideDuration={2000}
-        onClose={() => setSuccess(false)}
-        message="Saved!"
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-      />
-    </Paper>
+          </TableHead>
+          <TableBody>
+            {rows.map((row, idx) => (
+              <TableRow key={row.activity_type + row.unit}>
+                <TableCell>{row.activity_type}</TableCell>
+                <TableCell>{row.unit}</TableCell>
+                <TableCell>
+                  <TextField
+                    type="number"
+                    size="small"
+                    value={row.rate}
+                    onChange={(e) => handleRateChange(idx, parseFloat(e.target.value))}
+                    sx={{ width: 100 }}
+                    slotProps={{
+                      htmlInput: { min: 0, step: 0.01 },
+                    }}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Box sx={{ mt: 2, textAlign: 'right' }}>
+          <Button
+            variant="contained"
+            sx={{
+              bgcolor: 'primary.main',
+              color: '#fff',
+              fontWeight: 700,
+              px: 4,
+              borderRadius: 2,
+              ':hover': { bgcolor: 'primary.main' },
+            }}
+            onClick={handleSave}
+            disabled={saving}
+          >
+            {saving ? 'Saving...' : 'Save'}
+          </Button>
+        </Box>
+        <Snackbar
+          open={success}
+          autoHideDuration={2000}
+          onClose={() => setSuccess(false)}
+          message="Saved!"
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+        />
+      </Paper>
+    </Box>
   );
 }

@@ -41,10 +41,6 @@ export default function ChallengeDetailContent({ challengeId }: ChallengeDetailC
   const mainContent = (
     <UnifiedCard variant="default" size="large">
       <UnifiedCardContent>
-        <CardHeader
-          title="Challenge Leaderboard"
-          avatar={<TrophyIcon sx={{ color: theme.palette.primary.main }} />}
-        />
         <ChallengeLeaderboard challengeId={challengeId} />
       </UnifiedCardContent>
     </UnifiedCard>

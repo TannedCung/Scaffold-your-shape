@@ -1,6 +1,15 @@
+import MainLayout from '@/components/layout/MainLayout';
 import PointConversionSettings from '../PointConversionSettings.client';
 
-export default async function ChallengePointConversionPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ChallengePointConversionPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
-  return <PointConversionSettings challengeId={id} />;
-} 
+  return (
+    <MainLayout>
+      <PointConversionSettings challengeId={id} />
+    </MainLayout>
+  );
+}

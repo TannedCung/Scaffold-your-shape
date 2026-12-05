@@ -185,12 +185,14 @@ export default function ClubCardWithMembership({
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-            {/* @ts-expect-error: MUI v7 AvatarGroup type issue */}
-            <AvatarGroup max={3}>
-              <Avatar alt="Member 1" src="https://source.unsplash.com/random/100x100/?portrait-1" />
-              <Avatar alt="Member 2" src="https://source.unsplash.com/random/100x100/?portrait-2" />
-              <Avatar alt="Member 3" src="https://source.unsplash.com/random/100x100/?portrait-3" />
-            </AvatarGroup>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+              <Avatar sx={{ width: 28, height: 28, fontSize: '0.75rem', fontWeight: 700 }}>
+                {club.name.charAt(0).toUpperCase()}
+              </Avatar>
+              <Typography variant="caption" color="text.secondary">
+                {club.memberCount === 1 ? '1 active member' : `${club.memberCount} active members`}
+              </Typography>
+            </Box>
 
             {/* Quick Action Button */}
             {isMember ? (
