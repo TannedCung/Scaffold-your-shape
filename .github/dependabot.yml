@@ -18,6 +18,9 @@ updates:
       # MUI 9 needs a coordinated migration (material, icons, x-charts). Do it as its own PR.
       - dependency-name: '@mui/*'
         update-types: [version-update:semver-major]
+      # Types must match the Node 22 runtime (.nvmrc). Bump together with the runtime.
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
