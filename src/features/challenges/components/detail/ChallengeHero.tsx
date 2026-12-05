@@ -12,6 +12,7 @@ import {
   Star as StarIcon,
 } from '@mui/icons-material';
 import { Reveal } from '@/ui/motion';
+import { formatCount } from '@/ui/format';
 import {
   CHALLENGE_STATUS_LABELS,
   CHALLENGE_TYPES,
@@ -90,7 +91,11 @@ export function ChallengeHero({ challenge: c }: { challenge: Challenge }) {
               <Fact icon={<FlagIcon />} text={`Goal: ${formatAmount(c.targetValue, c.unit)}`} />
               <Fact
                 icon={<GroupIcon />}
-                text={`${c.participantCount}${c.maxParticipants !== null ? ` / ${c.maxParticipants}` : ''} participants`}
+                text={
+                  c.maxParticipants !== null
+                    ? `${c.participantCount} / ${formatCount(c.maxParticipants, 'participant')}`
+                    : formatCount(c.participantCount, 'participant')
+                }
               />
               <Fact icon={<ScheduleIcon />} text={timeLabel(c)} />
             </Stack>

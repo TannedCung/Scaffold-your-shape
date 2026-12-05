@@ -27,6 +27,8 @@ const spec = {
   CLOUDFLARE_R2_SECRET_ACCESS_KEY: required('CLOUDFLARE_R2_SECRET_ACCESS_KEY'),
   CLOUDFLARE_R2_PUBLIC_URL: optional('CLOUDFLARE_R2_PUBLIC_URL'),
   PILI_API_ENDPOINT: required('PILI_API_ENDPOINT'),
+  /** Public origin for canonical URLs, sitemap and robots; falls back to `site.productionUrl`. */
+  NEXT_PUBLIC_BASE_URL: optional('NEXT_PUBLIC_BASE_URL'),
 } as const;
 
 type Env = { readonly [K in keyof typeof spec]: ReturnType<(typeof spec)[K]> };

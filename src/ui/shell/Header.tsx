@@ -49,8 +49,14 @@ export default function Header({ user, sidebarOpen, onMenuClick, onLogActivity }
 
         <Typography
           variant="h6"
-          component="div"
-          sx={{ display: { xs: 'none', sm: 'block' }, fontWeight: 'bold', color: 'primary.main' }}
+          component={Link}
+          href={user ? site.homePath : '/'}
+          sx={{
+            display: { xs: 'none', sm: 'block' },
+            fontWeight: 'bold',
+            color: 'primary.main',
+            textDecoration: 'none',
+          }}
         >
           {site.name}
         </Typography>
@@ -81,6 +87,9 @@ export default function Header({ user, sidebarOpen, onMenuClick, onLogActivity }
             <Menu anchorEl={accountAnchor} open={Boolean(accountAnchor)} onClose={closeAccountMenu}>
               <MenuItem component={Link} href="/profile" onClick={closeAccountMenu}>
                 Profile
+              </MenuItem>
+              <MenuItem component={Link} href="/activities" onClick={closeAccountMenu}>
+                My Activities
               </MenuItem>
               <MenuItem
                 onClick={() => {

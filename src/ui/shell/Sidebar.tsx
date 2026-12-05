@@ -18,6 +18,7 @@ import type { SvgIconComponent } from '@mui/icons-material';
 import {
   Close as CloseIcon,
   DashboardOutlined,
+  DirectionsRunOutlined,
   EmojiEventsOutlined,
   ExpandLess as ExpandLessIcon,
   ExpandMore as ExpandMoreIcon,
@@ -40,6 +41,7 @@ import { SIDEBAR_WIDTH, type ShellUser } from './layout';
 
 const NAV_ICONS: Record<NavIcon, SvgIconComponent> = {
   dashboard: DashboardOutlined,
+  activities: DirectionsRunOutlined,
   club: PeopleOutlined,
   challenges: EmojiEventsOutlined,
   profile: PersonOutlined,

@@ -20,7 +20,8 @@ import {
 } from '@mui/icons-material';
 import type { Exercise } from '../model';
 import { muscleLabel } from '../muscles';
-import { DifficultyChip, ExerciseTypeChip, FALLBACK_EXERCISE_IMAGE } from './ExerciseChips';
+import { DifficultyChip, ExerciseTypeChip } from './ExerciseChips';
+import { exerciseImage } from '@/features/exercises/images';
 import { MuscleDiagram3D } from './MuscleDiagram3D';
 
 const VISIBLE_MUSCLES = 3;
@@ -85,7 +86,7 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
                 <CardMedia
                   component="img"
                   height="200"
-                  image={exercise.imageUrl ?? FALLBACK_EXERCISE_IMAGE}
+                  image={exerciseImage(exercise)}
                   alt={exercise.name}
                   onLoad={() => setImageLoaded(true)}
                   sx={{

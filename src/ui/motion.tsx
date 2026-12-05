@@ -48,16 +48,3 @@ export function Reveal({ children, delay = 0, inView = false, sx }: RevealProps)
     </MotionBox>
   );
 }
-
-/** Grows on hover and dips on press; wrap a call-to-action button. */
-export function Pressable({ children }: { children: ReactNode }) {
-  return (
-    <MotionBox
-      sx={{ display: 'inline-flex' }}
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-    >
-      {children}
-    </MotionBox>
-  );
-}

@@ -1,31 +1,63 @@
 'use client';
 
 import { signIn } from 'next-auth/react';
-import { Alert, Box, Button, Card, CardContent, Container, Typography } from '@mui/material';
-import { Google as GoogleIcon } from '@mui/icons-material';
-import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { Alert, Box, Button, Card, CardContent, Container, Stack, Typography } from '@mui/material';
+import { FitnessCenter as WorkoutIcon, Google as GoogleIcon } from '@mui/icons-material';
+import { LEGAL_LINKS, site } from '@/config/site';
+import { BackButton } from '@/ui/BackButton';
 
 export function SignInCard({ callbackUrl, failed }: { callbackUrl: string; failed: boolean }) {
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', backgroundColor: 'background.default', py: 8 }}>
-      <Container maxWidth="sm" sx={{ display: 'flex', alignItems: 'center' }}>
-        <Card sx={{ width: '100%', borderRadius: 3, boxShadow: 3, overflow: 'hidden', p: 0 }}>
-          <Box sx={{ height: 8, width: '100%', backgroundColor: 'primary.main' }} />
-          <CardContent
-            component={motion.div}
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-            sx={{ p: 4 }}
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        bgcolor: 'background.default',
+        py: 6,
+      }}
+    >
+      <Container maxWidth="xs">
+        <Box sx={{ mb: 2.5 }}>
+          <BackButton href="/" label="Back to Home" />
+        </Box>
+
+        <Card sx={{ overflow: 'hidden' }}>
+          <Box
+            sx={{
+              bgcolor: 'brand.forest',
+              color: 'common.white',
+              px: 4,
+              py: 3.5,
+              textAlign: 'center',
+            }}
           >
-            <Box sx={{ textAlign: 'center', mb: 4 }}>
-              <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 1 }}>
-                Welcome Back
-              </Typography>
-              <Typography variant="body1" sx={{ color: 'text.secondary' }}>
-                Sign in to continue to Scaffold Your Shape
-              </Typography>
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                borderRadius: '16px',
+                bgcolor: 'brand.mint',
+                color: 'brand.forest',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                mb: 1.5,
+              }}
+            >
+              <WorkoutIcon />
             </Box>
+            <Typography variant="h4" component="h1" sx={{ color: 'common.white', mb: 0.5 }}>
+              Welcome Back
+            </Typography>
+            <Typography variant="body2" sx={{ color: 'brand.tint' }}>
+              Sign in to continue to {site.name}
+            </Typography>
+          </Box>
+
+          <CardContent sx={{ p: 4 }}>
             {failed && (
               <Alert severity="error" sx={{ mb: 3 }}>
                 Sign-in failed. Please try again.
@@ -34,18 +66,52 @@ export function SignInCard({ callbackUrl, failed }: { callbackUrl: string; faile
             <Button
               variant="outlined"
               fullWidth
-              startIcon={<GoogleIcon />}
+              size="large"
+              startIcon={<GoogleIcon sx={{ color: 'primary.main' }} />}
               sx={{
                 py: 1.5,
-                mb: 3,
-                borderColor: 'divider',
                 color: 'text.primary',
-                '&:hover': { borderColor: 'text.secondary', backgroundColor: 'brand.well' },
+                borderColor: 'divider',
+                fontWeight: 600,
+                '&:hover': { borderColor: 'primary.main', bgcolor: 'brand.well' },
               }}
               onClick={() => signIn('google', { callbackUrl })}
             >
-              Sign in with Google
+              Continue with Google
             </Button>
+
+            <Stack
+              direction="row"
+              spacing={2}
+              divider={
+                <Typography variant="caption" sx={{ color: 'text.disabled' }}>
+                  •
+                </Typography>
+              }
+              sx={{
+                justifyContent: 'center',
+                mt: 3,
+                pt: 2.5,
+                borderTop: 1,
+                borderColor: 'divider',
+              }}
+            >
+              {LEGAL_LINKS.map((link) => (
+                <Typography
+                  key={link.href}
+                  component={Link}
+                  href={link.href}
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                    textDecoration: 'none',
+                    '&:hover': { color: 'primary.main' },
+                  }}
+                >
+                  {link.label}
+                </Typography>
+              ))}
+            </Stack>
           </CardContent>
         </Card>
       </Container>

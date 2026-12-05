@@ -105,3 +105,11 @@ export async function recordExerciseView(slug: string): Promise<Exercise | null>
     RETURNING ${COLUMNS}`);
   return row && toExercise(row);
 }
+
+/** Every published exercise's slug and last change, for the sitemap. */
+export async function listExerciseSlugs(): Promise<{ slug: string; updatedAt: string | null }[]> {
+  const rows = await db.query<{ slug: string; updated_at: string | null }>(
+    sql`SELECT slug, updated_at FROM exercises WHERE is_published ORDER BY slug`,
+  );
+  return rows.map((r) => ({ slug: r.slug, updatedAt: r.updated_at }));
+}

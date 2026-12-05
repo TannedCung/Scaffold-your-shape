@@ -55,10 +55,8 @@ function FormDialog({
 
   return (
     <Dialog open={open} onClose={pending ? undefined : onClose} maxWidth="sm" fullWidth>
-      <DialogTitle sx={{ bgcolor: 'primary.main', color: 'primary.contrastText' }}>
-        {title}
-      </DialogTitle>
-      <DialogContent>
+      <DialogTitle sx={{ bgcolor: 'brand.forest', color: 'common.white' }}>{title}</DialogTitle>
+      <DialogContent sx={{ pt: 3 }}>
         <ChallengeFormFields
           values={values}
           onChange={(v) => {

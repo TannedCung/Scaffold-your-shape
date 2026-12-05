@@ -9,6 +9,11 @@ export function formatNumber(value: number, maximumFractionDigits = 2): string {
     : value.toLocaleString('en-US', { maximumFractionDigits });
 }
 
+/** "1 member", "3 members". */
+export function formatCount(count: number, singular: string, plural = `${singular}s`): string {
+  return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
+}
+
 /** "12.5 km" — value with its unit's short label. */
 export function formatQuantity(
   value: number | null | undefined,

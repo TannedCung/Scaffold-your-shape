@@ -14,7 +14,8 @@ import {
 } from '@mui/material';
 import { RepeatOutlined as RepsIcon, TimerOutlined as TimerIcon } from '@mui/icons-material';
 import type { Exercise } from '../model';
-import { DifficultyChip, ExerciseTypeChip, FALLBACK_EXERCISE_IMAGE } from './ExerciseChips';
+import { DifficultyChip, ExerciseTypeChip } from './ExerciseChips';
+import { exerciseImage } from '@/features/exercises/images';
 
 function Stat({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
@@ -38,7 +39,7 @@ export function ExerciseHero({ exercise }: { exercise: Exercise }) {
             {!imageLoaded && <Skeleton variant="rectangular" width="100%" height="100%" />}
             <CardMedia
               component="img"
-              image={exercise.imageUrl ?? FALLBACK_EXERCISE_IMAGE}
+              image={exerciseImage(exercise)}
               alt={exercise.name}
               onLoad={() => setImageLoaded(true)}
               sx={{ display: imageLoaded ? 'block' : 'none', height: '100%', objectFit: 'cover' }}

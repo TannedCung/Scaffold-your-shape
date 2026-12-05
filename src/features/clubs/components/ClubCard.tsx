@@ -17,6 +17,7 @@ import {
   People as PeopleIcon,
   Public as PublicIcon,
 } from '@mui/icons-material';
+import { formatCount } from '@/ui/format';
 import type { Club } from '@/features/clubs/model';
 import { ClubCover } from '@/features/clubs/components/ClubCover';
 import { ClubMembershipButton } from '@/features/clubs/components/ClubMembershipButton';
@@ -99,7 +100,7 @@ export function ClubCard({ club }: { club: Club }) {
       <CardActions sx={{ justifyContent: 'space-between', px: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: 'text.secondary' }}>
           <PeopleIcon fontSize="small" />
-          <Typography variant="body2">{club.memberCount} members</Typography>
+          <Typography variant="body2">{formatCount(club.memberCount, 'member')}</Typography>
         </Box>
         <ClubMembershipButton club={club} compact />
       </CardActions>

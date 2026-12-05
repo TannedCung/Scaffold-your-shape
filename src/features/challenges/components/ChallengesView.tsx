@@ -4,6 +4,8 @@ import { useDeferredValue, useState } from 'react';
 import {
   Box,
   Button,
+  Card,
+  CardContent,
   Container,
   Grid,
   InputAdornment,
@@ -14,25 +16,59 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { Add as AddIcon, Search as SearchIcon } from '@mui/icons-material';
+import {
+  Add as AddIcon,
+  EmojiEventsOutlined as TrophyIcon,
+  Search as SearchIcon,
+} from '@mui/icons-material';
 import { DataState } from '@/ui/DataState';
-import { Reveal } from '@/ui/motion';
 import {
   ACTIVITY_TYPES,
   ACTIVITY_TYPE_LIST,
   ANY_ACTIVITY_TYPE,
   type ActivityType,
 } from '@/features/activities/vocabulary';
-import { CHALLENGE_SCOPES, type ChallengeScope } from '@/features/challenges/model';
+import { CHALLENGE_SCOPES, type Challenge, type ChallengeScope } from '@/features/challenges/model';
 import { useChallenges } from '@/features/challenges/hooks';
 import { ChallengeCard } from '@/features/challenges/components/ChallengeCard';
 import { CreateChallengeDialog } from '@/features/challenges/components/ChallengeFormDialog';
 
-const EMPTY: Record<ChallengeScope, string> = {
-  discover: 'No open challenges match. Create one!',
-  mine: 'You have not joined any challenges yet.',
-  completed: 'No completed challenges yet. Keep going!',
+const LIST_TITLE: Record<ChallengeScope, string> = {
+  discover: 'All Challenges',
+  mine: 'Joined Challenges',
+  completed: 'Completed Challenges',
 };
+
+function ChallengeGrid({ challenges }: { challenges: Challenge[] }) {
+  return (
+    <Grid container spacing={3}>
+      {challenges.map((challenge) => (
+        <Grid key={challenge.id} size={{ xs: 12, sm: 6, md: 4 }}>
+          <ChallengeCard challenge={challenge} />
+        </Grid>
+      ))}
+    </Grid>
+  );
+}
+
+function NoChallenges({ onCreate }: { onCreate: () => void }) {
+  return (
+    <Card sx={{ bgcolor: 'brand.well', boxShadow: 'none', py: 6, textAlign: 'center' }}>
+      <CardContent>
+        <TrophyIcon sx={{ fontSize: 48, color: 'text.disabled', mb: 1.5 }} />
+        <Typography variant="h5" sx={{ mb: 1 }}>
+          No challenges found
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+          Create a new challenge or adjust your filters to discover active competitions.
+        </Typography>
+        <Button variant="contained" startIcon={<AddIcon />} onClick={onCreate}>
+          Create Challenge
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 /** The challenges page: scope tabs, search, activity-type filter and the create dialog. */
 export function ChallengesView() {
@@ -45,9 +81,9 @@ export function ChallengesView() {
 
   return (
     <Container maxWidth="lg" sx={{ py: 4 }}>
-      <Reveal sx={{ mb: 3 }}>
+      <Box sx={{ mb: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-          <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
+          <Typography variant="h2" component="h1">
             Challenges
           </Typography>
           <Button variant="contained" startIcon={<AddIcon />} onClick={() => setCreating(true)}>
@@ -57,12 +93,12 @@ export function ChallengesView() {
         <Typography sx={{ color: 'text.secondary' }}>
           Join challenges to compete with others and track your progress.
         </Typography>
-      </Reveal>
+      </Box>
 
       <Tabs
         value={scope}
         onChange={(_, value: ChallengeScope) => setScope(value)}
-        sx={{ mb: 3, borderBottom: 1, borderColor: 'divider' }}
+        sx={{ mb: 4, borderBottom: 1, borderColor: 'divider' }}
       >
         {Object.entries(CHALLENGE_SCOPES).map(([value, label]) => (
           <Tab key={value} value={value} label={label} />
@@ -104,21 +140,27 @@ export function ChallengesView() {
       <DataState
         query={challenges}
         isEmpty={(items) => items.length === 0}
-        empty={
-          <Typography sx={{ color: 'text.secondary', textAlign: 'center', py: 6 }}>
-            {EMPTY[scope]}
-          </Typography>
-        }
+        empty={<NoChallenges onCreate={() => setCreating(true)} />}
       >
-        {(items) => (
-          <Grid container spacing={3}>
-            {items.map((challenge) => (
-              <Grid key={challenge.id} size={{ xs: 12, sm: 6, md: 4 }}>
-                <ChallengeCard challenge={challenge} />
-              </Grid>
-            ))}
-          </Grid>
-        )}
+        {(items) => {
+          const upcoming = items.filter((c) => c.status === 'upcoming');
+          return (
+            <>
+              {upcoming.length > 0 && (
+                <Box sx={{ mb: 5 }}>
+                  <Typography variant="h4" component="h2" sx={{ mb: 2.5 }}>
+                    Upcoming Challenges
+                  </Typography>
+                  <ChallengeGrid challenges={upcoming} />
+                </Box>
+              )}
+              <Typography variant="h4" component="h2" sx={{ mb: 2.5 }}>
+                {LIST_TITLE[scope]}
+              </Typography>
+              <ChallengeGrid challenges={items} />
+            </>
+          );
+        }}
       </DataState>
 
       <CreateChallengeDialog open={creating} onClose={() => setCreating(false)} />

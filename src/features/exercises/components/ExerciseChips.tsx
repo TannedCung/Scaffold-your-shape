@@ -37,8 +37,6 @@ export const DIFFICULTY_UI: Record<ExerciseDifficulty, Facet> = {
   advanced: { label: 'Advanced', Icon: Whatshot, color: PINE[700] },
 };
 
-export const FALLBACK_EXERCISE_IMAGE = '/images/workout-club.jpg';
-
 type Variant = 'solid' | 'tinted';
 
 function solid(color: string) {

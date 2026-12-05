@@ -1,40 +1,47 @@
 import type { MetadataRoute } from 'next';
-import { db } from '@/lib/db';
+import { site } from '@/config/site';
+import { siteUrl } from '@/lib/siteUrl';
+import { listExerciseSlugs } from '@/features/exercises/server/repo';
+
+// Lists exercises from the database, so render per request instead of at build time.
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL ||
-    process.env.NEXTAUTH_URL ||
-    'https://tannedandmiked.tannedcung.com';
-
+  const base = siteUrl();
   const now = new Date();
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${baseUrl}/`, lastModified: now, changeFrequency: 'weekly', priority: 1.0 },
+  const exercises = await listExerciseSlugs();
+
+  return [
+    { url: `${base}/`, lastModified: now, changeFrequency: 'weekly', priority: 1.0 },
     {
-      url: `${baseUrl}/workouts/exercises`,
+      url: `${base}${site.exercisesPath}`,
       lastModified: now,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
-    { url: `${baseUrl}/sign-in`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-    { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
-  ];
-
-  if (!process.env.DATABASE_URL) {
-    return staticRoutes;
-  }
-
-  try {
-    const { data: exercises } = await db.from('exercises').select('slug, updated_at');
-    const exerciseRoutes: MetadataRoute.Sitemap = (exercises || []).map((ex) => ({
-      url: `${baseUrl}/workouts/exercises/${ex.slug}`,
-      lastModified: ex.updated_at ? new Date(ex.updated_at) : now,
+    {
+      url: `${base}${site.signInPath}`,
+      lastModified: now,
       changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${base}${site.privacyPath}`,
+      lastModified: now,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    {
+      url: `${base}${site.termsPath}`,
+      lastModified: now,
+      changeFrequency: 'yearly',
+      priority: 0.3,
+    },
+    ...exercises.map(({ slug, updatedAt }) => ({
+      url: `${base}${site.exercisesPath}/${slug}`,
+      lastModified: updatedAt ? new Date(updatedAt) : now,
+      changeFrequency: 'monthly' as const,
       priority: 0.7,
-    }));
-    return [...staticRoutes, ...exerciseRoutes];
-  } catch {
-    return staticRoutes;
-  }
+    })),
+  ];
 }

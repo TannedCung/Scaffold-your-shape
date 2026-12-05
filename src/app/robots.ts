@@ -1,19 +1,16 @@
 import type { MetadataRoute } from 'next';
+import { PUBLIC_PAGES } from '@/config/site';
+import { siteUrl } from '@/lib/siteUrl';
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_BASE_URL ||
-    process.env.NEXTAUTH_URL ||
-    'https://tannedandmiked.tannedcung.com';
-
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/sign-in', '/workouts/exercises', '/privacy', '/terms'],
+        allow: PUBLIC_PAGES,
         disallow: ['/api/', '/dashboard', '/profile'],
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${siteUrl()}/sitemap.xml`,
   };
 }

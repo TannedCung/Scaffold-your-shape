@@ -1,6 +1,5 @@
+import { site } from '@/config/site';
 import { SignInCard } from '@/features/profile/components/SignInCard';
-
-const DEFAULT_LANDING = '/dashboard';
 
 export default async function SignInPage({
   searchParams,
@@ -11,7 +10,7 @@ export default async function SignInPage({
   const target =
     typeof callbackUrl === 'string' && callbackUrl.startsWith('/') && !callbackUrl.startsWith('//')
       ? callbackUrl
-      : DEFAULT_LANDING;
+      : site.homePath;
   // NextAuth sends failed sign-ins back here with ?error=<code>.
   return <SignInCard callbackUrl={target} failed={error !== undefined} />;
 }
