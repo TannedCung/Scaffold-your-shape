@@ -1,6 +1,6 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {
@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const id = request.nextUrl.pathname.split('/').pop();
-    const { data: activity, error } = await supabase
+    const { data: activity, error } = await db
       .from('activities')
       .select(`*, maps (*), segmentations (*)`)
       .eq('id', id)
@@ -36,7 +36,7 @@ export async function PATCH(request: NextRequest) {
     }
     const id = request.nextUrl.pathname.split('/').pop();
     const body = await request.json();
-    const { data: activity, error } = await supabase
+    const { data: activity, error } = await db
       .from('activities')
       .update(body)
       .eq('id', id)
@@ -62,7 +62,7 @@ export async function DELETE(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
     const id = request.nextUrl.pathname.split('/').pop();
-    const { error } = await supabase
+    const { error } = await db
       .from('activities')
       .delete()
       .eq('id', id)
@@ -74,4 +74,4 @@ export async function DELETE(request: NextRequest) {
   } catch (error) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

@@ -10,6 +10,6 @@
 
 - [ ] `npm run check` passes (lint + typecheck)
 - [ ] New/changed API routes check the session and authorize the resource owner
-- [ ] DB changes come with a new migration in `supabase/migrations/` (existing ones not edited)
+- [ ] DB changes come with a new migration in `db/migrations/` (existing ones not edited)
 - [ ] New env vars added to `.env.example`
 - [ ] No secrets, `.env*` files, or debug `console.log` committed

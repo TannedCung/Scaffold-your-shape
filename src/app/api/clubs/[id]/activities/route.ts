@@ -1,15 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -22,7 +19,7 @@ export async function GET(
     const offset = (page - 1) * limit;
 
     // First check if user is a member of the club
-    const { data: membership, error: membershipError } = await supabase
+    const { data: membership, error: membershipError } = await db
       .from('club_members')
       .select('*')
       .eq('club_id', clubId)
@@ -30,28 +27,34 @@ export async function GET(
       .single();
 
     if (membershipError || !membership) {
-      return NextResponse.json({ error: 'You must be a member of this club to view activities' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'You must be a member of this club to view activities' },
+        { status: 403 },
+      );
     }
 
     // Get all club members
-    const { data: clubMembers, error: membersError } = await supabase
+    const { data: clubMembers, error: membersError } = await db
       .from('club_members')
-      .select(`
+      .select(
+        `
         user_id,
         profiles!inner(id, name, avatar_url)
-      `)
+      `,
+      )
       .eq('club_id', clubId);
 
     if (membersError) {
       return NextResponse.json({ error: membersError.message }, { status: 500 });
     }
 
-    const memberIds = clubMembers.map(m => m.user_id);
+    const memberIds = clubMembers.map((m) => m.user_id);
 
     // Build activities query
-    let activitiesQuery = supabase
+    let activitiesQuery = db
       .from('activities')
-      .select(`
+      .select(
+        `
         id,
         user_id,
         name,
@@ -67,7 +70,8 @@ export async function GET(
         total_elevation_gain,
         created_at,
         profiles!inner(id, name, avatar_url)
-      `)
+      `,
+      )
       .in('user_id', memberIds)
       .order('date', { ascending: false })
       .range(offset, offset + limit - 1);
@@ -84,7 +88,7 @@ export async function GET(
     }
 
     // Get total count for pagination
-    let countQuery = supabase
+    let countQuery = db
       .from('activities')
       .select('*', { count: 'exact', head: true })
       .in('user_id', memberIds);
@@ -100,11 +104,11 @@ export async function GET(
     }
 
     // Enrich activities with member profiles
-    const enrichedActivities = activities.map(activity => {
-      const member = clubMembers.find(m => m.user_id === activity.user_id);
+    const enrichedActivities = activities.map((activity) => {
+      const member = clubMembers.find((m) => m.user_id === activity.user_id);
       return {
         ...activity,
-        memberProfile: member?.profiles || { name: 'Unknown', avatar_url: null }
+        memberProfile: member?.profiles || { name: 'Unknown', avatar_url: null },
       };
     });
 
@@ -114,15 +118,11 @@ export async function GET(
         page,
         limit,
         total: count || 0,
-        totalPages: Math.ceil((count || 0) / limit)
-      }
+        totalPages: Math.ceil((count || 0) / limit),
+      },
     });
-
   } catch (error) {
     console.error('Error fetching club member activities:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

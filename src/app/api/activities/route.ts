@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { normalizeActivityInput, isValidUnitForActivity } from '@/constants/activityNormalization';
 import { updateLeaderboard } from '@/lib/leaderboard';
 import { updateChallengeProgressFromActivity } from '@/lib/challengeLeaderboard';
@@ -9,7 +9,7 @@ import { updateChallengeProgressFromActivity } from '@/lib/challengeLeaderboard'
 export async function GET(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const limit = searchParams.get('limit');
 
-    let query = supabase
+    let query = db
       .from('activities')
       .select('*')
       .eq('user_id', session.user.id)
@@ -35,17 +35,14 @@ export async function GET(request: Request) {
 
     return NextResponse.json(activities);
   } catch (error) {
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
 export async function POST(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -56,16 +53,22 @@ export async function POST(request: Request) {
     const { userId, type, value, unit, ...otherFields } = body;
 
     if (!type || !value || !unit) {
-      return NextResponse.json({ 
-        error: 'Missing required fields: type, value, and unit are required' 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: 'Missing required fields: type, value, and unit are required',
+        },
+        { status: 400 },
+      );
     }
 
     // Validate unit for activity type
     if (!isValidUnitForActivity(type, unit)) {
-      return NextResponse.json({ 
-        error: `Invalid unit '${unit}' for activity type '${type}'` 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: `Invalid unit '${unit}' for activity type '${type}'`,
+        },
+        { status: 400 },
+      );
     }
 
     // Normalize activity input to standard units
@@ -77,10 +80,10 @@ export async function POST(request: Request) {
       user_id: session.user.id,
       type: normalized.type,
       value: normalized.value,
-      unit: normalized.unit
+      unit: normalized.unit,
     };
 
-    const { data: activity, error } = await supabase
+    const { data: activity, error } = await db
       .from('activities')
       .insert([activityData])
       .select()
@@ -92,7 +95,7 @@ export async function POST(request: Request) {
 
     // Update leaderboards for all clubs the user is a member of
     try {
-      const { data: clubMemberships } = await supabase
+      const { data: clubMemberships } = await db
         .from('club_members')
         .select('club_id')
         .eq('user_id', session.user.id);
@@ -106,10 +109,14 @@ export async function POST(request: Request) {
               session.user.id,
               activity.type,
               activity.value,
-              activity.unit
+              activity.unit,
             );
           } catch (leaderboardError) {
-            console.error('Error updating leaderboard for club:', membership.club_id, leaderboardError);
+            console.error(
+              'Error updating leaderboard for club:',
+              membership.club_id,
+              leaderboardError,
+            );
           }
         });
       }
@@ -124,7 +131,7 @@ export async function POST(request: Request) {
         session.user.id,
         activity.type,
         activity.value,
-        activity.unit
+        activity.unit,
       );
     } catch (challengeError) {
       console.error('Error updating challenge progress from activity:', challengeError);
@@ -134,17 +141,14 @@ export async function POST(request: Request) {
     return NextResponse.json(activity);
   } catch (error) {
     console.error('Error creating activity:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
 export async function PUT(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -153,9 +157,12 @@ export async function PUT(request: Request) {
     const { id, type, value, unit, ...otherUpdateData } = body;
 
     if (!id) {
-      return NextResponse.json({ 
-        error: 'Activity ID is required' 
-      }, { status: 400 });
+      return NextResponse.json(
+        {
+          error: 'Activity ID is required',
+        },
+        { status: 400 },
+      );
     }
 
     // Prepare update data
@@ -164,7 +171,7 @@ export async function PUT(request: Request) {
     // If type, value, or unit are being updated, normalize them
     if (type !== undefined || value !== undefined || unit !== undefined) {
       // Get current activity data if partial update
-      const { data: currentActivity } = await supabase
+      const { data: currentActivity } = await db
         .from('activities')
         .select('type, value, unit')
         .eq('id', id)
@@ -172,9 +179,12 @@ export async function PUT(request: Request) {
         .single();
 
       if (!currentActivity) {
-        return NextResponse.json({ 
-          error: 'Activity not found or not owned by user' 
-        }, { status: 404 });
+        return NextResponse.json(
+          {
+            error: 'Activity not found or not owned by user',
+          },
+          { status: 404 },
+        );
       }
 
       // Use current values as defaults for normalization
@@ -184,9 +194,12 @@ export async function PUT(request: Request) {
 
       // Validate unit for activity type
       if (!isValidUnitForActivity(finalType, finalUnit)) {
-        return NextResponse.json({ 
-          error: `Invalid unit '${finalUnit}' for activity type '${finalType}'` 
-        }, { status: 400 });
+        return NextResponse.json(
+          {
+            error: `Invalid unit '${finalUnit}' for activity type '${finalType}'`,
+          },
+          { status: 400 },
+        );
       }
 
       // Normalize activity input to standard units
@@ -197,11 +210,11 @@ export async function PUT(request: Request) {
         ...updateData,
         type: normalized.type,
         value: normalized.value,
-        unit: normalized.unit
+        unit: normalized.unit,
       };
     }
 
-    const { data: activity, error } = await supabase
+    const { data: activity, error } = await db
       .from('activities')
       .update(updateData)
       .eq('id', id)
@@ -214,25 +227,25 @@ export async function PUT(request: Request) {
     }
 
     if (!activity) {
-      return NextResponse.json({ 
-        error: 'Activity not found or not owned by user' 
-      }, { status: 404 });
+      return NextResponse.json(
+        {
+          error: 'Activity not found or not owned by user',
+        },
+        { status: 404 },
+      );
     }
 
     return NextResponse.json(activity);
   } catch (error) {
     console.error('Error updating activity:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -244,7 +257,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Activity ID is required' }, { status: 400 });
     }
 
-    const { error } = await supabase
+    const { error } = await db
       .from('activities')
       .delete()
       .eq('id', id)
@@ -256,9 +269,6 @@ export async function DELETE(request: Request) {
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
 export async function GET() {
   try {
@@ -17,7 +17,7 @@ export async function GET() {
     const last365DaysISO = last365Days.toISOString().split('T')[0];
 
     // Get total activities count
-    const { count: totalActivities, error: totalError } = await supabase
+    const { count: totalActivities, error: totalError } = await db
       .from('activities')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', userId);
@@ -25,7 +25,7 @@ export async function GET() {
     if (totalError) throw totalError;
 
     // Get last 365 days activities
-    const { data: last365DaysActivitiesData, error: last365Error } = await supabase
+    const { data: last365DaysActivitiesData, error: last365Error } = await db
       .from('activities')
       .select('date, value, unit')
       .eq('user_id', userId)
@@ -36,7 +36,7 @@ export async function GET() {
     // Calculate distances (convert everything to kilometers)
     const calculateDistance = (activities: Array<{ value: number; unit: string }>) => {
       return activities
-        .filter(activity => ['meters', 'kilometers', 'miles'].includes(activity.unit))
+        .filter((activity) => ['meters', 'kilometers', 'miles'].includes(activity.unit))
         .reduce((total, activity) => {
           let distance = activity.value;
           if (activity.unit === 'meters') distance = distance / 1000;
@@ -46,7 +46,7 @@ export async function GET() {
     };
 
     // Get all activities for total distance calculation
-    const { data: allActivitiesData, error: allError } = await supabase
+    const { data: allActivitiesData, error: allError } = await db
       .from('activities')
       .select('value, unit, date')
       .eq('user_id', userId);
@@ -61,10 +61,12 @@ export async function GET() {
 
     // Calculate active days (unique dates with activities)
     const allDates = [...new Set((allActivitiesData || []).map((a: { date: string }) => a.date))];
-    const last365DaysDates = [...new Set((last365DaysActivitiesData || []).map((a: { date: string }) => a.date))];
+    const last365DaysDates = [
+      ...new Set((last365DaysActivitiesData || []).map((a: { date: string }) => a.date)),
+    ];
 
     // Get challenges count (active challenges user is participating in)
-    const { count: challengesCount, error: challengesError } = await supabase
+    const { count: challengesCount, error: challengesError } = await db
       .from('challenge_participants')
       .select('*', { count: 'exact', head: true })
       .eq('user_id', userId)
@@ -85,9 +87,6 @@ export async function GET() {
     return NextResponse.json(stats);
   } catch (error) {
     console.error('Error fetching dashboard stats:', error);
-    return NextResponse.json(
-      { error: 'Failed to fetch dashboard stats' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Failed to fetch dashboard stats' }, { status: 500 });
   }
-} 
+}

@@ -18,7 +18,8 @@ A comprehensive fitness tracking application that allows users to track various 
 - **ReactJS**: Using Next.js 15+ for frontend framework
 - **Material UI**: For modern, responsive UI components
 - **Auth.js**: For secure user authentication
-- **Supabase**: Database and backend services
+- **Neon Postgres**: Serverless PostgreSQL database (`@neondatabase/serverless`)
+- **Upstash Redis & Cloudflare R2**: Leaderboard caching and image storage
 
 ## Getting Started
 
@@ -26,7 +27,7 @@ A comprehensive fitness tracking application that allows users to track various 
 
 - Node.js 22+ (`nvm use` reads `.nvmrc`)
 - npm
-- [Supabase CLI](https://supabase.com/docs/guides/cli) for database migrations
+- [Neon CLI (`neonctl`)](https://neon.com/docs/reference/neon-cli) or `psql` for database migrations
 
 ### Installation
 
@@ -47,9 +48,7 @@ cp .env.example .env.local
 3. Apply the database schema:
 
 ```bash
-supabase login
-supabase link --project-ref <project-ref>
-supabase db push
+for f in db/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
 ```
 
 4. Start the development server and open [http://localhost:3000](http://localhost:3000):
@@ -87,7 +86,7 @@ scaffold-your-shape/
 │   ├── services/           # API client wrappers
 │   ├── types/              # TypeScript types
 │   └── utils/              # Helper functions
-├── supabase/migrations/    # Database migrations
+├── db/migrations/          # PostgreSQL schema migrations (Neon)
 ├── .env.example            # Environment variable template
 └── ...
 ```

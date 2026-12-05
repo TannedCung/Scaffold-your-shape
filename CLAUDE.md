@@ -7,9 +7,9 @@ These rules apply to humans and AI agents working in this repo.
 
 - Next.js 15 (App Router) + React 19 + TypeScript (`strict`)
 - MUI v7 + Emotion for UI (Tailwind is installed but MUI is the primary styling system)
-- NextAuth v4 (Google) for auth — **not** Supabase Auth
-- Supabase Postgres via `@supabase/supabase-js` (`src/lib/supabase.ts`)
-- Upstash Redis for leaderboard caching, Cloudflare R2 for image uploads
+- NextAuth v4 (Google) for auth
+- Neon Serverless Postgres via `@neondatabase/serverless` (`src/lib/db.ts`)
+- Upstash Redis for leaderboard caching & MCP rate limiting (`src/lib/redis.ts`), Cloudflare R2 (`shape-scaffold`) for image uploads
 - Node 22 (`.nvmrc`), npm (commit `package-lock.json`; don't mix package managers)
 
 ## Commands
@@ -27,32 +27,32 @@ npm run build        # production build (CI runs this)
 ```
 page / component (client)  →  hooks/useX.ts  →  services/xService.ts  →  fetchApi (lib/api.ts)
                                                                               ↓
-                                         app/api/**/route.ts  →  supabase / redis / external APIs
+                                         app/api/**/route.ts  →  neon (db) / upstash redis / external APIs
 ```
 
 - `src/app/(main)`, `src/app/(auth)` — route groups for pages. `src/app/api` — route handlers.
 - `src/components/<feature>/` — UI grouped by feature; `components/common` for shared pieces.
 - `src/hooks/` — client data hooks (`useX`), one concern per hook.
 - `src/services/` — client-side API wrappers. Server-only code uses the `.server.ts` suffix and must never be imported from a client component.
-- `src/lib/` — infrastructure clients and server logic (auth, supabase, redis, leaderboards).
+- `src/lib/` — infrastructure clients and server logic (auth, db, redis, leaderboards).
 - `src/types/index.ts` — shared domain types. DB row types end in `Db` (e.g. `ClubDb`); UI-facing types don't.
 - `src/constants/`, `src/utils/` — pure, side-effect-free helpers.
 
-Put new code in the layer it belongs to; don't call Supabase directly from components.
+Put new code in the layer it belongs to; don't query the database directly from client components.
 
 ## Rules
 
 ### Security (non-negotiable)
 
 - **Every API route must authenticate** with `getServerSession(authOptions)` and return 401 if there's no `session.user.id` — unless it's intentionally public, in which case say so in a comment at the top of the file.
-- **Authorize, don't just authenticate.** The server Supabase client uses the anon key and RLS does not know NextAuth users, so ownership/role checks in the route are the only protection. Always derive the acting user from the session, never from the request body/query (`userId` in a body is a red flag).
+- **Authorize, don't just authenticate.** Ownership and role checks in the API route are mandatory. Always derive the acting user from the session, never from the request body/query (`userId` in a body is a red flag).
 - Validate request bodies with `zod` at the route boundary. Bound uploads (size, MIME type) and pagination (`limit` caps).
 - Secrets live only in env vars. Anything prefixed `NEXT_PUBLIC_` ships to the browser — never put a secret there. Add every new variable to `.env.example`.
 - Don't return raw error objects/stack traces (`details: String(e)`) to clients; log server-side, return a generic message.
 
 ### Database
 
-- Schema changes go in a **new** timestamped file in `supabase/migrations/` (`YYYYMMDDHHMMSS_description.sql`, via `supabase migration new`). Never edit a migration that has already been applied.
+- Schema changes go in a **new** timestamped file in `db/migrations/` (`YYYYMMDDHHMMSS_description.sql`). Never edit a migration that has already been applied.
 - Keep `documents/DB_SCHEMA.md` and `src/types/index.ts` in sync with schema changes.
 
 ### TypeScript & code style

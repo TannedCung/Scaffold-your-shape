@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -14,9 +14,10 @@ export async function GET() {
     const userId = session.user.id;
 
     // Get user's club memberships with club details
-    const { data: memberships, error: membershipsError } = await supabase
+    const { data: memberships, error: membershipsError } = await db
       .from('club_members')
-      .select(`
+      .select(
+        `
         id,
         club_id,
         user_id,
@@ -34,7 +35,8 @@ export async function GET() {
           updated_at,
           creator_id
         )
-      `)
+      `,
+      )
       .eq('user_id', userId)
       .order('joined_at', { ascending: false });
 
@@ -43,7 +45,7 @@ export async function GET() {
     }
 
     // Transform the data to match ClubMember interface with club details
-    const transformedMemberships = (memberships || []).map(membership => {
+    const transformedMemberships = (memberships || []).map((membership) => {
       const club = membership.clubs as unknown as {
         id: string;
         name: string;
@@ -63,27 +65,26 @@ export async function GET() {
         userId: membership.user_id,
         role: membership.role,
         joinedAt: membership.joined_at,
-        club: club ? {
-          id: club.id,
-          name: club.name,
-          description: club.description,
-          creatorId: club.creator_id,
-          imageUrl: club.image_url,
-          backgroundImageUrl: club.background_image_url,
-          memberCount: club.member_count,
-          isPrivate: club.is_private,
-          created_at: club.created_at,
-          updatedAt: club.updated_at
-        } : undefined
+        club: club
+          ? {
+              id: club.id,
+              name: club.name,
+              description: club.description,
+              creatorId: club.creator_id,
+              imageUrl: club.image_url,
+              backgroundImageUrl: club.background_image_url,
+              memberCount: club.member_count,
+              isPrivate: club.is_private,
+              created_at: club.created_at,
+              updatedAt: club.updated_at,
+            }
+          : undefined,
       };
     });
 
     return NextResponse.json(transformedMemberships);
   } catch (error) {
     console.error('Error fetching user club memberships:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

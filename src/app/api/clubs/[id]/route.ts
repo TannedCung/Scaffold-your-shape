@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -18,7 +15,7 @@ export async function GET(
     const userId = session.user.id;
 
     // Get club details
-    const { data: club, error: clubError } = await supabase
+    const { data: club, error: clubError } = await db
       .from('clubs')
       .select('*')
       .eq('id', clubId)
@@ -29,7 +26,7 @@ export async function GET(
     }
 
     // Get user's membership status
-    const { data: userMembership, error: membershipError } = await supabase
+    const { data: userMembership, error: membershipError } = await db
       .from('club_members')
       .select('*')
       .eq('club_id', clubId)
@@ -37,9 +34,10 @@ export async function GET(
       .single();
 
     // Get all members (limited for performance)
-    const { data: membersList, error: membersError } = await supabase
+    const { data: membersList, error: membersError } = await db
       .from('club_members')
-      .select(`
+      .select(
+        `
         id,
         club_id,
         user_id,
@@ -51,7 +49,8 @@ export async function GET(
           email,
           avatar_url
         )
-      `)
+      `,
+      )
       .eq('club_id', clubId)
       .order('joined_at', { ascending: true })
       .limit(100); // Limit to first 100 members
@@ -75,26 +74,20 @@ export async function GET(
       // Add membership information
       is_member: !!userMembership,
       user_membership: userMembership || null,
-      members_list: membersList || []
+      members_list: membersList || [],
     };
 
     return NextResponse.json({ data: transformedClub });
   } catch (error) {
     console.error('Error fetching club details:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -104,7 +97,7 @@ export async function PUT(
     const updateData = await request.json();
 
     // Check if user has permission to edit (admin only)
-    const { data: membership, error: membershipError } = await supabase
+    const { data: membership, error: membershipError } = await db
       .from('club_members')
       .select('role')
       .eq('club_id', clubId)
@@ -118,7 +111,10 @@ export async function PUT(
     const isAdmin = membership.role === 'admin';
 
     if (!isAdmin) {
-      return NextResponse.json({ error: 'Only club administrators can edit club details' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Only club administrators can edit club details' },
+        { status: 403 },
+      );
     }
 
     // Convert camelCase to snake_case for database
@@ -126,13 +122,14 @@ export async function PUT(
     if (updateData.name) dbUpdateData.name = updateData.name;
     if (updateData.description) dbUpdateData.description = updateData.description;
     if (updateData.imageUrl !== undefined) dbUpdateData.image_url = updateData.imageUrl;
-    if (updateData.backgroundImageUrl !== undefined) dbUpdateData.background_image_url = updateData.backgroundImageUrl;
+    if (updateData.backgroundImageUrl !== undefined)
+      dbUpdateData.background_image_url = updateData.backgroundImageUrl;
     if (updateData.isPrivate !== undefined) dbUpdateData.is_private = updateData.isPrivate;
 
     dbUpdateData.updated_at = new Date().toISOString();
 
     // Update club
-    const { data: updatedClub, error: updateError } = await supabase
+    const { data: updatedClub, error: updateError } = await db
       .from('clubs')
       .update(dbUpdateData)
       .eq('id', clubId)
@@ -154,26 +151,20 @@ export async function PUT(
       memberCount: updatedClub.member_count,
       isPrivate: updatedClub.is_private,
       created_at: updatedClub.created_at,
-      updatedAt: updatedClub.updated_at
+      updatedAt: updatedClub.updated_at,
     };
 
     return NextResponse.json({ data: transformedClub });
   } catch (error) {
     console.error('Error updating club:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -182,7 +173,7 @@ export async function DELETE(
     const userId = session.user.id;
 
     // Check if user is the creator
-    const { data: club, error: clubError } = await supabase
+    const { data: club, error: clubError } = await db
       .from('clubs')
       .select('creator_id')
       .eq('id', clubId)
@@ -193,11 +184,14 @@ export async function DELETE(
     }
 
     if (club.creator_id !== userId) {
-      return NextResponse.json({ error: 'Only the club creator can delete the club' }, { status: 403 });
+      return NextResponse.json(
+        { error: 'Only the club creator can delete the club' },
+        { status: 403 },
+      );
     }
 
     // Delete all club members first (due to foreign key constraints)
-    const { error: deleteMembersError } = await supabase
+    const { error: deleteMembersError } = await db
       .from('club_members')
       .delete()
       .eq('club_id', clubId);
@@ -207,10 +201,7 @@ export async function DELETE(
     }
 
     // Delete the club
-    const { error: deleteError } = await supabase
-      .from('clubs')
-      .delete()
-      .eq('id', clubId);
+    const { error: deleteError } = await db.from('clubs').delete().eq('id', clubId);
 
     if (deleteError) {
       return NextResponse.json({ error: deleteError.message }, { status: 500 });
@@ -219,9 +210,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error deleting club:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

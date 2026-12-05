@@ -1,52 +1,58 @@
 import { Redis } from '@upstash/redis';
 
-// Redis connection configuration
-const getRedisClient = () => {
-  const redisUrl = process.env.REDIS_URL;
-  const redisToken = process.env.REDIS_TOKEN;
+export function resolveUpstashRedisCredentials(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.UPSTASH_REDIS_URL ||
+    process.env.KV_REST_API_URL ||
+    process.env.REDIS_URL;
 
-  if (!redisUrl) {
-    throw new Error('REDIS_URL environment variable is required');
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.UPSTASH_REDIS_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    process.env.REDIS_TOKEN ||
+    '';
+
+  if (!url) {
+    return null;
   }
 
-  // For Upstash Redis (production), we need both URL and token
-  if (redisToken) {
-    return new Redis({
-      url: redisUrl,
-      token: redisToken,
-    });
-  }
+  return { url, token };
+}
 
-  // For local Redis (development), use empty token
-  return new Redis({
-    url: redisUrl,
-    token: '',
-  });
-};
-
-// Create a singleton Redis client
 let redisClient: Redis | null = null;
 
 export const getRedis = (): Redis => {
   if (!redisClient) {
-    redisClient = getRedisClient();
+    const creds = resolveUpstashRedisCredentials();
+    if (!creds) {
+      throw new Error(
+        'Upstash Redis environment variables (UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN) are required',
+      );
+    }
+    redisClient = new Redis({
+      url: creds.url,
+      token: creds.token,
+    });
   }
   return redisClient;
 };
 
-// Helper function to generate leaderboard keys
 export const getLeaderboardKey = (clubId: string, activityType: string): string => {
   return `leaderboard:${clubId}:${activityType}`;
 };
 
-// Helper function to check if Redis is available
 export const isRedisAvailable = async (): Promise<boolean> => {
   try {
+    if (!resolveUpstashRedisCredentials()) {
+      return false;
+    }
     const redis = getRedis();
     await redis.ping();
     return true;
   } catch (error) {
-    console.error('Redis not available:', error);
+    console.warn('Upstash Redis not available:', error);
     return false;
   }
-}; 
+};

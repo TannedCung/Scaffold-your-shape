@@ -1,9 +1,9 @@
 /**
  * CHALLENGE LEADERBOARD SERVICE
- * 
- * This service manages challenge leaderboards with Redis caching and Supabase fallback.
+ *
+ * This service manages challenge leaderboards with Redis caching and Neon Postgres fallback.
  * Similar to club leaderboards but focused on challenge participants.
- * 
+ *
  * DATA FLOW:
  * 1. getChallengeLeaderboard() checks Redis first
  * 2. If cache miss → rebuildAndGetChallengeLeaderboard()
@@ -13,7 +13,7 @@
  */
 
 import { getRedis, isRedisAvailable } from './redis';
-import { supabase } from './supabase';
+import { db } from './db';
 
 export interface ChallengeLeaderboardEntry {
   userId: string;
@@ -53,7 +53,7 @@ export async function updateChallengeLeaderboard(
   challengeId: string,
   userId: string,
   currentValue: number,
-  progressPercentage: number
+  progressPercentage: number,
 ): Promise<void> {
   try {
     // Check if Redis is available
@@ -74,13 +74,12 @@ export async function updateChallengeLeaderboard(
     await redis.hset(userDataKey, {
       currentValue,
       progressPercentage,
-      lastUpdated: Date.now()
+      lastUpdated: Date.now(),
     });
 
     // Set TTL of 24 hours for both keys
     await redis.expire(leaderboardKey, 86400);
     await redis.expire(userDataKey, 86400);
-
   } catch (error) {
     console.error('Error updating challenge leaderboard:', error);
     // Don't throw error to avoid breaking the main progress update flow
@@ -94,7 +93,7 @@ export async function updateChallengeLeaderboard(
 export async function getChallengeLeaderboard(
   challengeId: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<ChallengeLeaderboardResult> {
   try {
     // Check if Redis is available
@@ -108,7 +107,7 @@ export async function getChallengeLeaderboard(
 
     // Check if leaderboard exists in Redis
     const exists = await redis.exists(leaderboardKey);
-    
+
     if (!exists) {
       return await rebuildAndGetChallengeLeaderboard(challengeId, limit, offset);
     }
@@ -117,68 +116,65 @@ export async function getChallengeLeaderboard(
     const totalParticipants = await redis.zcard(leaderboardKey);
 
     // Get leaderboard entries with scores (descending order - highest values first)
-    const entries = await redis.zrange(
-      leaderboardKey,
-      offset,
-      offset + limit - 1,
-      { rev: true, withScores: true }
-    );
+    const entries = await redis.zrange(leaderboardKey, offset, offset + limit - 1, {
+      rev: true,
+      withScores: true,
+    });
 
     // Transform the results into ChallengeLeaderboardEntry format
     const leaderboardEntries: ChallengeLeaderboardEntry[] = [];
-    
+
     for (let i = 0; i < entries.length; i += 2) {
       const userId = entries[i] as string;
       const currentValue = entries[i + 1] as number;
-      const rank = offset + (i / 2) + 1;
-      
+      const rank = offset + i / 2 + 1;
+
       // Get additional user data from hash
       const userDataKey = `${leaderboardKey}:user:${userId}`;
       const userData = await redis.hgetall(userDataKey);
-      
+
       leaderboardEntries.push({
         userId,
         name: '', // Will be filled below
         currentValue,
-        progressPercentage: userData?.progressPercentage ? parseFloat(String(userData.progressPercentage)) : 0,
+        progressPercentage: userData?.progressPercentage
+          ? parseFloat(String(userData.progressPercentage))
+          : 0,
         rank,
         completed: false, // Will be filled below
-        joinedAt: '' // Will be filled below
+        joinedAt: '', // Will be filled below
       });
     }
 
-    // Fetch user names and additional data from Supabase
+    // Fetch user names and additional data from Neon Postgres
     if (leaderboardEntries.length > 0) {
-      const userIds = leaderboardEntries.map(entry => entry.userId);
-      
+      const userIds = leaderboardEntries.map((entry) => entry.userId);
+
       // Get profiles and challenge participation data
       const [profilesResult, participantsResult] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('id, name, avatar_url')
-          .in('id', userIds),
-        supabase
+        db.from('profiles').select('id, name, avatar_url').in('id', userIds),
+        db
           .from('challenge_participants')
           .select('user_id, completed, completed_at, joined_at, last_activity_date')
           .eq('challenge_id', challengeId)
-          .in('user_id', userIds)
+          .in('user_id', userIds),
       ]);
 
       // Map data to entries
       if (profilesResult.data && participantsResult.data) {
-        const profileMap = new Map(profilesResult.data.map(p => [p.id, p]));
-        const participantMap = new Map(participantsResult.data.map(p => [p.user_id, p]));
-        
-        leaderboardEntries.forEach(entry => {
+        const profileMap = new Map(profilesResult.data.map((p) => [p.id, p]));
+        const participantMap = new Map(participantsResult.data.map((p) => [p.user_id, p]));
+
+        leaderboardEntries.forEach((entry) => {
           const profile = profileMap.get(entry.userId);
           const participant = participantMap.get(entry.userId);
-          
+
           entry.name = profile?.name || 'Unknown User';
-          entry.avatarUrl = profile?.avatar_url;
+          entry.avatarUrl = profile?.avatar_url ?? undefined;
           entry.completed = participant?.completed || false;
-          entry.completedAt = participant?.completed_at;
+          entry.completedAt = participant?.completed_at ?? undefined;
           entry.joinedAt = participant?.joined_at || '';
-          entry.lastActivityDate = participant?.last_activity_date;
+          entry.lastActivityDate = participant?.last_activity_date ?? undefined;
         });
       }
     }
@@ -190,9 +186,8 @@ export async function getChallengeLeaderboard(
       entries: leaderboardEntries,
       totalParticipants,
       challengeId,
-      challengeInfo
+      challengeInfo,
     };
-
   } catch (error) {
     console.error('Error in getChallengeLeaderboard:', error);
     // Fallback to database query
@@ -206,7 +201,7 @@ export async function getChallengeLeaderboard(
 export async function rebuildChallengeLeaderboard(challengeId: string): Promise<void> {
   try {
     // Get all challenge participants with their current progress
-    const { data: participants, error: participantsError } = await supabase
+    const { data: participants, error: participantsError } = await db
       .from('challenge_participants')
       .select('user_id, current_value, progress_percentage')
       .eq('challenge_id', challengeId);
@@ -230,9 +225,9 @@ export async function rebuildChallengeLeaderboard(challengeId: string): Promise<
       // Add all participant scores and data
       for (const participant of participants) {
         // Add to sorted set with current value as score
-        await redis.zadd(leaderboardKey, { 
-          score: participant.current_value, 
-          member: participant.user_id 
+        await redis.zadd(leaderboardKey, {
+          score: participant.current_value,
+          member: participant.user_id,
         });
 
         // Store additional data in hash
@@ -240,7 +235,7 @@ export async function rebuildChallengeLeaderboard(challengeId: string): Promise<
         await redis.hset(userDataKey, {
           currentValue: participant.current_value,
           progressPercentage: participant.progress_percentage,
-          lastUpdated: Date.now()
+          lastUpdated: Date.now(),
         });
         await redis.expire(userDataKey, 86400);
       }
@@ -248,7 +243,6 @@ export async function rebuildChallengeLeaderboard(challengeId: string): Promise<
       // Set TTL of 24 hours
       await redis.expire(leaderboardKey, 86400);
     }
-
   } catch (error) {
     console.error('Error rebuilding challenge leaderboard:', error);
   }
@@ -260,7 +254,7 @@ export async function rebuildChallengeLeaderboard(challengeId: string): Promise<
 async function rebuildAndGetChallengeLeaderboard(
   challengeId: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<ChallengeLeaderboardResult> {
   try {
     // First rebuild the cache
@@ -271,7 +265,7 @@ async function rebuildAndGetChallengeLeaderboard(
       try {
         const redis = getRedis();
         const leaderboardKey = getChallengeLeaderboardKey(challengeId);
-        
+
         // Check if rebuild was successful
         const exists = await redis.exists(leaderboardKey);
         if (exists) {
@@ -286,7 +280,6 @@ async function rebuildAndGetChallengeLeaderboard(
     // If Redis is not available or failed, fall back to database
     console.log(`Falling back to database for challenge ${challengeId} after Redis rebuild failed`);
     return await getChallengeLeaderboardFromDatabase(challengeId, limit, offset);
-    
   } catch (error) {
     console.error('Error in rebuildAndGetChallengeLeaderboard:', error);
     return await getChallengeLeaderboardFromDatabase(challengeId, limit, offset);
@@ -299,13 +292,14 @@ async function rebuildAndGetChallengeLeaderboard(
 async function getChallengeLeaderboardFromDatabase(
   challengeId: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<ChallengeLeaderboardResult> {
   try {
     // Use the existing challenge_leaderboard view
-    const { data: leaderboardData, error: leaderboardError } = await supabase
+    const { data: leaderboardData, error: leaderboardError } = await db
       .from('challenge_leaderboard')
-      .select(`
+      .select(
+        `
         challenge_id,
         user_id,
         user_name,
@@ -316,7 +310,8 @@ async function getChallengeLeaderboardFromDatabase(
         completed_at,
         joined_at,
         rank
-      `)
+      `,
+      )
       .eq('challenge_id', challengeId)
       .order('rank', { ascending: true })
       .range(offset, offset + limit - 1);
@@ -326,22 +321,22 @@ async function getChallengeLeaderboardFromDatabase(
     }
 
     // Get total participants count
-    const { count: totalParticipants } = await supabase
+    const { count: totalParticipants } = await db
       .from('challenge_participants')
       .select('*', { count: 'exact', head: true })
       .eq('challenge_id', challengeId);
 
     // Transform data
-    const entries: ChallengeLeaderboardEntry[] = (leaderboardData || []).map(entry => ({
+    const entries: ChallengeLeaderboardEntry[] = (leaderboardData || []).map((entry) => ({
       userId: entry.user_id,
       name: entry.user_name || 'Unknown User',
       currentValue: entry.current_value || 0,
       progressPercentage: entry.progress_percentage || 0,
       rank: entry.rank || 0,
       completed: entry.completed || false,
-      completedAt: entry.completed_at,
+      completedAt: entry.completed_at ?? undefined,
       joinedAt: entry.joined_at,
-      avatarUrl: entry.avatar_url
+      avatarUrl: entry.avatar_url ?? undefined,
     }));
 
     // Get challenge info
@@ -351,15 +346,14 @@ async function getChallengeLeaderboardFromDatabase(
       entries,
       totalParticipants: totalParticipants || 0,
       challengeId,
-      challengeInfo
+      challengeInfo,
     };
-
   } catch (error) {
     console.error('Error getting challenge leaderboard from database:', error);
     return {
       entries: [],
       totalParticipants: 0,
-      challengeId
+      challengeId,
     };
   }
 }
@@ -369,18 +363,20 @@ async function getChallengeLeaderboardFromDatabase(
  */
 async function getChallengeInfo(challengeId: string) {
   try {
-    const { data: challenge } = await supabase
+    const { data: challenge } = await db
       .from('challenges')
       .select('title, target_value, unit, end_date')
       .eq('id', challengeId)
       .single();
 
-    return challenge ? {
-      title: challenge.title,
-      targetValue: challenge.target_value,
-      unit: challenge.unit,
-      endDate: challenge.end_date
-    } : undefined;
+    return challenge
+      ? {
+          title: challenge.title,
+          targetValue: challenge.target_value,
+          unit: challenge.unit,
+          endDate: challenge.end_date,
+        }
+      : undefined;
   } catch (error) {
     console.error('Error fetching challenge info:', error);
     return undefined;
@@ -392,18 +388,18 @@ async function getChallengeInfo(challengeId: string) {
  */
 export async function getUserChallengeRank(
   challengeId: string,
-  userId: string
+  userId: string,
 ): Promise<number | null> {
   try {
     if (!(await isRedisAvailable())) {
       // Fallback to database calculation
-      const { data: participant } = await supabase
+      const { data: participant } = await db
         .from('challenge_leaderboard')
         .select('rank')
         .eq('challenge_id', challengeId)
         .eq('user_id', userId)
         .single();
-      
+
       return participant?.rank || null;
     }
 
@@ -413,7 +409,6 @@ export async function getUserChallengeRank(
     // Get user's position in sorted set (0-based)
     const rank = await redis.zrevrank(leaderboardKey, userId);
     return rank !== null ? rank + 1 : null;
-    
   } catch (error) {
     console.error('Error getting user challenge rank:', error);
     return null;
@@ -428,16 +423,19 @@ export async function updateChallengeProgressFromActivity(
   userId: string,
   activityType: string,
   activityValue: number,
-  activityUnit: string
+  activityUnit: string,
 ): Promise<void> {
   try {
-    console.log(`🏆 Checking challenge progress for user ${userId}: ${activityType} ${activityValue} ${activityUnit}`);
+    console.log(
+      `🏆 Checking challenge progress for user ${userId}: ${activityType} ${activityValue} ${activityUnit}`,
+    );
 
     // Find all active challenges that the user is participating in
     // and match the activity type (or are overall challenges)
-    const { data: participations, error: participationsError } = await supabase
+    const { data: participations, error: participationsError } = await db
       .from('challenge_participants')
-      .select(`
+      .select(
+        `
         challenge_id,
         current_value,
         completed,
@@ -451,7 +449,8 @@ export async function updateChallengeProgressFromActivity(
           start_date,
           end_date
         )
-      `)
+      `,
+      )
       .eq('user_id', userId)
       .eq('challenges.status', 'active');
 
@@ -465,42 +464,58 @@ export async function updateChallengeProgressFromActivity(
       return; // User is not participating in any challenges
     }
 
-    console.log(`📋 Found ${participations.length} active challenge participations for user ${userId}`);
+    console.log(
+      `📋 Found ${participations.length} active challenge participations for user ${userId}`,
+    );
 
     const now = new Date();
     let updatedChallenges = 0;
 
     // Process each relevant challenge
     for (const participation of participations) {
-      const challenge = (participation.challenges as unknown) as { id: string; title: string; start_date: string; end_date?: string; activity_type?: string; target_value: number; target_unit: string };
-      
+      const challenge = participation.challenges as unknown as {
+        id: string;
+        title: string;
+        start_date: string;
+        end_date?: string;
+        activity_type?: string;
+        target_value: number;
+        target_unit: string;
+      };
+
       console.log(`🔍 Evaluating challenge "${challenge.title}" (${challenge.id})`);
-      
+
       // Check if challenge is currently active (within date range)
       const startDate = new Date(challenge.start_date);
       const endDate = challenge.end_date ? new Date(challenge.end_date) : null;
-      
+
       if (now < startDate || (endDate && now > endDate)) {
-        console.log(`⏰ Challenge "${challenge.title}" is not in active period (${startDate.toISOString()} - ${endDate?.toISOString() || 'ongoing'})`);
+        console.log(
+          `⏰ Challenge "${challenge.title}" is not in active period (${startDate.toISOString()} - ${endDate?.toISOString() || 'ongoing'})`,
+        );
         continue; // Challenge not in active period
       }
 
       // Check if activity type matches challenge requirements
       const challengeActivityType = challenge.activity_type?.toLowerCase();
       const userActivityType = activityType.toLowerCase();
-      
+
       // Skip if activity type doesn't match (unless it's an "overall" challenge)
-      if (challengeActivityType && 
-          challengeActivityType !== 'overall' && 
-          challengeActivityType !== userActivityType) {
-        console.log(`🚫 Activity type "${userActivityType}" doesn't match challenge type "${challengeActivityType}"`);
+      if (
+        challengeActivityType &&
+        challengeActivityType !== 'overall' &&
+        challengeActivityType !== userActivityType
+      ) {
+        console.log(
+          `🚫 Activity type "${userActivityType}" doesn't match challenge type "${challengeActivityType}"`,
+        );
         continue;
       }
 
       // Check if units are compatible
       const challengeUnit = challenge.target_unit?.toLowerCase();
       const userUnit = activityUnit.toLowerCase();
-      
+
       // For now, we'll only update if units match exactly
       // In the future, we could add unit conversion logic
       if (challengeUnit && challengeUnit !== userUnit) {
@@ -516,13 +531,21 @@ export async function updateChallengeProgressFromActivity(
       const isCompleted = newValue >= targetValue;
       const wasCompleted = participation.completed;
 
-      console.log(`📊 Challenge "${challenge.title}" progress: ${currentValue} + ${activityValue} = ${newValue}/${targetValue} (${progressPercentage.toFixed(1)}%)`);
+      console.log(
+        `📊 Challenge "${challenge.title}" progress: ${currentValue} + ${activityValue} = ${newValue}/${targetValue} (${progressPercentage.toFixed(1)}%)`,
+      );
 
       // Update challenge participant progress
-      const updateData: { current_value: number; progress_percentage: number; last_activity_date: string; completed?: boolean; completed_at?: string } = {
+      const updateData: {
+        current_value: number;
+        progress_percentage: number;
+        last_activity_date: string;
+        completed?: boolean;
+        completed_at?: string;
+      } = {
         current_value: newValue,
         progress_percentage: progressPercentage,
-        last_activity_date: now.toISOString()
+        last_activity_date: now.toISOString(),
       };
 
       if (isCompleted && !wasCompleted) {
@@ -531,34 +554,37 @@ export async function updateChallengeProgressFromActivity(
         console.log(`🎉 Challenge "${challenge.title}" completed!`);
       }
 
-      const { error: updateError } = await supabase
+      const { error: updateError } = await db
         .from('challenge_participants')
         .update(updateData)
         .eq('challenge_id', challenge.id)
         .eq('user_id', userId);
 
       if (updateError) {
-        console.error(`❌ Error updating challenge ${challenge.id} progress for user ${userId}:`, updateError);
+        console.error(
+          `❌ Error updating challenge ${challenge.id} progress for user ${userId}:`,
+          updateError,
+        );
         continue;
       }
 
       // Update Redis leaderboard cache asynchronously
-      updateChallengeLeaderboard(
-        challenge.id,
-        userId,
-        newValue,
-        progressPercentage
-      ).catch(err => {
-        console.error(`❌ Error updating Redis cache for challenge ${challenge.id}:`, err);
-        // Don't fail the main flow if Redis update fails
-      });
+      updateChallengeLeaderboard(challenge.id, userId, newValue, progressPercentage).catch(
+        (err) => {
+          console.error(`❌ Error updating Redis cache for challenge ${challenge.id}:`, err);
+          // Don't fail the main flow if Redis update fails
+        },
+      );
 
-      console.log(`✅ Updated challenge "${challenge.title}" progress for user ${userId}: ${currentValue} -> ${newValue} (${progressPercentage.toFixed(1)}%)`);
+      console.log(
+        `✅ Updated challenge "${challenge.title}" progress for user ${userId}: ${currentValue} -> ${newValue} (${progressPercentage.toFixed(1)}%)`,
+      );
       updatedChallenges++;
     }
 
-    console.log(`🏁 Challenge progress update complete: ${updatedChallenges} challenges updated for user ${userId}`);
-
+    console.log(
+      `🏁 Challenge progress update complete: ${updatedChallenges} challenges updated for user ${userId}`,
+    );
   } catch (error) {
     console.error('❌ Error updating challenge progress from activity:', error);
     // Don't throw error to avoid breaking the main activity creation flow
@@ -568,7 +594,10 @@ export async function updateChallengeProgressFromActivity(
 /**
  * Test Redis connectivity for challenge leaderboards
  */
-export async function testChallengeRedisConnection(): Promise<{ success: boolean; message: string }> {
+export async function testChallengeRedisConnection(): Promise<{
+  success: boolean;
+  message: string;
+}> {
   try {
     if (!(await isRedisAvailable())) {
       return { success: false, message: 'Redis not available' };
@@ -576,12 +605,12 @@ export async function testChallengeRedisConnection(): Promise<{ success: boolean
 
     const redis = getRedis();
     const testKey = 'test:challenge_leaderboard:connectivity';
-    
+
     // Test basic operations
     await redis.zadd(testKey, { score: 100, member: 'test-user' });
     const score = await redis.zscore(testKey, 'test-user');
     await redis.del(testKey);
-    
+
     if (score === 100) {
       return { success: true, message: 'Challenge Redis connection working correctly' };
     } else {
@@ -590,8 +619,4 @@ export async function testChallengeRedisConnection(): Promise<{ success: boolean
   } catch (error) {
     return { success: false, message: `Challenge Redis test failed: ${error}` };
   }
-} 
-
-
-
-
+}

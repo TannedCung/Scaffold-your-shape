@@ -1,16 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 import { updateClubMemberCount } from '@/utils/clubMemberCount';
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -19,7 +16,7 @@ export async function POST(
     const userId = session.user.id;
 
     // Check if club exists
-    const { data: club, error: clubError } = await supabase
+    const { data: club, error: clubError } = await db
       .from('clubs')
       .select('id, is_private')
       .eq('id', clubId)
@@ -30,7 +27,7 @@ export async function POST(
     }
 
     // Check if user is already a member
-    const { data: existingMembership } = await supabase
+    const { data: existingMembership } = await db
       .from('club_members')
       .select('id')
       .eq('club_id', clubId)
@@ -45,14 +42,12 @@ export async function POST(
     // For now, we'll allow direct joining
 
     // Add user to club
-    const { error: insertError } = await supabase
-      .from('club_members')
-      .insert({
-        club_id: clubId,
-        user_id: userId,
-        role: 'member',
-        joined_at: new Date().toISOString()
-      });
+    const { error: insertError } = await db.from('club_members').insert({
+      club_id: clubId,
+      user_id: userId,
+      role: 'member',
+      joined_at: new Date().toISOString(),
+    });
 
     if (insertError) {
       return NextResponse.json({ error: insertError.message }, { status: 500 });
@@ -68,20 +63,14 @@ export async function POST(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error joining club:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -90,7 +79,7 @@ export async function DELETE(
     const userId = session.user.id;
 
     // Check if user is a member
-    const { data: membership, error: membershipError } = await supabase
+    const { data: membership, error: membershipError } = await db
       .from('club_members')
       .select('id, role')
       .eq('club_id', clubId)
@@ -103,21 +92,25 @@ export async function DELETE(
 
     // Check if user is the only admin
     if (membership.role === 'admin') {
-      const { data: adminCount } = await supabase
+      const { data: adminCount } = await db
         .from('club_members')
         .select('id')
         .eq('club_id', clubId)
         .eq('role', 'admin');
 
       if (adminCount && adminCount.length <= 1) {
-        return NextResponse.json({ 
-          error: 'Cannot leave club as the only admin. Please promote another member to admin first.' 
-        }, { status: 400 });
+        return NextResponse.json(
+          {
+            error:
+              'Cannot leave club as the only admin. Please promote another member to admin first.',
+          },
+          { status: 400 },
+        );
       }
     }
 
     // Remove user from club
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await db
       .from('club_members')
       .delete()
       .eq('club_id', clubId)
@@ -137,9 +130,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error leaving club:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}
