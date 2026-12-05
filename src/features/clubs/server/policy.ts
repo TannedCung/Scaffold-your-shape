@@ -17,10 +17,10 @@ import {
 // Product rules:
 // - Any signed-in user sees every club's card (name, description, cover, member count) and may
 //   join any club directly, private ones included: there is no approval flow.
-// - A private club's member list is visible to its members only; a public club's to everyone.
+// - Insiders are members plus the creator (who may have left but still owns the club).
+// - A private club's member list is visible to insiders only; a public club's to everyone.
 //   Member emails are never exposed.
-// - The activity feed, leaderboard and point rates are visible to members (and the creator) only,
-//   public clubs too.
+// - The activity feed, leaderboard and point rates are visible to insiders only, public clubs too.
 // - The creator or a managing role (`CLUB_ROLES[role].manages`) manages the club (settings, roles,
 //   member removal, editing point rates); only the creator may delete it.
 // - A club always keeps at least one member with a managing role.
@@ -29,12 +29,12 @@ function canManage(club: ClubRecord, role: ClubRole | null, viewerId: string): b
   return club.creatorId === viewerId || isManagerRole(role);
 }
 
-function canViewMembers(club: ClubRecord, role: ClubRole | null): boolean {
-  return !club.isPrivate || role !== null;
+function isInsider(club: ClubRecord, role: ClubRole | null, viewerId: string): boolean {
+  return role !== null || club.creatorId === viewerId;
 }
 
-function canViewRates(club: ClubRecord, role: ClubRole | null, viewerId: string): boolean {
-  return role !== null || club.creatorId === viewerId;
+function canViewMembers(club: ClubRecord, role: ClubRole | null, viewerId: string): boolean {
+  return !club.isPrivate || isInsider(club, role, viewerId);
 }
 
 function canDelete(club: ClubRecord, viewerId: string): boolean {
@@ -49,8 +49,9 @@ export function toClubView({ club, role, joinedAt }: ClubWithRole, viewerId: str
     role,
     joinedAt,
     canManage: canManage(club, role, viewerId),
-    canViewMembers: canViewMembers(club, role),
-    canViewRates: canViewRates(club, role, viewerId),
+    canViewMembers: canViewMembers(club, role, viewerId),
+    canViewActivity: isInsider(club, role, viewerId),
+    canViewRates: isInsider(club, role, viewerId),
     canEditRates: canManage(club, role, viewerId),
     canDelete: canDelete(club, viewerId),
   };
@@ -65,13 +66,13 @@ export async function loadClub(clubId: string, viewerId: string): Promise<ClubWi
 
 export async function assertCanViewMembers(clubId: string, viewerId: string): Promise<void> {
   const { club, role } = await loadClub(clubId, viewerId);
-  if (!canViewMembers(club, role)) throw forbidden(CLUB_PERMISSION_MESSAGES.viewMembers);
+  if (!canViewMembers(club, role, viewerId)) throw forbidden(CLUB_PERMISSION_MESSAGES.viewMembers);
 }
 
 /** Feed and leaderboard access. */
-export async function assertMember(clubId: string, viewerId: string): Promise<void> {
-  const { role } = await loadClub(clubId, viewerId);
-  if (role === null) throw forbidden(CLUB_PERMISSION_MESSAGES.membersOnly);
+export async function assertInsider(clubId: string, viewerId: string): Promise<void> {
+  const { club, role } = await loadClub(clubId, viewerId);
+  if (!isInsider(club, role, viewerId)) throw forbidden(CLUB_PERMISSION_MESSAGES.membersOnly);
 }
 
 /** Point-rate access; returns the viewer's club DTO for its `canEditRates` flag. */

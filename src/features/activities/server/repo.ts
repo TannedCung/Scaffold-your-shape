@@ -135,7 +135,9 @@ function filterClauses(
   if (f.to) where.push(sql`a.date <= ${f.to}`);
   if (f.q) {
     const like = containsPattern(f.q);
-    where.push(sql`(a.name ILIKE ${like} OR a.notes ILIKE ${like} OR a.type ILIKE ${like})`);
+    where.push(
+      sql`(a.name ILIKE ${like} OR a.notes ILIKE ${like} OR a.description ILIKE ${like} OR a.type ILIKE ${like})`,
+    );
   }
   return sql.join(where, sql` AND `);
 }

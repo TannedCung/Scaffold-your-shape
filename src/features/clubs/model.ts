@@ -62,6 +62,8 @@ export interface Club {
   /** Viewer may see the member list (public club, or a member of a private one). */
   canViewMembers: boolean;
   /** Viewer may see the club's point rates (members and the creator). */
+  /** Members and the creator: may see the feed and leaderboard. */
+  canViewActivity: boolean;
   canViewRates: boolean;
   /** Viewer may change the club's point rates (same as `canManage`). */
   canEditRates: boolean;

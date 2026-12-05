@@ -44,7 +44,7 @@ import {
   assertCanViewMembers,
   assertCanViewRates,
   assertKeepsAManager,
-  assertMember,
+  assertInsider,
   loadClub,
   toClubView,
 } from '@/features/clubs/server/policy';
@@ -68,6 +68,12 @@ export async function listClubs(
     offset,
   });
   return clubs.map((c) => toClubView(c, viewerId));
+}
+
+/** Every club the user belongs to, unpaged (for aggregates such as stats). */
+export async function listMemberships(userId: string): Promise<Club[]> {
+  const clubs = await queryClubs(userId, { mineOnly: true, limit: null, offset: 0 });
+  return clubs.map((c) => toClubView(c, userId));
 }
 
 export async function getClub(viewerId: string, clubId: string): Promise<Club> {
@@ -163,7 +169,7 @@ export async function listClubActivities(
   clubId: string,
   query: z.output<typeof ClubActivityQuery>,
 ): Promise<ActivityPage> {
-  await assertMember(clubId, viewerId);
+  await assertInsider(clubId, viewerId);
   return listActivities(viewerId, { ...query, userIds: await memberIds(clubId) });
 }
 
@@ -173,7 +179,7 @@ export async function getClubLeaderboard(
   clubId: string,
   activityType: ActivityType | null,
 ): Promise<LeaderboardEntry[]> {
-  await assertMember(clubId, viewerId);
+  await assertInsider(clubId, viewerId);
   const [userIds, rateTables] = await Promise.all([
     memberIds(clubId),
     getRateTables({ scope: 'club', id: clubId }),

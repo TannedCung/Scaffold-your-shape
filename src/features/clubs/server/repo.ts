@@ -21,6 +21,7 @@ export type ClubRecord = Omit<
   | 'isMember'
   | 'role'
   | 'joinedAt'
+  | 'canViewActivity'
   | 'canManage'
   | 'canViewMembers'
   | 'canViewRates'
@@ -81,7 +82,8 @@ interface ClubFilters {
   /** Text contained in the name or description (case-insensitive). */
   q?: string;
   isPrivate?: boolean;
-  limit: number;
+  /** null = no limit (Postgres `LIMIT NULL`). */
+  limit: number | null;
   offset: number;
 }
 

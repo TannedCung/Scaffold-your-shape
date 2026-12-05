@@ -3,7 +3,7 @@ import { convert, type Unit } from '@/lib/units';
 import { isInProgress } from '@/features/challenges/model';
 import { listParticipations } from '@/features/challenges/server/ops';
 import { countRoles, type Club } from '@/features/clubs/model';
-import { listClubs } from '@/features/clubs/server/ops';
+import { listMemberships } from '@/features/clubs/server/ops';
 import {
   STATS_WINDOWS,
   WEEKDAYS,
@@ -86,7 +86,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   const [buckets, joined, clubs] = await Promise.all([
     dailyTotals(userId),
     listParticipations(userId),
-    listClubs(userId, 'mine'),
+    listMemberships(userId),
   ]);
   const total = countOf(buckets);
   const byType = countBy(buckets, (b) => b.type);
@@ -140,7 +140,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
   const [buckets, joined, clubs, latest] = await Promise.all([
     dailyTotals(userId),
     listParticipations(userId),
-    listClubs(userId, 'mine'),
+    listMemberships(userId),
     latestActivityOf(userId),
   ]);
   const byUnit = countBy(buckets, (b) => b.unit);

@@ -50,10 +50,10 @@ function ClubDetail({ club }: { club: Club }) {
         <ClubOverview club={club} onEdit={() => setEditing(true)} />
         <Grid container spacing={4}>
           <Grid size={{ xs: 12, lg: 8 }}>
-            {club.isMember ? <ClubActivityFeed clubId={club.id} /> : <JoinPrompt />}
+            {club.canViewActivity ? <ClubActivityFeed clubId={club.id} /> : <JoinPrompt />}
           </Grid>
           <Grid size={{ xs: 12, lg: 4 }}>
-            {club.isMember && (
+            {club.canViewActivity && (
               <Box sx={{ mb: 4 }}>
                 <ClubLeaderboard clubId={club.id} />
               </Box>
