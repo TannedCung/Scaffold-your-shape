@@ -34,7 +34,6 @@ export default function RecentActivities({ userId, limit = 5 }: RecentActivities
     >
       <CardHeader
         title="Recent Activities"
-        titleTypographyProps={{ variant: 'h6', fontWeight: 600 }}
         action={
           <Box sx={{ display: 'flex', gap: 1 }}>
             <Button
@@ -55,6 +54,9 @@ export default function RecentActivities({ userId, limit = 5 }: RecentActivities
             </Button>
           </Box>
         }
+        slotProps={{
+          title: { variant: 'h6', fontWeight: 600 },
+        }}
       />
       <CardContent>
         <ActivityList

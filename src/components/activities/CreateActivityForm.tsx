@@ -104,7 +104,9 @@ export default function CreateActivityForm() {
           size="small"
           fullWidth
           type="datetime-local"
-          InputLabelProps={{ shrink: true }}
+          slotProps={{
+            inputLabel: { shrink: true },
+          }}
         />
         <TextField
           label="Location"

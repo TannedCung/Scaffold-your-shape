@@ -5,7 +5,6 @@ import { authOptions } from '@/lib/auth';
 import { mapProfileDbToProfile } from '@/types';
 import { db } from '@/lib/db';
 import { StravaActivity, StravaSegment, ActivityInsert } from '@/types/strava';
-import { v4 as uuidv4 } from 'uuid';
 import { mapStravaTypeToActivityType, SportUnitMap, SportType } from '@/types';
 import { updateLeaderboard } from '@/lib/leaderboard';
 import { updateChallengeProgressFromActivity } from '@/lib/challengeLeaderboard';
@@ -136,7 +135,7 @@ export async function POST(request: NextRequest) {
     // Map Strava activity to our schema
     const activitiesToInsert: ActivityInsert[] = stravaActivities.map(
       (activity: StravaActivity) => {
-        const id = activity.id ? activity.id.toString() : uuidv4();
+        const id = activity.id ? activity.id.toString() : crypto.randomUUID();
 
         // Get the appropriate unit based on sport type
         const sportType = activity.type as SportType;
@@ -541,7 +540,7 @@ function normalizeActivityForInsert(input: Partial<ActivityInsert>): ActivityIns
     output[field] = field in input ? (input[field] ?? null) : null;
   }
   // Required fields
-  output.id = input.id ?? uuidv4();
+  output.id = input.id ?? crypto.randomUUID();
   output.name = input.name ?? '';
   output.type = input.type ?? '';
   output.unit = input.unit ?? '';

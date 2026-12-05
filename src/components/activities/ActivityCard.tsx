@@ -138,7 +138,13 @@ export default function ActivityCard({
               <Typography variant={compact ? 'subtitle1' : 'h6'} sx={{ fontWeight: 700, mb: 0.5 }}>
                 {profile?.name || 'Unknown User'}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  fontWeight: 500,
+                }}
+              >
                 {formatDistanceToNow(new Date(activity.date), { addSuffix: true })}
               </Typography>
               <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
@@ -232,8 +238,11 @@ export default function ActivityCard({
                 <Box>
                   <Typography
                     variant="caption"
-                    color="text.secondary"
-                    sx={{ fontWeight: 600, display: 'block' }}
+                    sx={{
+                      color: 'text.secondary',
+                      fontWeight: 600,
+                      display: 'block',
+                    }}
                   >
                     Duration
                   </Typography>
@@ -265,8 +274,11 @@ export default function ActivityCard({
                 <Box>
                   <Typography
                     variant="caption"
-                    color="text.secondary"
-                    sx={{ fontWeight: 600, display: 'block' }}
+                    sx={{
+                      color: 'text.secondary',
+                      fontWeight: 600,
+                      display: 'block',
+                    }}
                   >
                     Distance
                   </Typography>
@@ -298,8 +310,11 @@ export default function ActivityCard({
                 <Box>
                   <Typography
                     variant="caption"
-                    color="text.secondary"
-                    sx={{ fontWeight: 600, display: 'block' }}
+                    sx={{
+                      color: 'text.secondary',
+                      fontWeight: 600,
+                      display: 'block',
+                    }}
                   >
                     Avg Speed
                   </Typography>
@@ -326,7 +341,13 @@ export default function ActivityCard({
               }}
             >
               <PlaceIcon sx={{ color: theme.palette.primary.main, fontSize: 20 }} />
-              <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 600 }}>
+              <Typography
+                variant="body1"
+                sx={{
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                }}
+              >
                 {activity.location}
               </Typography>
             </Box>

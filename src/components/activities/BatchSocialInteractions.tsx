@@ -21,12 +21,12 @@ import {
   Snackbar,
   Alert,
   Popper,
-  Zoom
+  Zoom,
 } from '@mui/material';
 import {
   ThumbUpOutlined as ThumbUpOutlinedIcon,
   ThumbUpOutlined as ThumbUpIcon,
-  ChatBubbleOutline as CommentOutlinedIcon,
+  ChatBubbleOutlined as CommentOutlinedIcon,
   ShareOutlined as ShareOutlinedIcon,
   Send as SendIcon,
   Close as CloseIcon,
@@ -36,7 +36,7 @@ import {
   SentimentVerySatisfiedOutlined as LaughIcon,
   CelebrationOutlined as CelebrationIcon,
   LocalFireDepartmentOutlined as FireIcon,
-  FitnessCenterOutlined as MuscleIcon
+  FitnessCenterOutlined as MuscleIcon,
 } from '@mui/icons-material';
 import { formatDistanceToNow } from 'date-fns';
 import ActivityCard, { ActivityData } from './ActivityCard';
@@ -46,7 +46,12 @@ interface BatchSocialInteractionsProps {
   activity: ActivityData;
   currentUserId?: string;
   socialData: {
-    reactions: { [reactionType: string]: { count: number; users: Array<{ id: string; name: string; avatar_url: string | null }> } };
+    reactions: {
+      [reactionType: string]: {
+        count: number;
+        users: Array<{ id: string; name: string; avatar_url: string | null }>;
+      };
+    };
     totalReactions: number;
     commentsCount: number;
     sharesCount: number;
@@ -55,100 +60,117 @@ interface BatchSocialInteractionsProps {
 }
 
 const reactionTypes = [
-  { 
-    type: 'like', 
-    outlineIcon: ThumbUpOutlinedIcon, 
-    filledIcon: ThumbUpIcon, 
-    emoji: '👍', 
-    color: '#1877F2', 
+  {
+    type: 'like',
+    outlineIcon: ThumbUpOutlinedIcon,
+    filledIcon: ThumbUpIcon,
+    emoji: '👍',
+    color: '#1877F2',
     label: 'Like',
-    scale: 1.2
+    scale: 1.2,
   },
-  { 
-    type: 'love', 
-    outlineIcon: HeartOutlinedIcon, 
-    filledIcon: HeartIcon, 
-    emoji: '❤️', 
-    color: '#F02849', 
+  {
+    type: 'love',
+    outlineIcon: HeartOutlinedIcon,
+    filledIcon: HeartIcon,
+    emoji: '❤️',
+    color: '#F02849',
     label: 'Love',
-    scale: 1.3
+    scale: 1.3,
   },
-  { 
-    type: 'laugh', 
-    outlineIcon: LaughOutlinedIcon, 
-    filledIcon: LaughIcon, 
-    emoji: '😂', 
-    color: '#F7B125', 
+  {
+    type: 'laugh',
+    outlineIcon: LaughOutlinedIcon,
+    filledIcon: LaughIcon,
+    emoji: '😂',
+    color: '#F7B125',
     label: 'Haha',
-    scale: 1.4
+    scale: 1.4,
   },
-  { 
-    type: 'celebrate', 
-    outlineIcon: CelebrationIcon, 
-    filledIcon: CelebrationIcon, 
-    emoji: '🎉', 
-    color: '#8B46FF', 
+  {
+    type: 'celebrate',
+    outlineIcon: CelebrationIcon,
+    filledIcon: CelebrationIcon,
+    emoji: '🎉',
+    color: '#8B46FF',
     label: 'Celebrate',
-    scale: 1.2
+    scale: 1.2,
   },
-  { 
-    type: 'fire', 
-    outlineIcon: FireIcon, 
-    filledIcon: FireIcon, 
-    emoji: '🔥', 
-    color: '#FF5722', 
+  {
+    type: 'fire',
+    outlineIcon: FireIcon,
+    filledIcon: FireIcon,
+    emoji: '🔥',
+    color: '#FF5722',
     label: 'Fire',
-    scale: 1.3
+    scale: 1.3,
   },
-  { 
-    type: 'muscle', 
-    outlineIcon: MuscleIcon, 
-    filledIcon: MuscleIcon, 
-    emoji: '💪', 
-    color: '#00D924', 
+  {
+    type: 'muscle',
+    outlineIcon: MuscleIcon,
+    filledIcon: MuscleIcon,
+    emoji: '💪',
+    color: '#00D924',
     label: 'Strong',
-    scale: 1.2
-  }
+    scale: 1.2,
+  },
 ];
 
-export default function BatchSocialInteractions({ 
-  activityId, 
-  activity, 
-  currentUserId, 
+export default function BatchSocialInteractions({
+  activityId,
+  activity,
+  currentUserId,
   socialData,
-  onSocialUpdate 
+  onSocialUpdate,
 }: BatchSocialInteractionsProps) {
   const theme = useTheme();
-  
+
   // State for reactions
   const [showReactionPicker, setShowReactionPicker] = useState(false);
   const [reactionAnchor, setReactionAnchor] = useState<null | HTMLElement>(null);
-  
+
   // State for comments
-  const [comments, setComments] = useState<Array<{ id: string; content: string; user: { id: string; name: string; avatar_url: string | null }; created_at: string; replies?: Array<{ id: string; content: string; user: { id: string; name: string; avatar_url: string | null }; created_at: string }> }>>([]);
+  const [comments, setComments] = useState<
+    Array<{
+      id: string;
+      content: string;
+      user: { id: string; name: string; avatar_url: string | null };
+      created_at: string;
+      replies?: Array<{
+        id: string;
+        content: string;
+        user: { id: string; name: string; avatar_url: string | null };
+        created_at: string;
+      }>;
+    }>
+  >([]);
   const [newComment, setNewComment] = useState('');
   const [commentLoading, setCommentLoading] = useState(false);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
-  
+
   // State for activity detail popup
   const [detailDialogOpen, setDetailDialogOpen] = useState(false);
-  
+
   // State for notifications
-  const [snackbar, setSnackbar] = useState({ open: false, message: '', type: 'success' as 'success' | 'error' });
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    type: 'success' as 'success' | 'error',
+  });
 
   const reactionTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Get current user's reaction from the batch data
-  const userReaction = currentUserId ? 
-    Object.entries(socialData.reactions).find(([type, data]) => 
-      data.users.some(user => user.id === currentUserId)
-    )?.[0] || null 
+  const userReaction = currentUserId
+    ? Object.entries(socialData.reactions).find(([type, data]) =>
+        data.users.some((user) => user.id === currentUserId),
+      )?.[0] || null
     : null;
 
   // Load comments when dialog opens
   const loadComments = async () => {
     if (commentsLoaded) return;
-    
+
     try {
       const response = await fetch(`/api/activities/${activityId}/comments`);
       if (response.ok) {
@@ -172,36 +194,36 @@ export default function BatchSocialInteractions({
       const response = await fetch(`/api/activities/${activityId}/reactions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ reactionType })
+        body: JSON.stringify({ reactionType }),
       });
 
       const data = await response.json();
 
       if (response.ok) {
         setShowReactionPicker(false);
-        
+
         if (data.message) {
           setSnackbar({ open: true, message: data.message, type: 'success' });
         }
-        
+
         // Trigger batch refetch
         if (onSocialUpdate) {
           onSocialUpdate();
         }
       } else {
         console.error('Reaction API error:', data);
-        setSnackbar({ 
-          open: true, 
-          message: data.error || 'Failed to update reaction', 
-          type: 'error' 
+        setSnackbar({
+          open: true,
+          message: data.error || 'Failed to update reaction',
+          type: 'error',
         });
       }
     } catch (error) {
       console.error('Error toggling reaction:', error);
-      setSnackbar({ 
-        open: true, 
-        message: 'Network error. Please try again.', 
-        type: 'error' 
+      setSnackbar({
+        open: true,
+        message: 'Network error. Please try again.',
+        type: 'error',
       });
     }
   };
@@ -209,11 +231,11 @@ export default function BatchSocialInteractions({
   // Handle reaction button hover
   const handleReactionHover = (event: React.MouseEvent<HTMLElement>) => {
     if (!currentUserId) return;
-    
+
     if (reactionTimeoutRef.current) {
       clearTimeout(reactionTimeoutRef.current);
     }
-    
+
     setReactionAnchor(event.currentTarget);
     setShowReactionPicker(true);
   };
@@ -251,7 +273,7 @@ export default function BatchSocialInteractions({
       const response = await fetch(`/api/activities/${activityId}/comments`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ content: newComment.trim() })
+        body: JSON.stringify({ content: newComment.trim() }),
       });
 
       const data = await response.json();
@@ -259,30 +281,30 @@ export default function BatchSocialInteractions({
       if (response.ok) {
         setNewComment('');
         setCommentsLoaded(false); // Force reload comments
-        setSnackbar({ 
-          open: true, 
-          message: data.message || 'Comment added!', 
-          type: 'success' 
+        setSnackbar({
+          open: true,
+          message: data.message || 'Comment added!',
+          type: 'success',
         });
-        
+
         // Trigger batch refetch
         if (onSocialUpdate) {
           onSocialUpdate();
         }
       } else {
         console.error('Comment API error:', data);
-        setSnackbar({ 
-          open: true, 
-          message: data.error || 'Failed to add comment', 
-          type: 'error' 
+        setSnackbar({
+          open: true,
+          message: data.error || 'Failed to add comment',
+          type: 'error',
         });
       }
     } catch (error) {
       console.error('Error adding comment:', error);
-      setSnackbar({ 
-        open: true, 
-        message: 'Network error. Please try again.', 
-        type: 'error' 
+      setSnackbar({
+        open: true,
+        message: 'Network error. Please try again.',
+        type: 'error',
       });
     }
     setCommentLoading(false);
@@ -294,22 +316,22 @@ export default function BatchSocialInteractions({
       const response = await fetch(`/api/activities/${activityId}/share`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           shareType: platform === 'copy' ? 'internal' : 'external',
-          platform: platform !== 'copy' ? platform : undefined
-        })
+          platform: platform !== 'copy' ? platform : undefined,
+        }),
       });
 
       if (response.ok) {
         const data = await response.json();
-        
+
         if (platform === 'copy') {
           navigator.clipboard.writeText(data.shareUrl);
           setSnackbar({ open: true, message: 'Link copied!', type: 'success' });
         } else if (data.externalShareUrl) {
           window.open(data.externalShareUrl, '_blank', 'width=600,height=400');
         }
-        
+
         // Trigger batch refetch
         if (onSocialUpdate) {
           onSocialUpdate();
@@ -317,28 +339,30 @@ export default function BatchSocialInteractions({
       }
     } catch (error) {
       console.error('Error sharing:', error);
-      setSnackbar({ 
-        open: true, 
-        message: 'Failed to share', 
-        type: 'error' 
+      setSnackbar({
+        open: true,
+        message: 'Failed to share',
+        type: 'error',
       });
     }
   };
 
   // Get current user reaction details
-  const currentReaction = userReaction ? reactionTypes.find(r => r.type === userReaction) : null;
+  const currentReaction = userReaction ? reactionTypes.find((r) => r.type === userReaction) : null;
 
   return (
     <>
       {/* Social Actions Bar */}
-      <Box sx={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        pt: 2,
-        borderTop: `1px solid ${theme.palette.divider}`,
-        mt: 2
-      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          pt: 2,
+          borderTop: `1px solid ${theme.palette.divider}`,
+          mt: 2,
+        }}
+      >
         {/* Reaction and counts */}
         {socialData.totalReactions > 0 && (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
@@ -347,7 +371,7 @@ export default function BatchSocialInteractions({
                 .filter(([_, data]) => data.count > 0)
                 .slice(0, 3)
                 .map(([type, _]) => {
-                  const reaction = reactionTypes.find(r => r.type === type);
+                  const reaction = reactionTypes.find((r) => r.type === type);
                   return reaction ? (
                     <Typography key={type} sx={{ fontSize: '1.2em', mr: -0.5 }}>
                       {reaction.emoji}
@@ -355,7 +379,14 @@ export default function BatchSocialInteractions({
                   ) : null;
                 })}
             </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500, ml: 0.5 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+                ml: 0.5,
+              }}
+            >
               {socialData.totalReactions}
             </Typography>
           </Box>
@@ -364,12 +395,24 @@ export default function BatchSocialInteractions({
         {/* Comments and shares count */}
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
           {socialData.commentsCount > 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+              }}
+            >
               {socialData.commentsCount} comment{socialData.commentsCount !== 1 ? 's' : ''}
             </Typography>
           )}
           {socialData.sharesCount > 0 && (
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+              }}
+            >
               {socialData.sharesCount} share{socialData.sharesCount !== 1 ? 's' : ''}
             </Typography>
           )}
@@ -377,12 +420,14 @@ export default function BatchSocialInteractions({
       </Box>
 
       {/* Action Buttons */}
-      <Box sx={{ 
-        display: 'flex', 
-        alignItems: 'center',
-        borderTop: `1px solid ${theme.palette.divider}`,
-        pt: 1
-      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          borderTop: `1px solid ${theme.palette.divider}`,
+          pt: 1,
+        }}
+      >
         {/* Like/Reaction Button */}
         <Button
           fullWidth
@@ -398,8 +443,8 @@ export default function BatchSocialInteractions({
             py: 1.5,
             '&:hover': {
               bgcolor: 'transparent',
-              color: currentReaction ? currentReaction.color : theme.palette.primary.main
-            }
+              color: currentReaction ? currentReaction.color : theme.palette.primary.main,
+            },
           }}
           startIcon={
             currentReaction ? (
@@ -427,8 +472,8 @@ export default function BatchSocialInteractions({
             py: 1.5,
             '&:hover': {
               bgcolor: 'transparent',
-              color: theme.palette.primary.main
-            }
+              color: theme.palette.primary.main,
+            },
           }}
           startIcon={<CommentOutlinedIcon sx={{ fontSize: 20 }} />}
         >
@@ -447,8 +492,8 @@ export default function BatchSocialInteractions({
             py: 1.5,
             '&:hover': {
               bgcolor: 'transparent',
-              color: theme.palette.primary.main
-            }
+              color: theme.palette.primary.main,
+            },
           }}
           startIcon={<ShareOutlinedIcon sx={{ fontSize: 20 }} />}
         >
@@ -476,7 +521,7 @@ export default function BatchSocialInteractions({
                 boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
                 border: `1px solid ${theme.palette.divider}`,
                 display: 'flex',
-                gap: 0.5
+                gap: 0.5,
               }}
             >
               {reactionTypes.map((reaction) => (
@@ -488,8 +533,8 @@ export default function BatchSocialInteractions({
                       transition: 'transform 0.2s ease',
                       '&:hover': {
                         transform: `scale(${reaction.scale})`,
-                        bgcolor: 'transparent'
-                      }
+                        bgcolor: 'transparent',
+                      },
                     }}
                   >
                     {reaction.emoji}
@@ -502,13 +547,15 @@ export default function BatchSocialInteractions({
       </Popper>
 
       {/* Activity Detail Dialog */}
-      <Dialog 
-        open={detailDialogOpen} 
-        onClose={() => setDetailDialogOpen(false)} 
-        maxWidth="md" 
+      <Dialog
+        open={detailDialogOpen}
+        onClose={() => setDetailDialogOpen(false)}
+        maxWidth="md"
         fullWidth
-        PaperProps={{
-          sx: { borderRadius: 3, maxHeight: '90vh' }
+        slotProps={{
+          paper: {
+            sx: { borderRadius: 3, maxHeight: '90vh' },
+          },
         }}
       >
         <DialogTitle sx={{ p: 0, position: 'relative' }}>
@@ -520,13 +567,13 @@ export default function BatchSocialInteractions({
               top: 8,
               bgcolor: 'rgba(0,0,0,0.1)',
               '&:hover': { bgcolor: 'rgba(0,0,0,0.2)' },
-              zIndex: 1
+              zIndex: 1,
             }}
           >
             <CloseIcon />
           </IconButton>
         </DialogTitle>
-        
+
         <DialogContent sx={{ p: 0, overflow: 'hidden' }}>
           {/* Activity Card in Dialog */}
           <Box sx={{ p: 3, pb: 0 }}>
@@ -546,26 +593,37 @@ export default function BatchSocialInteractions({
               {comments.map((comment) => (
                 <ListItem key={comment.id} alignItems="flex-start" sx={{ px: 0, py: 1 }}>
                   <ListItemAvatar>
-                    <Avatar src={comment.user.avatar_url || undefined} sx={{ width: 32, height: 32 }}>
+                    <Avatar
+                      src={comment.user.avatar_url || undefined}
+                      sx={{ width: 32, height: 32 }}
+                    >
                       {comment.user.name[0]}
                     </Avatar>
                   </ListItemAvatar>
                   <Box sx={{ flex: 1 }}>
-                    <Paper sx={{ 
-                      p: 2, 
-                      bgcolor: theme.palette.grey[100], 
-                      borderRadius: 2,
-                      display: 'inline-block',
-                      maxWidth: '100%'
-                    }}>
+                    <Paper
+                      sx={{
+                        p: 2,
+                        bgcolor: theme.palette.grey[100],
+                        borderRadius: 2,
+                        display: 'inline-block',
+                        maxWidth: '100%',
+                      }}
+                    >
                       <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 0.5 }}>
                         {comment.user.name}
                       </Typography>
-                      <Typography variant="body2">
-                        {comment.content}
-                      </Typography>
+                      <Typography variant="body2">{comment.content}</Typography>
                     </Paper>
-                    <Typography variant="caption" color="text.secondary" sx={{ ml: 2, mt: 0.5, display: 'block' }}>
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: 'text.secondary',
+                        ml: 2,
+                        mt: 0.5,
+                        display: 'block',
+                      }}
+                    >
                       {formatDistanceToNow(new Date(comment.created_at), { addSuffix: true })}
                     </Typography>
                   </Box>
@@ -574,7 +632,14 @@ export default function BatchSocialInteractions({
             </List>
 
             {comments.length === 0 && commentsLoaded && (
-              <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 4 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  textAlign: 'center',
+                  py: 4,
+                }}
+              >
                 No comments yet. Be the first to comment!
               </Typography>
             )}
@@ -582,9 +647,7 @@ export default function BatchSocialInteractions({
             {/* Comment Input */}
             {currentUserId && (
               <Box sx={{ display: 'flex', gap: 1, mt: 2 }}>
-                <Avatar sx={{ width: 32, height: 32 }}>
-                  U
-                </Avatar>
+                <Avatar sx={{ width: 32, height: 32 }}>U</Avatar>
                 <Box sx={{ flex: 1, display: 'flex', gap: 1 }}>
                   <TextField
                     fullWidth
@@ -594,18 +657,20 @@ export default function BatchSocialInteractions({
                     disabled={commentLoading}
                     variant="outlined"
                     size="small"
-                    inputProps={{ maxLength: 500 }}
                     sx={{
                       '& .MuiOutlinedInput-root': {
                         borderRadius: 3,
-                        bgcolor: theme.palette.grey[100]
-                      }
+                        bgcolor: theme.palette.grey[100],
+                      },
                     }}
                     onKeyPress={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) {
                         e.preventDefault();
                         handleCommentSubmit();
                       }
+                    }}
+                    slotProps={{
+                      htmlInput: { maxLength: 500 },
                     }}
                   />
                   <IconButton
@@ -635,4 +700,4 @@ export default function BatchSocialInteractions({
       </Snackbar>
     </>
   );
-} 
+}

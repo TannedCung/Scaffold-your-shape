@@ -12,7 +12,7 @@ import {
   Paper,
   IconButton,
   Tooltip,
-  useTheme
+  useTheme,
 } from '@mui/material';
 import {
   SportsScoreOutlined as RunIcon,
@@ -24,7 +24,7 @@ import {
   Refresh as RefreshIcon,
   ExpandMore as ExpandMoreIcon,
   SportsGymnasticsOutlined as GymnasticsIcon,
-  SportsOutlined as SportsIcon
+  SportsOutlined as SportsIcon,
 } from '@mui/icons-material';
 import { useClubActivities } from '@/hooks/useClubActivities';
 import ActivityList from '@/components/activities/ActivityList';
@@ -42,30 +42,18 @@ const activityTypes = [
   { value: 'walk', label: 'Walking', icon: <WalkIcon /> },
   { value: 'hike', label: 'Hiking', icon: <HikeIcon /> },
   { value: 'workout', label: 'Workout', icon: <WorkoutIcon /> },
-  { value: 'yoga', label: 'Yoga', icon: <GymnasticsIcon /> }
+  { value: 'yoga', label: 'Yoga', icon: <GymnasticsIcon /> },
 ];
-
-
-
-
 
 export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesProps) {
   const theme = useTheme();
   const { data: session } = useSession();
   const [selectedActivityType, setSelectedActivityType] = useState('');
-  
-  const { 
-    activities, 
-    loading, 
-    error, 
-    pagination, 
-    loadMore, 
-    hasMore, 
-    refresh 
-  } = useClubActivities({ 
-    clubId, 
+
+  const { activities, loading, error, pagination, loadMore, hasMore, refresh } = useClubActivities({
+    clubId,
     activityType: selectedActivityType || undefined,
-    limit: 12 
+    limit: 12,
   });
 
   const handleActivityTypeChange = (_: React.SyntheticEvent, newValue: string) => {
@@ -83,34 +71,45 @@ export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesPro
   return (
     <Box>
       {/* Header */}
-      <Box sx={{ 
-        display: 'flex', 
-        alignItems: 'center', 
-        justifyContent: 'space-between', 
-        mb: 3,
-        flexWrap: 'wrap',
-        gap: 2
-      }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          mb: 3,
+          flexWrap: 'wrap',
+          gap: 2,
+        }}
+      >
         <Box>
-          <Typography variant="h4" sx={{ 
-            fontWeight: 800, 
-            color: theme.palette.primary.main,
-            mb: 0.5
-          }}>
+          <Typography
+            variant="h4"
+            sx={{
+              fontWeight: 800,
+              color: theme.palette.primary.main,
+              mb: 0.5,
+            }}
+          >
             Member Activities
           </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: 'text.secondary',
+              fontWeight: 500,
+            }}
+          >
             Recent activities from all club members
           </Typography>
         </Box>
-        
+
         <Tooltip title="Refresh Activities">
-          <IconButton 
+          <IconButton
             onClick={refresh}
             disabled={loading}
-            sx={{ 
+            sx={{
               bgcolor: theme.palette.primary.main + '15',
-              '&:hover': { bgcolor: theme.palette.primary.main + '25' }
+              '&:hover': { bgcolor: theme.palette.primary.main + '25' },
             }}
           >
             <RefreshIcon sx={{ color: theme.palette.primary.main }} />
@@ -119,14 +118,16 @@ export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesPro
       </Box>
 
       {/* Activity Type Filter */}
-      <Paper sx={{ 
-        mb: 4, 
-        bgcolor: 'rgba(255, 255, 255, 0.95)',
-        backdropFilter: 'blur(10px)',
-        border: '1px solid rgba(255, 255, 255, 0.3)',
-        maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
-        mx: 'auto'
-      }}>
+      <Paper
+        sx={{
+          mb: 4,
+          bgcolor: 'rgba(255, 255, 255, 0.95)',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid rgba(255, 255, 255, 0.3)',
+          maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
+          mx: 'auto',
+        }}
+      >
         <Tabs
           value={selectedActivityType}
           onChange={handleActivityTypeChange}
@@ -138,15 +139,15 @@ export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesPro
               textTransform: 'none',
               minHeight: 56,
               px: 2,
-              fontSize: '0.875rem'
+              fontSize: '0.875rem',
             },
             '& .Mui-selected': {
-              color: theme.palette.primary.main + ' !important'
+              color: theme.palette.primary.main + ' !important',
             },
             '& .MuiTabs-indicator': {
               backgroundColor: theme.palette.primary.main,
-              height: 3
-            }
+              height: 3,
+            },
           }}
         >
           {activityTypes.map((type) => (
@@ -170,47 +171,65 @@ export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesPro
           <CircularProgress size={48} />
         </Box>
       ) : activities.length === 0 ? (
-        <Paper sx={{ 
-          p: 6, 
-          textAlign: 'center',
-          bgcolor: 'rgba(255, 255, 255, 0.95)',
-          backdropFilter: 'blur(10px)',
-          border: '1px solid rgba(255, 255, 255, 0.3)',
-          maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
-          mx: 'auto'
-        }}>
+        <Paper
+          sx={{
+            p: 6,
+            textAlign: 'center',
+            bgcolor: 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
+            mx: 'auto',
+          }}
+        >
           <WorkoutIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
-          <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 600, mb: 1 }}>
+          <Typography
+            variant="h6"
+            sx={{
+              color: 'text.secondary',
+              fontWeight: 600,
+              mb: 1,
+            }}
+          >
             No Activities Yet
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Member activities will appear here once they start logging their workouts.
           </Typography>
         </Paper>
       ) : (
-                  <>
-            <Box sx={{ 
-              maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 }, 
-              mx: 'auto'
-            }}>
-              <ActivityList
-                activities={activities}
-                loading={false}
-                error={null}
-                showSocial={true}
-                userId={session?.user?.id}
-              />
-            </Box>
+        <>
+          <Box
+            sx={{
+              maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
+              mx: 'auto',
+            }}
+          >
+            <ActivityList
+              activities={activities}
+              loading={false}
+              error={null}
+              showSocial={true}
+              userId={session?.user?.id}
+            />
+          </Box>
 
           {/* Load More */}
           {hasMore && (
-            <Box sx={{ 
-              display: 'flex', 
-              justifyContent: 'center', 
-              mt: 4,
-              maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
-              mx: 'auto'
-            }}>
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'center',
+                mt: 4,
+                maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
+                mx: 'auto',
+              }}
+            >
               <Button
                 variant="outlined"
                 onClick={loadMore}
@@ -226,24 +245,34 @@ export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesPro
                   '&:hover': {
                     bgcolor: theme.palette.primary.main + '10',
                     borderColor: theme.palette.primary.main,
-                    transform: 'translateY(-1px)'
+                    transform: 'translateY(-1px)',
                   },
-                  transition: 'all 0.3s ease'
+                  transition: 'all 0.3s ease',
                 }}
               >
-                {loading ? 'Loading...' : `Load More (${pagination.total - activities.length} remaining)`}
+                {loading
+                  ? 'Loading...'
+                  : `Load More (${pagination.total - activities.length} remaining)`}
               </Button>
             </Box>
           )}
 
           {/* Pagination Info */}
-          <Box sx={{ 
-            mt: 3, 
-            textAlign: 'center',
-            maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
-            mx: 'auto'
-          }}>
-            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+          <Box
+            sx={{
+              mt: 3,
+              textAlign: 'center',
+              maxWidth: { xs: 700, sm: 800, md: 900, lg: 1000 },
+              mx: 'auto',
+            }}
+          >
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 500,
+              }}
+            >
               Showing {activities.length} of {pagination.total} activities
             </Typography>
           </Box>
@@ -251,4 +280,4 @@ export default function ClubMemberActivities({ clubId }: ClubMemberActivitiesPro
       )}
     </Box>
   );
-} 
+}

@@ -27,7 +27,12 @@ export default function Footer() {
           }}
         >
           <Box>
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               &copy; {new Date().getFullYear()} Scaffold Your Shape. All rights reserved.
             </Typography>
           </Box>
@@ -40,12 +45,22 @@ export default function Footer() {
             }}
           >
             <Link href="/privacy" color="inherit" underline="hover">
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Privacy Policy
               </Typography>
             </Link>
             <Link href="/terms" color="inherit" underline="hover">
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Terms of Service
               </Typography>
             </Link>

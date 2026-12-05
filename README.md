@@ -25,7 +25,7 @@ A comprehensive fitness tracking application that allows users to track various 
 
 ### Prerequisites
 
-- Node.js 22+ (`nvm use` reads `.nvmrc`)
+- Node.js 24 (`nvm use` reads `.nvmrc`)
 - npm
 - [Neon CLI (`neonctl`)](https://neon.com/docs/reference/neon-cli) or `psql` for database migrations
 

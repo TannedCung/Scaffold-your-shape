@@ -12,14 +12,14 @@ import {
   useTheme,
   alpha,
   Skeleton,
-  Stack
+  Stack,
 } from '@mui/material';
 import {
   ArrowBack as ArrowBackIcon,
   Share as ShareIcon,
   FavoriteBorder as FavoriteIcon,
   FavoriteBorder as FavoriteBorderIcon,
-  MoreVert as MoreVertIcon
+  MoreVert as MoreVertIcon,
 } from '@mui/icons-material';
 import { motion } from 'framer-motion';
 import { useRouter } from 'next/navigation';
@@ -87,7 +87,7 @@ export default function UnifiedHeader({
   onFavoriteToggle,
   showMoreActions = false,
   onMoreActions,
-  loading = false
+  loading = false,
 }: UnifiedHeaderProps) {
   const theme = useTheme();
   const router = useRouter();
@@ -109,7 +109,7 @@ export default function UnifiedHeader({
           borderRadius: 3,
           overflow: 'hidden',
           backgroundColor: theme.palette.background.paper,
-          p: 4
+          p: 4,
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 3 }}>
@@ -133,7 +133,7 @@ export default function UnifiedHeader({
     <MotionBox
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: 0.6, ease: 'easeOut' }}
       sx={{
         position: 'relative',
         mb: 4,
@@ -143,16 +143,17 @@ export default function UnifiedHeader({
           backgroundImage: `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.8)}, ${alpha(theme.palette.secondary.main, 0.6)}), url(${backgroundImage})`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
-          color: 'white'
+          color: 'white',
         }),
-        ...(backgroundColor && !backgroundImage && {
-          background: `linear-gradient(135deg, ${backgroundColor}22, ${backgroundColor}11)`,
-          border: `1px solid ${backgroundColor}33`
-        }),
+        ...(backgroundColor &&
+          !backgroundImage && {
+            background: `linear-gradient(135deg, ${backgroundColor}22, ${backgroundColor}11)`,
+            border: `1px solid ${backgroundColor}33`,
+          }),
         ...(!hasBackground && {
           backgroundColor: theme.palette.background.paper,
-          border: `1px solid ${alpha(theme.palette.divider, 0.1)}`
-        })
+          border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
+        }),
       }}
     >
       {/* Top Action Bar */}
@@ -162,7 +163,7 @@ export default function UnifiedHeader({
           justifyContent: 'space-between',
           alignItems: 'center',
           p: 2,
-          pb: 0
+          pb: 0,
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -171,10 +172,14 @@ export default function UnifiedHeader({
               onClick={handleBack}
               sx={{
                 color: hasBackground ? 'white' : 'inherit',
-                backgroundColor: hasBackground ? alpha('white', 0.1) : alpha(theme.palette.action.hover, 0.1),
+                backgroundColor: hasBackground
+                  ? alpha('white', 0.1)
+                  : alpha(theme.palette.action.hover, 0.1),
                 '&:hover': {
-                  backgroundColor: hasBackground ? alpha('white', 0.2) : alpha(theme.palette.action.hover, 0.2)
-                }
+                  backgroundColor: hasBackground
+                    ? alpha('white', 0.2)
+                    : alpha(theme.palette.action.hover, 0.2),
+                },
               }}
             >
               <ArrowBackIcon />
@@ -188,10 +193,14 @@ export default function UnifiedHeader({
               onClick={onShare}
               sx={{
                 color: hasBackground ? 'white' : 'inherit',
-                backgroundColor: hasBackground ? alpha('white', 0.1) : alpha(theme.palette.action.hover, 0.1),
+                backgroundColor: hasBackground
+                  ? alpha('white', 0.1)
+                  : alpha(theme.palette.action.hover, 0.1),
                 '&:hover': {
-                  backgroundColor: hasBackground ? alpha('white', 0.2) : alpha(theme.palette.action.hover, 0.2)
-                }
+                  backgroundColor: hasBackground
+                    ? alpha('white', 0.2)
+                    : alpha(theme.palette.action.hover, 0.2),
+                },
               }}
             >
               <ShareIcon />
@@ -202,11 +211,15 @@ export default function UnifiedHeader({
             <IconButton
               onClick={onFavoriteToggle}
               sx={{
-                color: isFavorite ? theme.palette.error.main : (hasBackground ? 'white' : 'inherit'),
-                backgroundColor: hasBackground ? alpha('white', 0.1) : alpha(theme.palette.action.hover, 0.1),
+                color: isFavorite ? theme.palette.error.main : hasBackground ? 'white' : 'inherit',
+                backgroundColor: hasBackground
+                  ? alpha('white', 0.1)
+                  : alpha(theme.palette.action.hover, 0.1),
                 '&:hover': {
-                  backgroundColor: hasBackground ? alpha('white', 0.2) : alpha(theme.palette.action.hover, 0.2)
-                }
+                  backgroundColor: hasBackground
+                    ? alpha('white', 0.2)
+                    : alpha(theme.palette.action.hover, 0.2),
+                },
               }}
             >
               {isFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
@@ -218,10 +231,14 @@ export default function UnifiedHeader({
               onClick={onMoreActions}
               sx={{
                 color: hasBackground ? 'white' : 'inherit',
-                backgroundColor: hasBackground ? alpha('white', 0.1) : alpha(theme.palette.action.hover, 0.1),
+                backgroundColor: hasBackground
+                  ? alpha('white', 0.1)
+                  : alpha(theme.palette.action.hover, 0.1),
                 '&:hover': {
-                  backgroundColor: hasBackground ? alpha('white', 0.2) : alpha(theme.palette.action.hover, 0.2)
-                }
+                  backgroundColor: hasBackground
+                    ? alpha('white', 0.2)
+                    : alpha(theme.palette.action.hover, 0.2),
+                },
               }}
             >
               <MoreVertIcon />
@@ -242,8 +259,10 @@ export default function UnifiedHeader({
                   sx={{
                     width: 80,
                     height: 80,
-                    border: hasBackground ? '3px solid white' : `3px solid ${theme.palette.divider}`,
-                    boxShadow: theme.shadows[4]
+                    border: hasBackground
+                      ? '3px solid white'
+                      : `3px solid ${theme.palette.divider}`,
+                    boxShadow: theme.shadows[4],
                   }}
                 />
               ) : (
@@ -251,9 +270,11 @@ export default function UnifiedHeader({
                   sx={{
                     width: 80,
                     height: 80,
-                    border: hasBackground ? '3px solid white' : `3px solid ${theme.palette.divider}`,
+                    border: hasBackground
+                      ? '3px solid white'
+                      : `3px solid ${theme.palette.divider}`,
                     boxShadow: theme.shadows[4],
-                    fontSize: '2rem'
+                    fontSize: '2rem',
                   }}
                 >
                   {avatar}
@@ -266,11 +287,11 @@ export default function UnifiedHeader({
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography
               variant="h3"
-              fontWeight="bold"
               sx={{
+                fontWeight: 'bold',
                 mb: 1,
                 lineHeight: 1.2,
-                color: hasBackground ? 'white' : 'inherit'
+                color: hasBackground ? 'white' : 'inherit',
               }}
             >
               {title}
@@ -282,7 +303,7 @@ export default function UnifiedHeader({
                 sx={{
                   mb: 2,
                   opacity: 0.9,
-                  color: hasBackground ? 'white' : 'text.secondary'
+                  color: hasBackground ? 'white' : 'text.secondary',
                 }}
               >
                 {subtitle}
@@ -305,9 +326,9 @@ export default function UnifiedHeader({
                         backgroundColor: alpha('white', 0.9),
                         color: theme.palette.primary.main,
                         '& .MuiChip-icon': {
-                          color: theme.palette.primary.main
-                        }
-                      })
+                          color: theme.palette.primary.main,
+                        },
+                      }),
                     }}
                   />
                 ))}
@@ -322,7 +343,7 @@ export default function UnifiedHeader({
                   mb: 2,
                   opacity: 0.9,
                   lineHeight: 1.6,
-                  color: hasBackground ? 'white' : 'text.secondary'
+                  color: hasBackground ? 'white' : 'text.secondary',
                 }}
               >
                 {description}
@@ -334,7 +355,13 @@ export default function UnifiedHeader({
         {/* Stats */}
         {stats.length > 0 && (
           <Box sx={{ mb: 3 }}>
-            <Stack direction="row" spacing={4} flexWrap="wrap">
+            <Stack
+              direction="row"
+              spacing={4}
+              sx={{
+                flexWrap: 'wrap',
+              }}
+            >
               {stats.map((stat, index) => (
                 <Box key={index} sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                   {stat.icon && (
@@ -345,10 +372,10 @@ export default function UnifiedHeader({
                   <Box>
                     <Typography
                       variant="h5"
-                      fontWeight="bold"
-                      sx={{ 
+                      sx={{
+                        fontWeight: 'bold',
                         lineHeight: 1,
-                        color: hasBackground ? 'white' : 'inherit'
+                        color: hasBackground ? 'white' : 'inherit',
                       }}
                     >
                       {stat.value}
@@ -359,7 +386,7 @@ export default function UnifiedHeader({
                         color: hasBackground ? alpha('white', 0.8) : 'text.secondary',
                         fontWeight: 500,
                         textTransform: 'uppercase',
-                        letterSpacing: 0.5
+                        letterSpacing: 0.5,
                       }}
                     >
                       {stat.label}
@@ -374,18 +401,24 @@ export default function UnifiedHeader({
         {/* Progress */}
         {progress && (
           <Box sx={{ mb: 3 }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
+            <Box
+              sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}
+            >
               <Typography
                 variant="body2"
-                fontWeight="medium"
-                sx={{ color: hasBackground ? alpha('white', 0.9) : 'text.secondary' }}
+                sx={{
+                  fontWeight: 'medium',
+                  color: hasBackground ? alpha('white', 0.9) : 'text.secondary',
+                }}
               >
                 {progress.label || 'Progress'}
               </Typography>
               <Typography
                 variant="body2"
-                fontWeight="bold"
-                sx={{ color: hasBackground ? 'white' : 'inherit' }}
+                sx={{
+                  fontWeight: 'bold',
+                  color: hasBackground ? 'white' : 'inherit',
+                }}
               >
                 {progress.current} / {progress.total}
               </Typography>
@@ -396,11 +429,13 @@ export default function UnifiedHeader({
               sx={{
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: hasBackground ? alpha('white', 0.2) : alpha(theme.palette.action.hover, 0.5),
+                backgroundColor: hasBackground
+                  ? alpha('white', 0.2)
+                  : alpha(theme.palette.action.hover, 0.5),
                 '& .MuiLinearProgress-bar': {
                   backgroundColor: hasBackground ? 'white' : theme.palette.primary.main,
-                  borderRadius: 4
-                }
+                  borderRadius: 4,
+                },
               }}
             />
           </Box>
@@ -419,21 +454,23 @@ export default function UnifiedHeader({
                 startIcon={action.loading ? undefined : action.icon}
                 sx={{
                   fontWeight: 600,
-                  ...(hasBackground && action.variant === 'contained' && {
-                    backgroundColor: 'white',
-                    color: theme.palette.primary.main,
-                    '&:hover': {
-                      backgroundColor: alpha('white', 0.9)
-                    }
-                  }),
-                  ...(hasBackground && action.variant === 'outlined' && {
-                    borderColor: 'white',
-                    color: 'white',
-                    '&:hover': {
-                      backgroundColor: alpha('white', 0.1),
-                      borderColor: 'white'
-                    }
-                  })
+                  ...(hasBackground &&
+                    action.variant === 'contained' && {
+                      backgroundColor: 'white',
+                      color: theme.palette.primary.main,
+                      '&:hover': {
+                        backgroundColor: alpha('white', 0.9),
+                      },
+                    }),
+                  ...(hasBackground &&
+                    action.variant === 'outlined' && {
+                      borderColor: 'white',
+                      color: 'white',
+                      '&:hover': {
+                        backgroundColor: alpha('white', 0.1),
+                        borderColor: 'white',
+                      },
+                    }),
                 }}
               >
                 {action.label}
@@ -444,5 +481,4 @@ export default function UnifiedHeader({
       </Box>
     </MotionBox>
   );
-} 
-
+}

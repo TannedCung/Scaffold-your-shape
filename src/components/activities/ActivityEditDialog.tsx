@@ -1,17 +1,17 @@
-"use client";
+'use client';
 import type { Activity } from '@/types';
 
 import React, { useState, useEffect } from 'react';
-import { 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
-  Button, 
-  TextField, 
-  Stack, 
-  Typography, 
-  MenuItem, 
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Button,
+  TextField,
+  Stack,
+  Typography,
+  MenuItem,
   Box,
   IconButton,
   Alert,
@@ -19,7 +19,7 @@ import {
   Tabs,
   Tab,
   ListItemIcon,
-  ListItemText
+  ListItemText,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import { updateActivity } from '@/services/activityService';
@@ -45,11 +45,7 @@ function TabPanel(props: TabPanelProps) {
       aria-labelledby={`edit-tab-${index}`}
       {...other}
     >
-      {value === index && (
-        <Box sx={{ pt: 2 }}>
-          {children}
-        </Box>
-      )}
+      {value === index && <Box sx={{ pt: 2 }}>{children}</Box>}
     </div>
   );
 }
@@ -60,18 +56,18 @@ const activityTypes = [
   { value: SportType.Run, label: 'Run' },
   { value: SportType.TrailRun, label: 'Trail Run' },
   { value: SportType.Treadmill, label: 'Treadmill' },
-  
+
   // Cycling
   { value: SportType.Ride, label: 'Ride' },
   { value: SportType.MountainBikeRide, label: 'Mountain Bike' },
-  
+
   // Swimming
   { value: SportType.Swim, label: 'Swim' },
-  
+
   // Walking/Hiking
   { value: SportType.Walk, label: 'Walk' },
   { value: SportType.Hike, label: 'Hike' },
-  
+
   // Gym/Fitness
   { value: SportType.WeightTraining, label: 'Weight Training' },
   { value: SportType.Workout, label: 'Workout' },
@@ -80,7 +76,7 @@ const activityTypes = [
   { value: SportType.Situp, label: 'Situp' },
   { value: SportType.PullUp, label: 'Pull Up' },
   { value: SportType.ParallelBars, label: 'Parallel Bars' },
-  { value: SportType.Yoga, label: 'Yoga' }
+  { value: SportType.Yoga, label: 'Yoga' },
 ];
 
 const unitOptions = [
@@ -93,33 +89,33 @@ const unitOptions = [
   { value: 'calories', label: 'Calories' },
 ];
 
-export default function ActivityEditDialog({ 
-  open, 
-  activity, 
-  onClose, 
-  onSuccess 
-}: { 
-  open: boolean, 
-  activity: Activity | null, 
-  onClose: () => void,
-  onSuccess?: () => void 
+export default function ActivityEditDialog({
+  open,
+  activity,
+  onClose,
+  onSuccess,
+}: {
+  open: boolean;
+  activity: Activity | null;
+  onClose: () => void;
+  onSuccess?: () => void;
 }) {
   const { user } = useUser();
   const theme = useTheme();
   const { showSuccess, showError } = useSnackbar();
   const [tabValue, setTabValue] = useState(0);
-  
+
   // Basic activity fields
   const [type, setType] = useState('');
   const [name, setName] = useState('');
   const [value, setValue] = useState('');
   const [unit, setUnit] = useState('');
   const [date, setDate] = useState('');
-  
+
   // Advanced fields (optional)
   const [description, setDescription] = useState('');
   const [location, setLocation] = useState('');
-  
+
   const [loading, setLoading] = useState(false);
 
   const handleTabChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -130,7 +126,7 @@ export default function ActivityEditDialog({
     if (activity) {
       // Map the activity type to SportType if possible
       const sportType = Object.values(SportType).find(
-        (sport) => sport.toLowerCase() === activity.type.toLowerCase()
+        (sport) => sport.toLowerCase() === activity.type.toLowerCase(),
       );
       setType(sportType || SportType.Run);
       setName(activity.name || '');
@@ -139,7 +135,7 @@ export default function ActivityEditDialog({
       // Set location and description if they exist
       setLocation(activity.location || '');
       setDescription(activity.notes || '');
-      
+
       // Format date for datetime-local input
       const dateObj = new Date(activity.date);
       if (!isNaN(dateObj.getTime())) {
@@ -151,7 +147,7 @@ export default function ActivityEditDialog({
       } else {
         setDate(new Date().toISOString().slice(0, 16));
       }
-      
+
       // Reset state
       setTabValue(0);
     }
@@ -159,9 +155,9 @@ export default function ActivityEditDialog({
 
   const handleSave = async () => {
     if (!activity || !user) return;
-    
+
     setLoading(true);
-    
+
     try {
       // Send only the fields that should be updated, using database field names
       const updateData = {
@@ -176,7 +172,7 @@ export default function ActivityEditDialog({
       };
 
       await updateActivity(activity.id, updateData);
-      
+
       showSuccess('Activity updated successfully!');
       onSuccess?.(); // Optional callback for parent component
       onClose();
@@ -194,41 +190,45 @@ export default function ActivityEditDialog({
   const isFormValid = type && date && value && !isNaN(parseFloat(value)) && parseFloat(value) > 0;
 
   return (
-    <Dialog 
-      open={open} 
+    <Dialog
+      open={open}
       onClose={loading ? undefined : onClose}
       maxWidth="sm"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          overflow: 'hidden',
-        }
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 2,
+            overflow: 'hidden',
+          },
+        },
       }}
     >
-      <DialogTitle sx={{ 
-        bgcolor: theme.palette.primary.main,
-        color: 'white',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        p: 2,
-      }}>
+      <DialogTitle
+        sx={{
+          bgcolor: theme.palette.primary.main,
+          color: 'white',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          p: 2,
+        }}
+      >
         <Typography variant="h6" component="div">
           Edit Activity
         </Typography>
-        <IconButton 
-          edge="end" 
-          color="inherit" 
-          onClick={onClose} 
+        <IconButton
+          edge="end"
+          color="inherit"
+          onClick={onClose}
           disabled={loading}
           aria-label="close"
         >
           <CloseIcon />
         </IconButton>
       </DialogTitle>
-      <Tabs 
-        value={tabValue} 
+      <Tabs
+        value={tabValue}
         onChange={handleTabChange}
         sx={{ borderBottom: 1, borderColor: 'divider' }}
         centered
@@ -251,18 +251,19 @@ export default function ActivityEditDialog({
                 const sportType = option.value as SportType;
                 const IconComponent = SportIconMap[sportType];
                 const color = SportColorMap[sportType];
-                
+
                 return (
                   <MenuItem key={option.value} value={option.value}>
                     <ListItemIcon>
-                      {IconComponent && React.createElement(IconComponent, { sx: { color: color || 'inherit' } })}
+                      {IconComponent &&
+                        React.createElement(IconComponent, { sx: { color: color || 'inherit' } })}
                     </ListItemIcon>
                     <ListItemText>{option.label}</ListItemText>
                   </MenuItem>
                 );
               })}
             </TextField>
-            
+
             <TextField
               label="Name (optional)"
               value={name}
@@ -270,7 +271,7 @@ export default function ActivityEditDialog({
               placeholder={type ? `${type.charAt(0).toUpperCase() + type.slice(1)}` : ''}
               fullWidth
             />
-            
+
             <Box sx={{ display: 'flex', gap: 2 }}>
               <TextField
                 label="Value"
@@ -279,9 +280,11 @@ export default function ActivityEditDialog({
                 onChange={(e) => setValue(e.target.value)}
                 fullWidth
                 required
-                inputProps={{ min: 0, step: 'any' }}
+                slotProps={{
+                  htmlInput: { min: 0, step: 'any' },
+                }}
               />
-              
+
               <TextField
                 select
                 label="Unit"
@@ -297,7 +300,7 @@ export default function ActivityEditDialog({
                 ))}
               </TextField>
             </Box>
-            
+
             <TextField
               label="Date & Time"
               type="datetime-local"
@@ -305,13 +308,15 @@ export default function ActivityEditDialog({
               onChange={(e) => setDate(e.target.value)}
               fullWidth
               required
-              InputLabelProps={{
-                shrink: true,
+              slotProps={{
+                inputLabel: {
+                  shrink: true,
+                },
               }}
             />
           </Stack>
         </TabPanel>
-        
+
         <TabPanel value={tabValue} index={1}>
           <Stack spacing={2}>
             <TextField
@@ -322,7 +327,7 @@ export default function ActivityEditDialog({
               multiline
               rows={3}
             />
-            
+
             <TextField
               label="Location"
               value={location}
@@ -334,22 +339,19 @@ export default function ActivityEditDialog({
         </TabPanel>
       </DialogContent>
       <DialogActions sx={{ px: 3, py: 2 }}>
-        <Button 
-          onClick={onClose} 
-          disabled={loading}
-        >
+        <Button onClick={onClose} disabled={loading}>
           Cancel
         </Button>
-        <Button 
-          onClick={handleSave} 
-          variant="contained" 
+        <Button
+          onClick={handleSave}
+          variant="contained"
           disabled={loading || !isFormValid}
           startIcon={loading ? <CircularProgress size={20} /> : null}
-          sx={{ 
-            bgcolor: theme.palette.primary.main, 
-            '&:hover': { 
-              bgcolor: theme.palette.primary.dark 
-            } 
+          sx={{
+            bgcolor: theme.palette.primary.main,
+            '&:hover': {
+              bgcolor: theme.palette.primary.dark,
+            },
           }}
         >
           {loading ? 'Saving...' : 'Save Changes'}

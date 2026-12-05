@@ -73,7 +73,13 @@ export default function ClubList() {
   if (clubs.length === 0) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
-        <Typography color="text.secondary">No clubs found</Typography>
+        <Typography
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
+          No clubs found
+        </Typography>
       </Box>
     );
   }
@@ -95,7 +101,12 @@ export default function ClubList() {
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 {club.name}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {club.description}
               </Typography>
             </Box>

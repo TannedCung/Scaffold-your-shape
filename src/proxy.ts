@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
 
 // Protect all main app routes from unauthenticated access
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   // List of protected routes
   const protectedRoutes = ['/dashboard', '/club', '/challenges', '/profile'];
   if (protectedRoutes.some((route) => req.nextUrl.pathname.startsWith(route))) {

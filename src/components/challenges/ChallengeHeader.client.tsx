@@ -183,20 +183,28 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
           <Stack spacing={3}>
             {/* Title and Status */}
             <Box>
-              <Typography variant="h3" fontWeight="bold" gutterBottom>
+              <Typography
+                variant="h3"
+                gutterBottom
+                sx={{
+                  fontWeight: 'bold',
+                }}
+              >
                 {/* 16 px to the right of the title */}
                 <Box sx={{ ml: 3 }}>{challenge.title || 'Untitled Challenge'}</Box>
               </Typography>
-              <Stack direction="row" spacing={1} flexWrap="wrap">
+              <Stack
+                direction="row"
+                spacing={1}
+                sx={{
+                  flexWrap: 'wrap',
+                }}
+              >
                 <MotionChip
                   label={formatStatusText(getChallengeStatus())}
                   color={
                     getStatusColor(getChallengeStatus()) as
-                      | 'success'
-                      | 'info'
-                      | 'error'
-                      | 'warning'
-                      | 'default'
+                      'success' | 'info' | 'error' | 'warning' | 'default'
                   }
                   variant="filled"
                   whileHover={{ scale: 1.05 }}
@@ -223,23 +231,44 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
             </Box>
 
             {/* Quick Stats */}
-            <Stack direction="row" spacing={4} flexWrap="wrap">
+            <Stack
+              direction="row"
+              spacing={4}
+              sx={{
+                flexWrap: 'wrap',
+              }}
+            >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <FlagIcon />
-                <Typography variant="body1" fontWeight="medium">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontWeight: 'medium',
+                  }}
+                >
                   Goal: {challenge.targetValue || 0} {challenge.unit || 'units'}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <GroupIcon />
-                <Typography variant="body1" fontWeight="medium">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontWeight: 'medium',
+                  }}
+                >
                   {challenge.participantCount || 0} participants
                   {challenge.maxParticipants && ` / ${challenge.maxParticipants}`}
                 </Typography>
               </Box>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                 <ScheduleIcon />
-                <Typography variant="body1" fontWeight="medium">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    fontWeight: 'medium',
+                  }}
+                >
                   {getDaysRemaining()} days left
                 </Typography>
               </Box>
@@ -255,7 +284,13 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
                   backdropFilter: 'blur(10px)',
                 }}
               >
-                <Typography variant="h5" fontWeight="bold" sx={{ mb: 1 }}>
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 'bold',
+                    mb: 1,
+                  }}
+                >
                   Your Progress: {challenge.currentProgress || 0} / {challenge.targetValue || 0}{' '}
                   {challenge.unit || 'units'}
                 </Typography>
@@ -285,7 +320,13 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
             )}
 
             {/* Action Buttons */}
-            <Stack direction="row" spacing={2} justifyContent="flex-end">
+            <Stack
+              direction="row"
+              spacing={2}
+              sx={{
+                justifyContent: 'flex-end',
+              }}
+            >
               {challenge.isParticipant ? (
                 <Button
                   variant="outlined"
@@ -346,7 +387,12 @@ export default function ChallengeHeader({ challengeId }: ChallengeHeaderProps) {
           <Typography variant="body1" gutterBottom>
             Are you ready to take on the &quot;{challenge?.title || 'this'}&quot; challenge?
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             By joining, you&apos;ll be able to track your progress and compete with other
             participants.
           </Typography>

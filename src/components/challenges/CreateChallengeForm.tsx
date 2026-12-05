@@ -156,7 +156,9 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
             onChange={(e) => handleInputChange('startDate', e.target.value)}
             sx={{ flex: 1 }}
             required
-            InputLabelProps={{ shrink: true }}
+            slotProps={{
+              inputLabel: { shrink: true },
+            }}
           />
           <TextField
             label="End Date"
@@ -165,7 +167,9 @@ export default function CreateChallengeForm({ onSuccess, onCancel }: CreateChall
             onChange={(e) => handleInputChange('endDate', e.target.value)}
             sx={{ flex: 1 }}
             required
-            InputLabelProps={{ shrink: true }}
+            slotProps={{
+              inputLabel: { shrink: true },
+            }}
           />
         </Box>
 

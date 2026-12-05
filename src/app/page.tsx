@@ -145,10 +145,22 @@ export default function Home() {
                 >
                   <WorkoutIcon fontSize="large" />
                 </MotionBox>
-                <Typography variant="h5" component="h3" fontWeight="bold" gutterBottom>
+                <Typography
+                  variant="h5"
+                  component="h3"
+                  gutterBottom
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   Track Workouts
                 </Typography>
-                <Typography variant="body1" color="text.secondary">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   Record and monitor your exercises with detailed statistics and progress tracking.
                 </Typography>
               </CardContent>
@@ -184,10 +196,22 @@ export default function Home() {
                 >
                   <RunIcon fontSize="large" />
                 </MotionBox>
-                <Typography variant="h5" component="h3" fontWeight="bold" gutterBottom>
+                <Typography
+                  variant="h5"
+                  component="h3"
+                  gutterBottom
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   Outdoor Activities
                 </Typography>
-                <Typography variant="body1" color="text.secondary">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   Log your running, walking, swimming and other outdoor activities in one place.
                 </Typography>
               </CardContent>
@@ -223,10 +247,22 @@ export default function Home() {
                 >
                   <ChallengeIcon fontSize="large" />
                 </MotionBox>
-                <Typography variant="h5" component="h3" fontWeight="bold" gutterBottom>
+                <Typography
+                  variant="h5"
+                  component="h3"
+                  gutterBottom
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   Challenges
                 </Typography>
-                <Typography variant="body1" color="text.secondary">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   Join fitness challenges to test your limits and compete with others.
                 </Typography>
               </CardContent>
@@ -262,10 +298,22 @@ export default function Home() {
                 >
                   <ClubIcon fontSize="large" />
                 </MotionBox>
-                <Typography variant="h5" component="h3" fontWeight="bold" gutterBottom>
+                <Typography
+                  variant="h5"
+                  component="h3"
+                  gutterBottom
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   Fitness Community
                 </Typography>
-                <Typography variant="body1" color="text.secondary">
+                <Typography
+                  variant="body1"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   Connect with like-minded people in clubs and share your fitness journey.
                 </Typography>
               </CardContent>
@@ -332,7 +380,13 @@ export default function Home() {
       {/* Footer */}
       <Box sx={{ bgcolor: 'background.default', py: 6 }}>
         <Container maxWidth="lg">
-          <Typography variant="body2" color="text.secondary" align="center">
+          <Typography
+            variant="body2"
+            align="center"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             {new Date().getFullYear()} Scaffold Your Shape. All rights reserved.
           </Typography>
         </Container>

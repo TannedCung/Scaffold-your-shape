@@ -50,7 +50,7 @@ export default function ChallengesPage() {
           >
             <MotionTypography
               variant="h4"
-              fontWeight="bold"
+              sx={{ fontWeight: 'bold' }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
@@ -124,16 +124,18 @@ export default function ChallengesPage() {
                 fullWidth
                 placeholder="Search challenges..."
                 variant="outlined"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon />
-                    </InputAdornment>
-                  ),
-                }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: 2,
+                  },
+                }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon />
+                      </InputAdornment>
+                    ),
                   },
                 }}
               />

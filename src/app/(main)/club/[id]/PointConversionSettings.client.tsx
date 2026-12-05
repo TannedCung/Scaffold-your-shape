@@ -84,8 +84,10 @@ export default function PointConversionSettings({ clubId }: { clubId: string }) 
                   size="small"
                   value={row.rate}
                   onChange={(e) => handleRateChange(idx, parseFloat(e.target.value))}
-                  inputProps={{ min: 0, step: 0.01 }}
                   sx={{ width: 100 }}
+                  slotProps={{
+                    htmlInput: { min: 0, step: 0.01 },
+                  }}
                 />
               </TableCell>
             </TableRow>

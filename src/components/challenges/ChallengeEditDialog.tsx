@@ -75,8 +75,24 @@ export default function ChallengeEditDialog({
             multiline
             minRows={2}
           />
-          {success && <Typography color="success.main">Saved!</Typography>}
-          {error && <Typography color="error.main">{error}</Typography>}
+          {success && (
+            <Typography
+              sx={{
+                color: 'success.main',
+              }}
+            >
+              Saved!
+            </Typography>
+          )}
+          {error && (
+            <Typography
+              sx={{
+                color: 'error.main',
+              }}
+            >
+              {error}
+            </Typography>
+          )}
         </Stack>
       </DialogContent>
       <DialogActions>
