@@ -10,7 +10,7 @@ These rules apply to humans and AI agents working in this repo.
 - NextAuth v4 (Google) for auth
 - Neon Serverless Postgres via `@neondatabase/serverless` (`src/lib/db.ts`)
 - Upstash Redis for leaderboard caching & MCP rate limiting (`src/lib/redis.ts`), Cloudflare R2 (`shape-scaffold`) for image uploads
-- Node 22 (`.nvmrc`), npm (commit `package-lock.json`; don't mix package managers)
+- Node 24 LTS (`.nvmrc`), npm (commit `package-lock.json`; don't mix package managers)
 
 ## Commands
 

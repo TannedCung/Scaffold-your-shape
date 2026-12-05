@@ -5,7 +5,7 @@ Thank you for considering contributing!
 ## Setup
 
 ```bash
-nvm use                      # Node 22, see .nvmrc
+nvm use                      # Node 24, see .nvmrc
 npm install                  # also installs the git pre-commit hook (husky)
 cp .env.example .env.local   # fill in the values you need
 npm run dev
