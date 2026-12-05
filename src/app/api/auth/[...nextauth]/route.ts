@@ -1,6 +1,17 @@
-import NextAuth from "next-auth";
-import { authOptions } from "@/lib/auth";
+import NextAuth from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { ensureProfile } from '@/features/profile/server/repo';
 
-// Export a single handler for all HTTP methods
-const handler = NextAuth(authOptions);
-export { handler as GET, handler as POST, handler as PUT, handler as DELETE, handler as PATCH, handler as HEAD, handler as OPTIONS };
+// Public by nature: this is the NextAuth sign-in/session endpoint.
+const handler = NextAuth({
+  ...authOptions,
+  events: {
+    async signIn({ user }) {
+      if (user.email) {
+        await ensureProfile({ id: user.id, email: user.email, name: user.name, image: user.image });
+      }
+    },
+  },
+});
+
+export { handler as GET, handler as POST };
