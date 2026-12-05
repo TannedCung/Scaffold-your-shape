@@ -15,14 +15,14 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.1182.0",
-    "@aws-sdk/s3-request-presigner": "^3.1182.0",
+    "@aws-sdk/client-s3": "^3.1183.0",
+    "@aws-sdk/s3-request-presigner": "^3.1183.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@mui/icons-material": "^7.0.2",
+    "@mui/icons-material": "^7.3.11",
     "@mui/material": "^7.0.2",
-    "@mui/x-charts": "^8.6.0",
+    "@mui/x-charts": "^8.29.3",
     "@neondatabase/serverless": "^1.2.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
