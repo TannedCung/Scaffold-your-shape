@@ -9,11 +9,14 @@ types.setTypeParser(20, (val: string) => {
   return Number.isSafeInteger(parsed) ? parsed : val;
 });
 // Timestamps as ISO strings so rows serialize the same way they are read.
-for (const oid of [1082, 1114, 1184]) {
-  types.setTypeParser(oid, (val: string) =>
-    new Date(val.includes(' ') ? val.replace(' ', 'T') : val).toISOString(),
-  );
+// Postgres sends "2026-12-05 07:12:33.123+00"; JS needs "T", a full "+00:00" offset, and "Z" when none.
+function toIso(val: string): string {
+  let text = val.replace(' ', 'T').replace(/([+-]\d\d)$/, '$1:00');
+  if (text.includes('T') && !/(Z|[+-]\d\d:\d\d)$/.test(text)) text += 'Z';
+  return new Date(text).toISOString();
 }
+for (const oid of [1114, 1184]) types.setTypeParser(oid, toIso);
+types.setTypeParser(1082, (val: string) => val);
 
 /** A parameterized SQL statement built with the `sql` tag. */
 export class Sql {
