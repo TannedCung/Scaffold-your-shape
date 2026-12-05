@@ -1,3 +1,5 @@
+'use client';
+
 import { Chip } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
