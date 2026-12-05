@@ -237,13 +237,23 @@ Object.assign(BY_NAME, {
 });
 
 export function isActivityType(value: string): value is ActivityType {
-  return value in ACTIVITY_TYPES;
+  return Object.hasOwn(ACTIVITY_TYPES, value);
 }
 
-/** Normalized type for any spelling, including Strava sport types ("TrailRun" → "run"). */
+/** Type for a recognised spelling, including Strava sport types ("TrailRun" → "run"); null otherwise. */
+export function parseActivityType(raw: string | null | undefined): ActivityType | null {
+  if (!raw) return null;
+  return BY_NAME[raw.trim().toLowerCase()] ?? null;
+}
+
+/** Like `parseActivityType`, but unrecognised spellings fall back to "workout" (imports, old rows). */
 export function normalizeActivityType(raw: string | null | undefined): ActivityType {
-  if (!raw) return FALLBACK_TYPE;
-  return BY_NAME[raw.trim().toLowerCase()] ?? FALLBACK_TYPE;
+  return parseActivityType(raw) ?? FALLBACK_TYPE;
+}
+
+/** Every lowercase spelling that normalizes to `type`, for matching rows stored before normalization. */
+export function activityTypeAliases(type: ActivityType): string[] {
+  return Object.entries(BY_NAME).flatMap(([name, t]) => (t === type ? [name] : []));
 }
 
 export function activityTypeDef(type: string): ActivityTypeDef {

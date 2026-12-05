@@ -1,77 +1,22 @@
-import { NextResponse, NextRequest } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { db } from '@/lib/legacyDb';
-import { authOptions } from '@/lib/auth';
+import { z } from 'zod';
+import { notFound, route } from '@/lib/http';
+import { ActivityPatch } from '@/features/activities/model';
+import { deleteActivity, getActivity, updateActivity } from '@/features/activities/server/ops';
 
-export async function GET(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    const id = request.nextUrl.pathname.split('/').pop();
-    const { data: activity, error } = await db
-      .from('activities')
-      .select(`*, maps (*), segmentations (*)`)
-      .eq('id', id)
-      .eq('user_id', session.user.id)
-      .single();
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-    if (!activity) {
-      return NextResponse.json({ error: 'Activity not found' }, { status: 404 });
-    }
-    return NextResponse.json(activity);
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-  }
-}
+const params = z.object({ id: z.guid() });
 
-export async function PATCH(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    const id = request.nextUrl.pathname.split('/').pop();
-    const body = await request.json();
-    const { data: activity, error } = await db
-      .from('activities')
-      .update(body)
-      .eq('id', id)
-      .eq('user_id', session.user.id)
-      .select()
-      .single();
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-    if (!activity) {
-      return NextResponse.json({ error: 'Activity not found' }, { status: 404 });
-    }
-    return NextResponse.json(activity);
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-  }
-}
+export const GET = route({ auth: 'user', params }, async ({ user, params }) => {
+  const activity = await getActivity(user.id, params.id);
+  if (!activity) throw notFound('Activity not found');
+  return activity;
+});
 
-export async function DELETE(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-    const id = request.nextUrl.pathname.split('/').pop();
-    const { error } = await db
-      .from('activities')
-      .delete()
-      .eq('id', id)
-      .eq('user_id', session.user.id);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
-  }
-}
+export const PATCH = route(
+  { auth: 'user', params, body: ActivityPatch },
+  ({ user, params, body }) => updateActivity(user.id, params.id, body),
+);
+
+export const DELETE = route({ auth: 'user', params }, async ({ user, params }) => {
+  await deleteActivity(user.id, params.id);
+  return null;
+});
