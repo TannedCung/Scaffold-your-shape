@@ -6,8 +6,18 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # MUI packages peer-depend on each other's major version; bump them together.
+      mui:
+        patterns: ['@mui/*']
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # eslint-config-next 15 only supports ESLint <= 9. Revisit with the Next.js 16 upgrade.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      # MUI 9 needs a coordinated migration (material, icons, x-charts). Do it as its own PR.
+      - dependency-name: '@mui/*'
+        update-types: [version-update:semver-major]
   - package-ecosystem: github-actions
     directory: /
     schedule:
