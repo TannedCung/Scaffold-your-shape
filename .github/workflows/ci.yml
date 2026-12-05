@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -30,5 +30,4 @@ jobs:
           # Placeholders so the build doesn't depend on real secrets.
           NEXTAUTH_SECRET: ci-placeholder-secret
           NEXTAUTH_URL: http://localhost:3000
-          NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: placeholder
+          DATABASE_URL: postgresql://placeholder:placeholder@ep-placeholder.ap-southeast-1.aws.neon.tech/neondb?sslmode=require

@@ -1,16 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 import { updateClubMemberCount } from '@/utils/clubMemberCount';
 
 export async function PUT(
   request: Request,
-  { params }: { params: Promise<{ id: string; memberId: string }> }
+  { params }: { params: Promise<{ id: string; memberId: string }> },
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -24,7 +24,7 @@ export async function PUT(
     }
 
     // Check if current user is admin of the club
-    const { data: userMembership, error: userError } = await supabase
+    const { data: userMembership, error: userError } = await db
       .from('club_members')
       .select('role')
       .eq('club_id', clubId)
@@ -36,7 +36,7 @@ export async function PUT(
     }
 
     // Check if target member exists
-    const { data: targetMember, error: targetError } = await supabase
+    const { data: targetMember, error: targetError } = await db
       .from('club_members')
       .select('id, role')
       .eq('club_id', clubId)
@@ -49,21 +49,24 @@ export async function PUT(
 
     // If demoting from admin to member, check if there are other admins
     if (targetMember.role === 'admin' && role === 'member') {
-      const { data: adminCount } = await supabase
+      const { data: adminCount } = await db
         .from('club_members')
         .select('id')
         .eq('club_id', clubId)
         .eq('role', 'admin');
 
       if (adminCount && adminCount.length <= 1) {
-        return NextResponse.json({ 
-          error: 'Cannot demote the only admin. Please promote another member to admin first.' 
-        }, { status: 400 });
+        return NextResponse.json(
+          {
+            error: 'Cannot demote the only admin. Please promote another member to admin first.',
+          },
+          { status: 400 },
+        );
       }
     }
 
     // Update member role
-    const { error: updateError } = await supabase
+    const { error: updateError } = await db
       .from('club_members')
       .update({ role })
       .eq('club_id', clubId)
@@ -76,20 +79,17 @@ export async function PUT(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error updating member role:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
 export async function DELETE(
   request: Request,
-  { params }: { params: Promise<{ id: string; memberId: string }> }
+  { params }: { params: Promise<{ id: string; memberId: string }> },
 ) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -98,7 +98,7 @@ export async function DELETE(
     const userId = session.user.id;
 
     // Check if current user is admin or removing themselves
-    const { data: userMembership, error: userError } = await supabase
+    const { data: userMembership, error: userError } = await db
       .from('club_members')
       .select('role')
       .eq('club_id', clubId)
@@ -117,7 +117,7 @@ export async function DELETE(
     }
 
     // Check if target member exists
-    const { data: targetMember, error: targetError } = await supabase
+    const { data: targetMember, error: targetError } = await db
       .from('club_members')
       .select('id, role')
       .eq('club_id', clubId)
@@ -130,21 +130,24 @@ export async function DELETE(
 
     // If removing an admin, check if there are other admins
     if (targetMember.role === 'admin') {
-      const { data: adminCount } = await supabase
+      const { data: adminCount } = await db
         .from('club_members')
         .select('id')
         .eq('club_id', clubId)
         .eq('role', 'admin');
 
       if (adminCount && adminCount.length <= 1) {
-        return NextResponse.json({ 
-          error: 'Cannot remove the only admin. Please promote another member to admin first.' 
-        }, { status: 400 });
+        return NextResponse.json(
+          {
+            error: 'Cannot remove the only admin. Please promote another member to admin first.',
+          },
+          { status: 400 },
+        );
       }
     }
 
     // Remove member
-    const { error: deleteError } = await supabase
+    const { error: deleteError } = await db
       .from('club_members')
       .delete()
       .eq('club_id', clubId)
@@ -164,9 +167,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error removing member:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

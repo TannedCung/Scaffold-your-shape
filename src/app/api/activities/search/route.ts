@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: 'Query parameter is required' }, { status: 400 });
     }
 
-    const { data: activities, error } = await supabase
+    const { data: activities, error } = await db
       .from('activities')
       .select('*')
       .eq('user_id', session.user.id)
@@ -34,9 +34,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(activities);
   } catch (error) {
     console.error('Activity search error:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

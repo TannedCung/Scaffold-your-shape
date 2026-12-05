@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -20,7 +17,7 @@ export async function GET(
     const offset = parseInt(searchParams.get('offset') || '0');
 
     // Check if club exists and user has access (member or public club)
-    const { data: club, error: clubError } = await supabase
+    const { data: club, error: clubError } = await db
       .from('clubs')
       .select('id, is_private')
       .eq('id', clubId)
@@ -32,7 +29,7 @@ export async function GET(
 
     // If private club, check if user is a member
     if (club.is_private) {
-      const { data: membership } = await supabase
+      const { data: membership } = await db
         .from('club_members')
         .select('id')
         .eq('club_id', clubId)
@@ -45,9 +42,10 @@ export async function GET(
     }
 
     // Get club members with profile information
-    const { data: members, error: membersError } = await supabase
+    const { data: members, error: membersError } = await db
       .from('club_members')
-      .select(`
+      .select(
+        `
         id,
         club_id,
         user_id,
@@ -59,7 +57,8 @@ export async function GET(
           email,
           avatar_url
         )
-      `)
+      `,
+      )
       .eq('club_id', clubId)
       .order('joined_at', { ascending: true })
       .range(offset, offset + limit - 1);
@@ -69,7 +68,7 @@ export async function GET(
     }
 
     // Transform the data to match ClubMember interface
-    const transformedMembers = (members || []).map(member => {
+    const transformedMembers = (members || []).map((member) => {
       const profile = member.profiles as unknown as {
         id: string;
         name: string;
@@ -83,21 +82,20 @@ export async function GET(
         userId: member.user_id,
         role: member.role,
         joinedAt: member.joined_at,
-        profile: profile ? {
-          id: profile.id,
-          name: profile.name,
-          email: profile.email,
-          avatar_url: profile.avatar_url
-        } : undefined
+        profile: profile
+          ? {
+              id: profile.id,
+              name: profile.name,
+              email: profile.email,
+              avatar_url: profile.avatar_url,
+            }
+          : undefined,
       };
     });
 
     return NextResponse.json(transformedMembers);
   } catch (error) {
     console.error('Error fetching club members:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

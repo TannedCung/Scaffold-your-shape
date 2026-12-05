@@ -1,13 +1,15 @@
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
 /**
  * Updates a club's member_count by counting actual members in the club_members table
  * This ensures the count is always accurate and consistent
  */
-export async function updateClubMemberCount(clubId: string): Promise<{ success: boolean; error?: string }> {
+export async function updateClubMemberCount(
+  clubId: string,
+): Promise<{ success: boolean; error?: string }> {
   try {
     // Count actual members in the club_members table
-    const { count: memberCount, error: countError } = await supabase
+    const { count: memberCount, error: countError } = await db
       .from('club_members')
       .select('*', { count: 'exact', head: true })
       .eq('club_id', clubId);
@@ -23,11 +25,11 @@ export async function updateClubMemberCount(clubId: string): Promise<{ success: 
     }
 
     // Update the club's member_count field
-    const { error: updateError } = await supabase
+    const { error: updateError } = await db
       .from('clubs')
-      .update({ 
+      .update({
         member_count: memberCount,
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       })
       .eq('id', clubId);
 
@@ -37,12 +39,11 @@ export async function updateClubMemberCount(clubId: string): Promise<{ success: 
     }
 
     return { success: true };
-
   } catch (error) {
     console.error('Error updating club member count:', error);
-    return { 
-      success: false, 
-      error: error instanceof Error ? error.message : 'Unknown error' 
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error',
     };
   }
-} 
+}

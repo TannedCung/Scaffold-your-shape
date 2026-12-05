@@ -1,17 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
 import { updateChallengeLeaderboard } from '@/lib/challengeLeaderboard';
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PUT(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -20,14 +17,11 @@ export async function PUT(
     const { currentValue, notes } = body;
 
     if (currentValue === undefined || currentValue < 0) {
-      return NextResponse.json(
-        { error: 'Invalid current value' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Invalid current value' }, { status: 400 });
     }
 
     // Check if user is a participant
-    const { data: participant, error: participantError } = await supabase
+    const { data: participant, error: participantError } = await db
       .from('challenge_participants')
       .select('id, current_value')
       .eq('challenge_id', id)
@@ -51,15 +45,17 @@ export async function PUT(
       updateData.notes = notes;
     }
 
-    const { data: updatedParticipant, error } = await supabase
+    const { data: updatedParticipant, error } = await db
       .from('challenge_participants')
       .update(updateData)
       .eq('challenge_id', id)
       .eq('user_id', session.user.id)
-      .select(`
+      .select(
+        `
         *,
         profiles(name, avatar_url)
-      `)
+      `,
+      )
       .single();
 
     if (error) {
@@ -73,8 +69,8 @@ export async function PUT(
         id,
         session.user.id,
         updatedParticipant.current_value,
-        updatedParticipant.progress_percentage
-      ).catch(err => {
+        updatedParticipant.progress_percentage,
+      ).catch((err) => {
         console.error('Error updating challenge leaderboard cache:', err);
         // Don't fail the main request if Redis update fails
       });
@@ -83,9 +79,6 @@ export async function PUT(
     return NextResponse.json(updatedParticipant);
   } catch (error) {
     console.error('Server error:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}

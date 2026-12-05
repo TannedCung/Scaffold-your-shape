@@ -3,15 +3,12 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getLeaderboard, rebuildLeaderboard, testRedisConnection } from '@/lib/leaderboard';
 import { getRedis, getLeaderboardKey, isRedisAvailable } from '@/lib/redis';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -26,7 +23,7 @@ export async function GET(
     const debugRedis = searchParams.get('debugRedis') === 'true';
 
     // Check if user is a member of the club
-    const { data: membership } = await supabase
+    const { data: membership } = await db
       .from('club_members')
       .select('role')
       .eq('club_id', clubId)
@@ -48,14 +45,16 @@ export async function GET(
           userIsMember: boolean;
           userRole: string;
           currentTimestamp: string;
-          redis?: {
-            key: string;
-            exists: number;
-            totalMembers: number;
-            allMembers: (string | number)[];
-            topMembers: (string | number)[];
-            ttl: number;
-          } | { error: string };
+          redis?:
+            | {
+                key: string;
+                exists: number;
+                totalMembers: number;
+                allMembers: (string | number)[];
+                topMembers: (string | number)[];
+                ttl: number;
+              }
+            | { error: string };
         } = {
           redisConnection: redisTest,
           clubId,
@@ -65,17 +64,17 @@ export async function GET(
           currentTimestamp: new Date().toISOString(),
         };
 
-        if (await isRedisAvailable() && activityType !== 'overall') {
+        if ((await isRedisAvailable()) && activityType !== 'overall') {
           const redis = getRedis();
           const leaderboardKey = getLeaderboardKey(clubId, activityType);
-          
+
           debugInfo.redis = {
             key: leaderboardKey,
             exists: await redis.exists(leaderboardKey),
             totalMembers: await redis.zcard(leaderboardKey),
             allMembers: await redis.zrange(leaderboardKey, 0, -1, { rev: true, withScores: true }),
             topMembers: await redis.zrange(leaderboardKey, 0, 4, { rev: true, withScores: true }),
-            ttl: await redis.ttl(leaderboardKey)
+            ttl: await redis.ttl(leaderboardKey),
           };
         } else {
           debugInfo.redis = { error: 'Redis not available or overall activity type' };
@@ -83,9 +82,9 @@ export async function GET(
 
         return NextResponse.json({ success: true, debug: debugInfo });
       } catch (error) {
-        return NextResponse.json({ 
-          success: false, 
-          debug: { error: error instanceof Error ? error.message : 'Unknown error' }
+        return NextResponse.json({
+          success: false,
+          debug: { error: error instanceof Error ? error.message : 'Unknown error' },
         });
       }
     }
@@ -93,37 +92,29 @@ export async function GET(
     // Debug mode - provide Redis connection info and data flow details
     if (debug) {
       const redisTest = await testRedisConnection();
-      return NextResponse.json({ 
-        success: true, 
+      return NextResponse.json({
+        success: true,
         debug: {
           redisConnection: redisTest,
           clubId,
           activityType,
           userIsMember: !!membership,
           userRole: membership.role,
-          currentTimestamp: new Date().toISOString()
-        }
+          currentTimestamp: new Date().toISOString(),
+        },
       });
     }
-
-
 
     const leaderboard = await getLeaderboard(clubId, activityType, limit, offset);
 
     return NextResponse.json({ success: true, data: leaderboard });
   } catch (error) {
     console.error('Error in leaderboard API:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
-export async function POST(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     // Get user session
     const session = await getServerSession(authOptions);
@@ -139,7 +130,7 @@ export async function POST(
     }
 
     // Validate club exists and user has admin access to it
-    const { data: club, error: clubError } = await supabase
+    const { data: club, error: clubError } = await db
       .from('clubs')
       .select('id, name, creator_id')
       .eq('id', clubId)
@@ -150,7 +141,7 @@ export async function POST(
     }
 
     // Check if user is the club creator or admin
-    const { data: membership } = await supabase
+    const { data: membership } = await db
       .from('club_members')
       .select('role')
       .eq('club_id', clubId)
@@ -169,14 +160,10 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      message: `Leaderboard rebuilt for ${activityType}`
+      message: `Leaderboard rebuilt for ${activityType}`,
     });
-
   } catch (error) {
     console.error('Error rebuilding leaderboard:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
-} 
+}

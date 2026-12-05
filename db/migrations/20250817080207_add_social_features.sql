@@ -48,37 +48,7 @@ CREATE INDEX IF NOT EXISTS idx_activity_shares_activity_id ON activity_shares(ac
 CREATE INDEX IF NOT EXISTS idx_activity_shares_user_id ON activity_shares(user_id);
 CREATE INDEX IF NOT EXISTS idx_activity_shares_created_at ON activity_shares(created_at DESC);
 
--- Row Level Security (RLS) policies
-
--- Activity Reactions RLS
-ALTER TABLE activity_reactions ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view all reactions" ON activity_reactions
-    FOR SELECT USING (true);
-
-CREATE POLICY "Users can manage their own reactions" ON activity_reactions
-    FOR ALL USING (auth.uid()::text = user_id);
-
--- Activity Comments RLS  
-ALTER TABLE activity_comments ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view all comments" ON activity_comments
-    FOR SELECT USING (true);
-
-CREATE POLICY "Users can create comments" ON activity_comments
-    FOR INSERT WITH CHECK (auth.uid()::text = user_id);
-
-CREATE POLICY "Users can update their own comments" ON activity_comments
-    FOR UPDATE USING (auth.uid()::text = user_id);
-
-CREATE POLICY "Users can delete their own comments" ON activity_comments
-    FOR DELETE USING (auth.uid()::text = user_id);
-
--- Activity Shares RLS
-ALTER TABLE activity_shares ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Users can view all shares" ON activity_shares
-    FOR SELECT USING (true);
-
-CREATE POLICY "Users can manage their own shares" ON activity_shares
-    FOR ALL USING (auth.uid()::text = user_id);
+-- Security is enforced at the API route level via NextAuth session validation
+COMMENT ON TABLE activity_reactions IS 'Security handled at API level through NextAuth session validation';
+COMMENT ON TABLE activity_comments IS 'Security handled at API level through NextAuth session validation';
+COMMENT ON TABLE activity_shares IS 'Security handled at API level through NextAuth session validation';

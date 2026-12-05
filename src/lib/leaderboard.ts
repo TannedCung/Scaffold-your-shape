@@ -1,34 +1,38 @@
 /**
  * LEADERBOARD SERVICE - FIXED VERSION
- * 
- * This service manages club leaderboards with Redis caching and Supabase fallback.
- * 
+ *
+ * This service manages club leaderboards with Redis caching and Neon Postgres fallback.
+ *
  * ISSUE FIXED: Previously, when rebuilding leaderboard cache, we would populate Redis
  * but then immediately fall back to database queries instead of using the cached data.
- * 
+ *
  * FIX: After rebuilding Redis cache, we now properly attempt to serve data from Redis
  * before falling back to the database.
- * 
+ *
  * DATA FLOW:
  * 1. getLeaderboard() checks Redis first
  * 2. If cache miss → rebuildAndGetLeaderboard()
  * 3. rebuildAndGetLeaderboard() rebuilds Redis cache
  * 4. Then tries to serve from Redis (NEW: this was missing before)
  * 5. Only falls back to database if Redis is unavailable
- * 
+ *
  * This ensures proper Redis utilization and performance benefits.
- * 
+ *
  * NORMALIZATION ADDED: Activity types and units are now normalized for consistent
  * leaderboard grouping and conversion rate matching.
  */
 
 import { getRedis, getLeaderboardKey, isRedisAvailable } from './redis';
-import { supabase } from './supabase';
+import { db } from './db';
 import { fetchClubConversionRatesServer } from '@/services/activityPointService.server';
 import { calculateActivityPoints } from '@/utils/activityPoints';
 import { Activity, ClubPointConversion, ActivityPointConversion } from '@/types';
 import { DEFAULT_ACTIVITY_POINT_CONVERSION } from '@/constants/defaultActivityPointConversion';
-import { normalizeActivityType, normalizeUnit, findNormalizedConversion } from '@/constants/activityNormalization';
+import {
+  normalizeActivityType,
+  normalizeUnit,
+  findNormalizedConversion,
+} from '@/constants/activityNormalization';
 
 export interface LeaderboardEntry {
   userId: string;
@@ -58,7 +62,7 @@ export async function updateLeaderboard(
   userId: string,
   activityType: string,
   activityValue: number,
-  activityUnit: string
+  activityUnit: string,
 ): Promise<void> {
   try {
     // Check if Redis is available
@@ -71,18 +75,23 @@ export async function updateLeaderboard(
     const normalizedType = normalizeActivityType(activityType);
     const normalizedUnit = normalizeUnit(activityUnit);
 
-
     // Get club-specific conversion rates using server-side function
     const clubConversions = await fetchClubConversionRatesServer(clubId);
-    
+
     // Find the conversion rate for this activity type and unit using normalized lookup
     const conversion = findNormalizedConversion(clubConversions, activityType, activityUnit);
 
     if (!conversion) {
-      console.warn(`No conversion rate found for ${activityType} (${activityUnit}) -> normalized: ${normalizedType} (${normalizedUnit}) in club ${clubId}`);
-      
+      console.warn(
+        `No conversion rate found for ${activityType} (${activityUnit}) -> normalized: ${normalizedType} (${normalizedUnit}) in club ${clubId}`,
+      );
+
       // Try fallback to default conversion rates
-      const defaultConversion = findNormalizedConversion(DEFAULT_ACTIVITY_POINT_CONVERSION, activityType, activityUnit);
+      const defaultConversion = findNormalizedConversion(
+        DEFAULT_ACTIVITY_POINT_CONVERSION,
+        activityType,
+        activityUnit,
+      );
       if (defaultConversion) {
         const points = activityValue * defaultConversion.rate;
         if (points > 0) {
@@ -97,7 +106,7 @@ export async function updateLeaderboard(
 
     // Calculate points for this activity
     const points = activityValue * conversion.rate;
-    
+
     if (points <= 0) {
       return; // No points to add
     }
@@ -110,7 +119,6 @@ export async function updateLeaderboard(
 
     // Set TTL of 24 hours for the leaderboard data
     await redis.expire(leaderboardKey, 86400);
-
   } catch (error) {
     console.error('Error updating leaderboard:', error);
     // Don't throw error to avoid breaking the main activity creation flow
@@ -125,7 +133,7 @@ export async function getLeaderboard(
   clubId: string,
   activityType: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<LeaderboardResult> {
   try {
     // Handle "overall" activity type - aggregate all activities
@@ -135,7 +143,6 @@ export async function getLeaderboard(
 
     // Normalize activity type for consistent Redis key lookup
     const normalizedType = normalizeActivityType(activityType);
-    
 
     // Check if Redis is available
     if (!(await isRedisAvailable())) {
@@ -148,76 +155,76 @@ export async function getLeaderboard(
 
     // Check if leaderboard exists in Redis
     const exists = await redis.exists(leaderboardKey);
-    
+
     if (!exists) {
       return await rebuildAndGetLeaderboard(clubId, normalizedType, limit, offset);
     }
-
 
     // Get total count
     const totalMembers = await redis.zcard(leaderboardKey);
 
     // Get leaderboard entries with scores (descending order - highest scores first)
-    const entries = await redis.zrange(
-      leaderboardKey,
-      offset,
-      offset + limit - 1,
-      { rev: true, withScores: true }
-    );
-
+    const entries = await redis.zrange(leaderboardKey, offset, offset + limit - 1, {
+      rev: true,
+      withScores: true,
+    });
 
     // Transform the results into LeaderboardEntry format
     const leaderboardEntries: LeaderboardEntry[] = [];
-    
+
     for (let i = 0; i < entries.length; i += 2) {
       const userId = entries[i] as string;
       const score = entries[i + 1] as number;
-      const rank = offset + (i / 2) + 1;
-      
-      
+      const rank = offset + i / 2 + 1;
+
       leaderboardEntries.push({
         userId,
         name: '', // Will be filled below
         score,
-        rank
+        rank,
       });
     }
 
-    // Fetch user names from Supabase
+    // Fetch user names from Neon Postgres
     if (leaderboardEntries.length > 0) {
-      const userIds = leaderboardEntries.map(entry => entry.userId);
-      const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, name')
-        .in('id', userIds);
+      const userIds = leaderboardEntries.map((entry) => entry.userId);
+      const { data: profiles } = await db.from('profiles').select('id, name').in('id', userIds);
 
       // Map names to entries
       if (profiles) {
-        const nameMap = new Map(profiles.map(p => [p.id, p.name || 'Unknown User']));
-        leaderboardEntries.forEach(entry => {
+        const nameMap = new Map(profiles.map((p) => [p.id, p.name || 'Unknown User']));
+        leaderboardEntries.forEach((entry) => {
           entry.name = nameMap.get(entry.userId) || 'Unknown User';
         });
       }
     }
 
     // For specific activity types, also get activity values
-    const enhancedEntries = await enhanceEntriesWithActivityValues(leaderboardEntries, clubId, normalizedType);
+    const enhancedEntries = await enhanceEntriesWithActivityValues(
+      leaderboardEntries,
+      clubId,
+      normalizedType,
+    );
 
     return {
       entries: enhancedEntries,
       totalMembers,
       activityType: normalizedType,
       clubId,
-      displayMode: 'values'
+      displayMode: 'values',
     };
-
   } catch (error) {
     console.error('Error in getLeaderboard:', error);
     // Fallback to database query
     if (activityType === 'overall') {
       return await getOverallLeaderboard(clubId, limit, offset);
     }
-    return await getLeaderboardFromDatabase(clubId, normalizeActivityType(activityType), limit, offset);
+    return await getLeaderboardFromDatabase(
+      clubId,
+      normalizeActivityType(activityType),
+      limit,
+      offset,
+    );
   }
 }
 
@@ -229,10 +236,9 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
   try {
     // Normalize activity type
     const normalizedType = normalizeActivityType(activityType);
-    
 
     // Get all club members
-    const { data: clubMembers, error: membersError } = await supabase
+    const { data: clubMembers, error: membersError } = await db
       .from('club_members')
       .select('user_id')
       .eq('club_id', clubId);
@@ -245,10 +251,10 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
       return;
     }
 
-    const userIds = clubMembers.map(m => m.user_id);
+    const userIds = clubMembers.map((m) => m.user_id);
 
     // Get all activities for these users of the specified type (using original activity types)
-    const { data: activities, error: activitiesError } = await supabase
+    const { data: activities, error: activitiesError } = await db
       .from('activities')
       .select('user_id, type, value, unit')
       .in('user_id', userIds);
@@ -258,9 +264,9 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
     }
 
     // Filter activities by normalized type
-    const filteredActivities = activities?.filter(activity => 
-      normalizeActivityType(activity.type) === normalizedType
-    ) || [];
+    const filteredActivities =
+      activities?.filter((activity) => normalizeActivityType(activity.type) === normalizedType) ||
+      [];
 
     // Get club-specific conversion rates
     let clubConversions;
@@ -269,15 +275,14 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
     } catch (error) {
       console.error(`Error fetching club conversion rates for club ${clubId}:`, error);
       // Use default conversion rates as fallback
-      clubConversions = DEFAULT_ACTIVITY_POINT_CONVERSION.map(rate => ({
+      clubConversions = DEFAULT_ACTIVITY_POINT_CONVERSION.map((rate) => ({
         ...rate,
-        club_id: clubId
+        club_id: clubId,
       }));
     }
 
     // Calculate total scores for each user
     const userScores = new Map<string, number>();
-
 
     if (filteredActivities.length > 0) {
       for (const activity of filteredActivities) {
@@ -288,7 +293,7 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
           const currentScore = userScores.get(activity.user_id) || 0;
           const newScore = currentScore + points;
           userScores.set(activity.user_id, newScore);
-          
+
           if (points > 0) {
           }
         } else {
@@ -297,7 +302,6 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
         }
       }
     }
-
 
     // Update Redis if available
     if (await isRedisAvailable()) {
@@ -316,9 +320,7 @@ export async function rebuildLeaderboard(clubId: string, activityType: string): 
 
       // Set TTL of 24 hours
       await redis.expire(leaderboardKey, 86400);
-
     }
-
   } catch (error) {
     console.error('Error rebuilding leaderboard:', error);
   }
@@ -331,7 +333,7 @@ async function rebuildAndGetLeaderboard(
   clubId: string,
   activityType: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<LeaderboardResult> {
   try {
     // Handle "overall" activity type
@@ -341,7 +343,7 @@ async function rebuildAndGetLeaderboard(
 
     // Normalize activity type
     const normalizedType = normalizeActivityType(activityType);
-    
+
     // First rebuild the cache
     await rebuildLeaderboard(clubId, normalizedType);
 
@@ -350,7 +352,7 @@ async function rebuildAndGetLeaderboard(
       try {
         const redis = getRedis();
         const leaderboardKey = getLeaderboardKey(clubId, normalizedType);
-        
+
         // Check if rebuild was successful
         const exists = await redis.exists(leaderboardKey);
         if (exists) {
@@ -358,55 +360,57 @@ async function rebuildAndGetLeaderboard(
           const totalMembers = await redis.zcard(leaderboardKey);
 
           // Get leaderboard entries with scores (descending order - highest scores first)
-          const entries = await redis.zrange(
-            leaderboardKey,
-            offset,
-            offset + limit - 1,
-            { rev: true, withScores: true }
-          );
+          const entries = await redis.zrange(leaderboardKey, offset, offset + limit - 1, {
+            rev: true,
+            withScores: true,
+          });
 
           // Transform the results into LeaderboardEntry format
           const leaderboardEntries: LeaderboardEntry[] = [];
-          
+
           for (let i = 0; i < entries.length; i += 2) {
             const userId = entries[i] as string;
             const score = entries[i + 1] as number;
-            const rank = offset + (i / 2) + 1;
-            
+            const rank = offset + i / 2 + 1;
+
             leaderboardEntries.push({
               userId,
               name: '', // Will be filled below
               score,
-              rank
+              rank,
             });
           }
 
-          // Fetch user names from Supabase
+          // Fetch user names from Neon Postgres
           if (leaderboardEntries.length > 0) {
-            const userIds = leaderboardEntries.map(entry => entry.userId);
-            const { data: profiles } = await supabase
+            const userIds = leaderboardEntries.map((entry) => entry.userId);
+            const { data: profiles } = await db
               .from('profiles')
               .select('id, name')
               .in('id', userIds);
 
             // Map names to entries
             if (profiles) {
-              const nameMap = new Map(profiles.map(p => [p.id, p.name || 'Unknown User']));
-              leaderboardEntries.forEach(entry => {
+              const nameMap = new Map(profiles.map((p) => [p.id, p.name || 'Unknown User']));
+              leaderboardEntries.forEach((entry) => {
                 entry.name = nameMap.get(entry.userId) || 'Unknown User';
               });
             }
           }
 
           // Enhance entries with activity values for specific activity types
-          const enhancedEntries = await enhanceEntriesWithActivityValues(leaderboardEntries, clubId, normalizedType);
+          const enhancedEntries = await enhanceEntriesWithActivityValues(
+            leaderboardEntries,
+            clubId,
+            normalizedType,
+          );
 
           return {
             entries: enhancedEntries,
             totalMembers,
             activityType: normalizedType,
             clubId,
-            displayMode: 'values'
+            displayMode: 'values',
           };
         }
       } catch (redisError) {
@@ -415,7 +419,9 @@ async function rebuildAndGetLeaderboard(
     }
 
     // If Redis is not available or failed, fall back to database
-    console.log(`Falling back to database for ${clubId}:${normalizedType} after Redis rebuild failed`);
+    console.log(
+      `Falling back to database for ${clubId}:${normalizedType} after Redis rebuild failed`,
+    );
     return await getLeaderboardFromDatabase(clubId, normalizedType, limit, offset);
   } catch (error) {
     console.error('Error in rebuildAndGetLeaderboard:', error);
@@ -423,7 +429,12 @@ async function rebuildAndGetLeaderboard(
     if (activityType === 'overall') {
       return await getOverallLeaderboard(clubId, limit, offset);
     }
-    return await getLeaderboardFromDatabase(clubId, normalizeActivityType(activityType), limit, offset);
+    return await getLeaderboardFromDatabase(
+      clubId,
+      normalizeActivityType(activityType),
+      limit,
+      offset,
+    );
   }
 }
 
@@ -434,7 +445,7 @@ async function getLeaderboardFromDatabase(
   clubId: string,
   activityType: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<LeaderboardResult> {
   try {
     // Handle "overall" activity type
@@ -444,18 +455,19 @@ async function getLeaderboardFromDatabase(
 
     // Normalize activity type
     const normalizedType = normalizeActivityType(activityType);
-    
 
     // Get club members with their profile information
-    const { data: clubMembers, error: membersError } = await supabase
+    const { data: clubMembers, error: membersError } = await db
       .from('club_members')
-      .select(`
+      .select(
+        `
         user_id,
         profiles!inner (
           id,
           name
         )
-      `)
+      `,
+      )
       .eq('club_id', clubId);
 
     if (membersError) {
@@ -468,14 +480,14 @@ async function getLeaderboardFromDatabase(
         totalMembers: 0,
         activityType: normalizedType,
         clubId,
-        displayMode: 'values'
+        displayMode: 'values',
       };
     }
 
-    const userIds = clubMembers.map(m => m.user_id);
+    const userIds = clubMembers.map((m) => m.user_id);
 
     // Get all activities for these users (all types, will filter by normalized type)
-    const { data: activities, error: activitiesError } = await supabase
+    const { data: activities, error: activitiesError } = await db
       .from('activities')
       .select('user_id, type, value, unit')
       .in('user_id', userIds);
@@ -485,9 +497,9 @@ async function getLeaderboardFromDatabase(
     }
 
     // Filter activities by normalized type
-    const filteredActivities = activities?.filter(activity => 
-      normalizeActivityType(activity.type) === normalizedType
-    ) || [];
+    const filteredActivities =
+      activities?.filter((activity) => normalizeActivityType(activity.type) === normalizedType) ||
+      [];
 
     // Get club-specific conversion rates
     let clubConversions;
@@ -496,9 +508,9 @@ async function getLeaderboardFromDatabase(
     } catch (error) {
       console.error(`Error fetching club conversion rates for club ${clubId}:`, error);
       // Use default conversion rates as fallback
-      clubConversions = DEFAULT_ACTIVITY_POINT_CONVERSION.map(rate => ({
+      clubConversions = DEFAULT_ACTIVITY_POINT_CONVERSION.map((rate) => ({
         ...rate,
-        club_id: clubId
+        club_id: clubId,
       }));
     }
 
@@ -537,7 +549,7 @@ async function getLeaderboardFromDatabase(
             userActivityTotals.set(activity.user_id, {
               value: activity.value,
               unit: activity.unit,
-              count: 1
+              count: 1,
             });
           }
         }
@@ -554,13 +566,13 @@ async function getLeaderboardFromDatabase(
           score,
           rank: 0, // Will be set below
           activityValue: activityData?.value,
-          activityUnit: activityData?.unit
+          activityUnit: activityData?.unit,
         };
       })
       .sort((a, b) => b.score - a.score) // Descending order
       .map((entry, index) => ({
         ...entry,
-        rank: index + 1
+        rank: index + 1,
       }))
       .slice(offset, offset + limit);
 
@@ -569,9 +581,8 @@ async function getLeaderboardFromDatabase(
       totalMembers: clubMembers.length,
       activityType: normalizedType,
       clubId,
-      displayMode: 'values'
+      displayMode: 'values',
     };
-
   } catch (error) {
     console.error('Error getting leaderboard from database:', error);
     return {
@@ -579,7 +590,7 @@ async function getLeaderboardFromDatabase(
       totalMembers: 0,
       activityType: normalizeActivityType(activityType),
       clubId,
-      displayMode: 'values'
+      displayMode: 'values',
     };
   }
 }
@@ -590,16 +601,16 @@ async function getLeaderboardFromDatabase(
 export async function getUserRank(
   clubId: string,
   userId: string,
-  activityType: string
+  activityType: string,
 ): Promise<number | null> {
   try {
     // Normalize activity type
     const normalizedType = normalizeActivityType(activityType);
-    
+
     if (!(await isRedisAvailable())) {
       // Fallback to database calculation
       const leaderboard = await getLeaderboardFromDatabase(clubId, normalizedType, 1000, 0);
-      const userEntry = leaderboard.entries.find(entry => entry.userId === userId);
+      const userEntry = leaderboard.entries.find((entry) => entry.userId === userId);
       return userEntry ? userEntry.rank : null;
     }
 
@@ -627,12 +638,12 @@ export async function testRedisConnection(): Promise<{ success: boolean; message
 
     const redis = getRedis();
     const testKey = 'test:leaderboard:connectivity';
-    
+
     // Test basic operations
     await redis.zadd(testKey, { score: 100, member: 'test-user' });
     const score = await redis.zscore(testKey, 'test-user');
     await redis.del(testKey);
-    
+
     if (score === 100) {
       return { success: true, message: 'Redis connection and operations working correctly' };
     } else {
@@ -649,19 +660,21 @@ export async function testRedisConnection(): Promise<{ success: boolean; message
 async function getOverallLeaderboard(
   clubId: string,
   limit: number = 50,
-  offset: number = 0
+  offset: number = 0,
 ): Promise<LeaderboardResult> {
   try {
     // Get club members with their profile information
-    const { data: clubMembers, error: membersError } = await supabase
+    const { data: clubMembers, error: membersError } = await db
       .from('club_members')
-      .select(`
+      .select(
+        `
         user_id,
         profiles!inner (
           id,
           name
         )
-      `)
+      `,
+      )
       .eq('club_id', clubId);
 
     if (membersError) {
@@ -674,14 +687,14 @@ async function getOverallLeaderboard(
         totalMembers: 0,
         activityType: 'overall',
         clubId,
-        displayMode: 'points'
+        displayMode: 'points',
       };
     }
 
-    const userIds = clubMembers.map(m => m.user_id);
+    const userIds = clubMembers.map((m) => m.user_id);
 
     // Get all activities for these users
-    const { data: activities, error: activitiesError } = await supabase
+    const { data: activities, error: activitiesError } = await db
       .from('activities')
       .select('user_id, type, value, unit')
       .in('user_id', userIds);
@@ -697,9 +710,9 @@ async function getOverallLeaderboard(
     } catch (error) {
       console.error(`Error fetching club conversion rates for club ${clubId}:`, error);
       // Use default conversion rates as fallback
-      clubConversions = DEFAULT_ACTIVITY_POINT_CONVERSION.map(rate => ({
+      clubConversions = DEFAULT_ACTIVITY_POINT_CONVERSION.map((rate) => ({
         ...rate,
-        club_id: clubId
+        club_id: clubId,
       }));
     }
 
@@ -733,12 +746,12 @@ async function getOverallLeaderboard(
         userId,
         name: userNames.get(userId) || 'Unknown User',
         score,
-        rank: 0 // Will be set below
+        rank: 0, // Will be set below
       }))
       .sort((a, b) => b.score - a.score) // Descending order
       .map((entry, index) => ({
         ...entry,
-        rank: index + 1
+        rank: index + 1,
       }))
       .slice(offset, offset + limit);
 
@@ -747,9 +760,8 @@ async function getOverallLeaderboard(
       totalMembers: clubMembers.length,
       activityType: 'overall',
       clubId,
-      displayMode: 'points'
+      displayMode: 'points',
     };
-
   } catch (error) {
     console.error('Error getting overall leaderboard:', error);
     return {
@@ -757,7 +769,7 @@ async function getOverallLeaderboard(
       totalMembers: 0,
       activityType: 'overall',
       clubId,
-      displayMode: 'points'
+      displayMode: 'points',
     };
   }
 }
@@ -768,15 +780,15 @@ async function getOverallLeaderboard(
 async function enhanceEntriesWithActivityValues(
   entries: LeaderboardEntry[],
   clubId: string,
-  activityType: string
+  activityType: string,
 ): Promise<LeaderboardEntry[]> {
   try {
     if (entries.length === 0) return entries;
 
-    const userIds = entries.map(entry => entry.userId);
+    const userIds = entries.map((entry) => entry.userId);
 
     // Get activity totals for each user for this activity type
-    const { data: userActivityData, error } = await supabase
+    const { data: userActivityData, error } = await db
       .from('activities')
       .select('user_id, type, value, unit')
       .in('user_id', userIds);
@@ -805,27 +817,26 @@ async function enhanceEntriesWithActivityValues(
           userActivityTotals.set(activity.user_id, {
             value: activity.value,
             unit: activity.unit,
-            count: 1
+            count: 1,
           });
         }
       }
     }
 
     // Enhance entries with activity values
-    return entries.map(entry => {
+    return entries.map((entry) => {
       const activityData = userActivityTotals.get(entry.userId);
       if (activityData) {
         return {
           ...entry,
           activityValue: activityData.value,
-          activityUnit: activityData.unit
+          activityUnit: activityData.unit,
         };
       }
       return entry;
     });
-
   } catch (error) {
     console.error('Error enhancing entries with activity values:', error);
     return entries; // Return original entries on error
   }
-} 
+}

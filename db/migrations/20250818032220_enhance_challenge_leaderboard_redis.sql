@@ -50,7 +50,7 @@ CREATE OR REPLACE FUNCTION get_challenge_leaderboard(
 )
 RETURNS TABLE (
     challenge_id UUID,
-    user_id UUID,
+    user_id TEXT,
     user_name TEXT,
     avatar_url TEXT,
     current_value INTEGER,
@@ -82,8 +82,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Add RLS policy for the function (if needed)
-GRANT EXECUTE ON FUNCTION get_challenge_leaderboard TO authenticated;
+-- Function permissions managed via Neon database owner role
 
 -- Create an index on challenge_participants for efficient leaderboard queries
 CREATE INDEX IF NOT EXISTS idx_challenge_participants_leaderboard 

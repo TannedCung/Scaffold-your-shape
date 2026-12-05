@@ -1,23 +1,23 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
-import { supabase } from '@/lib/supabase';
+import { db } from '@/lib/db';
 import { authOptions } from '@/lib/auth';
-import { updateChallengeLeaderboard, rebuildChallengeLeaderboard } from '@/lib/challengeLeaderboard';
+import {
+  updateChallengeLeaderboard,
+  rebuildChallengeLeaderboard,
+} from '@/lib/challengeLeaderboard';
 
-export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Check if challenge exists and is active
-    const { data: challenge, error: challengeError } = await supabase
+    const { data: challenge, error: challengeError } = await db
       .from('challenges')
       .select('id, status, max_participants, participant_count, start_date, end_date')
       .eq('id', id)
@@ -49,7 +49,7 @@ export async function POST(
     }
 
     // Check if user is already a participant
-    const { data: existingParticipant, error: participantError } = await supabase
+    const { data: existingParticipant, error: participantError } = await db
       .from('challenge_participants')
       .select('id')
       .eq('challenge_id', id)
@@ -61,7 +61,7 @@ export async function POST(
     }
 
     // Join the challenge
-    const { data: participant, error } = await supabase
+    const { data: participant, error } = await db
       .from('challenge_participants')
       .insert({
         challenge_id: id,
@@ -72,12 +72,14 @@ export async function POST(
         joined_at: new Date().toISOString(),
         last_activity_date: new Date().toISOString(),
         rank: null,
-        notes: null
+        notes: null,
       })
-      .select(`
+      .select(
+        `
         *,
         profiles(name, avatar_url)
-      `)
+      `,
+      )
       .single();
 
     if (error) {
@@ -91,8 +93,8 @@ export async function POST(
         id,
         session.user.id,
         participant.current_value || 0,
-        participant.progress_percentage || 0
-      ).catch(err => {
+        participant.progress_percentage || 0,
+      ).catch((err) => {
         console.error('Error updating challenge leaderboard cache after join:', err);
         // Don't fail the main request if Redis update fails
       });
@@ -101,27 +103,21 @@ export async function POST(
     return NextResponse.json(participant, { status: 201 });
   } catch (error) {
     console.warn('Server warning joining challenge:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const session = await getServerSession(authOptions);
-    
+
     if (!session?.user?.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
     // Check if user is a participant
-    const { data: participant, error: participantError } = await supabase
+    const { data: participant, error: participantError } = await db
       .from('challenge_participants')
       .select('id')
       .eq('challenge_id', id)
@@ -136,7 +132,7 @@ export async function DELETE(
     }
 
     // Leave the challenge
-    const { error } = await supabase
+    const { error } = await db
       .from('challenge_participants')
       .delete()
       .eq('challenge_id', id)
@@ -149,7 +145,7 @@ export async function DELETE(
 
     // Rebuild Redis leaderboard cache asynchronously after user leaves
     // This is more efficient than trying to remove individual entries
-    rebuildChallengeLeaderboard(id).catch(err => {
+    rebuildChallengeLeaderboard(id).catch((err) => {
       console.error('Error rebuilding challenge leaderboard cache after leave:', err);
       // Don't fail the main request if Redis update fails
     });
@@ -157,9 +153,6 @@ export async function DELETE(
     return NextResponse.json({ success: true });
   } catch (error) {
     console.warn('Server warning leaving challenge:', error);
-    return NextResponse.json(
-      { error: 'Internal Server Error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
-} 
+}
