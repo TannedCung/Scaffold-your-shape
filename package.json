@@ -20,7 +20,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@mui/icons-material": "^7.0.2",
+    "@mui/icons-material": "^9.6.0",
     "@mui/material": "^7.0.2",
     "@mui/x-charts": "^8.6.0",
     "@react-three/drei": "^10.7.9",
