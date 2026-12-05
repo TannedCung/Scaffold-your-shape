@@ -1,8 +1,13 @@
 import { apiFetch } from '@/lib/fetcher';
-import type { PointRate, PointRateSettings, RateScope } from '@/features/points/model';
+import {
+  RATE_SCOPES,
+  type PointRate,
+  type PointRateSettings,
+  type RateScope,
+} from '@/features/points/model';
 
 const ratesPath = (scope: RateScope, id: string) =>
-  `/api/${scope === 'club' ? 'clubs' : 'challenges'}/${id}/point-rates`;
+  `/api/${RATE_SCOPES[scope].apiSegment}/${id}/point-rates`;
 
 export const getPointRates = (scope: RateScope, id: string) =>
   apiFetch<PointRateSettings>(ratesPath(scope, id));

@@ -19,7 +19,6 @@ export function ActivityDetailView({
   heroChips?: ReactNode;
 }) {
   const { color } = activityTypeDef(activity.type);
-  const notes = activity.description || activity.notes;
 
   return (
     <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, px: { xs: 1, sm: 0 } }}>
@@ -50,23 +49,30 @@ export function ActivityDetailView({
           <ActivityStats activity={activity} />
         </Grid>
       </Grid>
-      {notes && (
-        <Card sx={{ mt: 4 }}>
-          <CardContent sx={{ p: 3 }}>
-            <Typography
-              variant="h6"
-              sx={{ mb: 2, fontWeight: 700, display: 'flex', alignItems: 'center', color }}
-            >
-              <NotesIcon sx={{ mr: 1 }} />
-              Notes
-            </Typography>
-            <Box sx={{ p: 3, borderRadius: 2, bgcolor: alpha(color, 0.05) }}>
-              <Typography sx={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}>{notes}</Typography>
-            </Box>
-          </CardContent>
-        </Card>
+      {activity.notes && <TextCard title="Notes" text={activity.notes} color={color} />}
+      {activity.description && (
+        <TextCard title="Strava description" text={activity.description} color={color} />
       )}
       <ActivitySegments activity={activity} />
     </Box>
+  );
+}
+
+function TextCard({ title, text, color }: { title: string; text: string; color: string }) {
+  return (
+    <Card sx={{ mt: 4 }}>
+      <CardContent sx={{ p: 3 }}>
+        <Typography
+          variant="h6"
+          sx={{ mb: 2, fontWeight: 700, display: 'flex', alignItems: 'center', color }}
+        >
+          <NotesIcon sx={{ mr: 1 }} />
+          {title}
+        </Typography>
+        <Box sx={{ p: 3, borderRadius: 2, bgcolor: alpha(color, 0.05) }}>
+          <Typography sx={{ whiteSpace: 'pre-line', lineHeight: 1.6 }}>{text}</Typography>
+        </Box>
+      </CardContent>
+    </Card>
   );
 }

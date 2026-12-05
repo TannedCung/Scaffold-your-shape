@@ -8,15 +8,13 @@ export interface UserSummary {
   avatarUrl: string | null;
 }
 
-/** The current user's profile as the browser sees it (no Strava tokens). */
+/** The current user's profile as the browser sees it. */
 export interface ProfileView {
   id: string;
   email: string;
   name: string | null;
   avatarUrl: string | null;
   bio: string | null;
-  stravaConnected: boolean;
-  stravaAthleteId?: string;
   createdAt: string;
 }
 

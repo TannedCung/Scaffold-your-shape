@@ -20,7 +20,7 @@ import {
   type Challenge,
 } from '@/features/challenges/model';
 import { formatScore } from '@/features/points/components/format';
-import { timeLabel } from '@/features/challenges/components/format';
+import { cssUrl, timeLabel } from '@/features/challenges/components/format';
 import { ChallengeProgressPanel } from '@/features/challenges/components/detail/ChallengeProgressPanel';
 import { ChallengeActions } from '@/features/challenges/components/detail/ChallengeActions';
 
@@ -37,7 +37,7 @@ export function ChallengeHero({ challenge: c }: { challenge: Challenge }) {
           color: 'primary.contrastText',
           backgroundImage: [
             `linear-gradient(135deg, ${alpha(t.palette.primary.main, 0.9)} 0%, ${alpha(t.palette.primary.dark, 0.9)} 100%)`,
-            c.imageUrl && `url(${c.imageUrl})`,
+            c.imageUrl && cssUrl(c.imageUrl),
           ]
             .filter(Boolean)
             .join(', '),

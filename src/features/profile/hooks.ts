@@ -13,8 +13,6 @@ export function useCurrentProfile({ enabled = true }: { enabled?: boolean } = {}
     queryKey: profileKeys.current,
     queryFn: getCurrentProfile,
     enabled,
-    // `stravaConnected` is part of the profile.
-    meta: { dependsOn: ['strava'] },
   });
 }
 

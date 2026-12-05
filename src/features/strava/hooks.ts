@@ -2,10 +2,14 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useSnackbar } from '@/ui/Snackbar';
 import * as api from '@/features/strava/client';
 import { parseConnectResult, withoutConnectResult } from '@/features/strava/model';
+
+export function useStravaStatus() {
+  return useQuery({ queryKey: ['strava', 'status'], queryFn: api.getStravaStatus });
+}
 
 /** Imports a page of Strava activities (writes activities, not just Strava state). */
 export function useStravaImport() {

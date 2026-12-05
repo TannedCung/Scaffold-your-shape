@@ -11,11 +11,9 @@ interface ProfileRow {
   avatar_url: string | null;
   bio: string | null;
   created_at: string;
-  /** The Strava athlete id; the Strava credentials belong to features/strava. */
-  strava_id: string | null;
 }
 
-const PROFILE_COLUMNS = sql`id, email, name, avatar_url, bio, created_at, strava_id`;
+const PROFILE_COLUMNS = sql`id, email, name, avatar_url, bio, created_at`;
 
 async function toView(row: ProfileRow): Promise<ProfileView> {
   return {
@@ -24,8 +22,6 @@ async function toView(row: ProfileRow): Promise<ProfileView> {
     name: row.name,
     avatarUrl: await resolveImageUrl(row.avatar_url),
     bio: row.bio,
-    stravaConnected: row.strava_id !== null,
-    ...(row.strava_id && { stravaAthleteId: row.strava_id }),
     createdAt: row.created_at,
   };
 }

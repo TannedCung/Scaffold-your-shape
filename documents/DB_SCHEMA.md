@@ -43,7 +43,7 @@ Indexes: `profiles_email_key`, partial unique `profiles_strava_id_key (strava_id
 | date                    | timestamptz      | NOT NULL                                                               |
 | value                   | double precision | NOT NULL, amount in `unit`                                             |
 | unit                    | text, NOT NULL   | Unit key from `lib/units.ts`                                           |
-| location, notes         | text             |                                                                        |
+| location, notes         | text             | `notes` is the user's; Strava imports write `description` instead       |
 | source                  | text             | e.g. `strava` for imports                                              |
 | url                     | text             |                                                                        |
 | strava_id               | text             | Upsert key for Strava imports                                          |

@@ -54,11 +54,13 @@ function rateFrom(
   return match ? { rate: match.rate, unit: match.unit } : null;
 }
 
-/** Points are kept to 0.1, so what is shown is what ranks and completes challenges. */
-export const roundPoints = (points: number): number => Math.round(points * 10) / 10;
+/** Points are kept to this many decimals, so what is shown is what ranks and completes challenges. */
+export const POINTS_DECIMALS = 1;
+const roundPoints = (points: number): number =>
+  Math.round(points * 10 ** POINTS_DECIMALS) / 10 ** POINTS_DECIMALS;
 
 /**
- * Points for one activity, rounded to 0.1. Rate tables are tried in order (e.g. club overrides,
+ * Points for one activity, rounded to `POINTS_DECIMALS`. Rate tables are tried in order (e.g. club overrides,
  * then the global table); the activity type's built-in rates are the last resort. A rate applies
  * to any unit of the same dimension, so 5000 m scores the same as 5 km.
  */

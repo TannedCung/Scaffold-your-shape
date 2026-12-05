@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { notFound } from '@/lib/http';
 import { ActivityInput } from '@/features/activities/model';
 import { createActivity, getActivity, listActivities } from '@/features/activities/server/ops';
-import { ChallengeListQuery, MAX_CHALLENGE_PAGE } from '@/features/challenges/model';
+import { ChallengeListQuery } from '@/features/challenges/model';
 import { getChallenge, listChallenges } from '@/features/challenges/server/ops';
 import { getClub, listClubs } from '@/features/clubs/server/ops';
 import { globalPointsFor } from '@/features/points/server/activityPoints';
@@ -105,10 +105,8 @@ export const TOOLS: Record<string, McpTool> = {
         'discover (upcoming/active), upcoming (not started), mine (joined or created, not completed), completed',
       ),
     }),
-    run: async (userId, { query, limit, isPublic, scope }) =>
-      (await listChallenges(userId, { scope, q: query || undefined, limit: MAX_CHALLENGE_PAGE }))
-        .filter((c) => isPublic === undefined || c.isPublic === isPublic)
-        .slice(0, limit),
+    run: (userId, { query, limit, isPublic, scope }) =>
+      listChallenges(userId, { scope, q: query || undefined, isPublic, limit }),
   }),
 
   get_challenge_details: tool({
@@ -131,10 +129,8 @@ export const TOOLS: Record<string, McpTool> = {
         .optional()
         .describe('true: private clubs only; false: public only; omit for both'),
     }),
-    run: async (userId, { query, limit, isPrivate }) =>
-      (await listClubs(userId, 'all', query || undefined))
-        .filter((c) => isPrivate === undefined || c.isPrivate === isPrivate)
-        .slice(0, limit),
+    run: (userId, { query, limit, isPrivate }) =>
+      listClubs(userId, 'all', { q: query || undefined, isPrivate, limit }),
   }),
 
   get_club_details: tool({
@@ -171,6 +167,6 @@ export const RESOURCES: Record<
   'clubs://list': {
     name: 'Clubs List',
     description: 'Clubs the user can see',
-    read: async (userId: string) => (await listClubs(userId, 'all')).slice(0, LIST_RESOURCE_SIZE),
+    read: (userId: string) => listClubs(userId, 'all', { limit: LIST_RESOURCE_SIZE }),
   },
 };

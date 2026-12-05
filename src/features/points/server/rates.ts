@@ -2,7 +2,7 @@ import 'server-only';
 import { db, sql, transaction } from '@/lib/db';
 import type { ActivityType } from '@/features/activities/vocabulary';
 import { BUILT_IN_RATES, layerRates } from '@/features/points/scoring';
-import type { PointRate, PointRateSettings, RateScope } from '@/features/points/model';
+import type { PointRate, PointRateSettings, RateOwner, RateScope } from '@/features/points/model';
 
 // Rate precedence: a club's or challenge's overrides, then the global `activity_point_conversion`
 // table (operator overrides; no migration seeds it), then the vocabulary's built-in rates.
@@ -42,16 +42,11 @@ async function getScopeRates(scope: RateScope, scopeId: string): Promise<PointRa
 }
 
 /** Rate tables to score with, most specific first; `pointsFor` adds the built-in rates last. */
-export async function getRateTables(
-  scope: { clubId: string } | { challengeId: string } | Record<string, never> = {},
-): Promise<PointRate[][]> {
-  const override =
-    'clubId' in scope
-      ? getScopeRates('club', scope.clubId)
-      : 'challengeId' in scope
-        ? getScopeRates('challenge', scope.challengeId)
-        : null;
-  const [own, global] = await Promise.all([override, getGlobalRates()]);
+export async function getRateTables(owner?: RateOwner): Promise<PointRate[][]> {
+  const [own, global] = await Promise.all([
+    owner && getScopeRates(owner.scope, owner.id),
+    getGlobalRates(),
+  ]);
   return own ? [own, global] : [global];
 }
 

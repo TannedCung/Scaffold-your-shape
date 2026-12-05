@@ -40,9 +40,9 @@ export type RewardType = keyof typeof REWARD_TYPES;
 const enumOf = <T extends string>(values: Record<T, string>) =>
   z.enum(Object.keys(values) as [T, ...T[]]);
 
-export const ChallengeTypeSchema = enumOf(CHALLENGE_TYPES);
-export const DifficultyLevelSchema = enumOf(DIFFICULTY_LEVELS);
-export const RewardTypeSchema = enumOf(REWARD_TYPES);
+const ChallengeTypeSchema = enumOf(CHALLENGE_TYPES);
+const DifficultyLevelSchema = enumOf(DIFFICULTY_LEVELS);
+const RewardTypeSchema = enumOf(REWARD_TYPES);
 
 /**
  * Lifecycle the creator controls (the `challenges.status` column). Whether a challenge is
@@ -100,8 +100,9 @@ export function challengeStatus(
 }
 
 /**
- * Whether a challenge in `status` takes new participants (capacity aside). The join INSERT in
- * server/repo.ts restates this in SQL (CLOSED_STATES + end date) so the check is atomic.
+ * Whether a challenge in `status` takes new participants (capacity aside). `WINDOWS.open` in
+ * server/repo.ts restates this in SQL (CLOSED_STATES + end date) for list filters and the atomic
+ * join INSERT.
  */
 export const isOpenForJoining = (status: ChallengeStatus): boolean =>
   status === 'upcoming' || status === 'active';
@@ -145,8 +146,12 @@ export interface Challenge {
   createdAt: string;
   updatedAt: string;
   isParticipant: boolean;
-  /** Creator only: edit, delete, point rates. */
+  /** Creator only: edit, delete. */
   canEdit: boolean;
+  /** Viewer may see the point rates (participants and the creator). */
+  canViewRates: boolean;
+  /** Viewer may change the point rates (the creator). */
+  canEditRates: boolean;
   /** Not yet a participant, open for joining, and not full. */
   canJoin: boolean;
   /** Null unless the viewer participates. */
@@ -261,7 +266,7 @@ export const CHALLENGE_SCOPES = {
 } as const;
 export type ChallengeScope = keyof typeof CHALLENGE_SCOPES;
 
-export const MAX_CHALLENGE_PAGE = 100;
+const MAX_CHALLENGE_PAGE = 100;
 
 /**
  * Query of GET /api/challenges.
@@ -276,6 +281,7 @@ export const ChallengeListQuery = z.object({
   q: z.string().trim().min(1).max(100).optional(),
   type: ActivityTypeFilter,
   limit: z.coerce.number().int().min(1).max(MAX_CHALLENGE_PAGE).default(50),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 export type ChallengeListQuery = Partial<z.output<typeof ChallengeListQuery>>;
 

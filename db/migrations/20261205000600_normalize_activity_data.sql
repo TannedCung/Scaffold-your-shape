@@ -197,8 +197,8 @@ FROM challenge_activity_point_conversion r
 LEFT JOIN _activity_type_spelling ts ON ts.spelling = lower(btrim(r.activity_type))
 LEFT JOIN _unit_spelling us ON us.spelling = lower(btrim(r.unit));
 
--- Rows that collide after normalization: keep the most recently updated one. Rows with an
--- unknown type or unit are left as they are (scoring never matches them).
+-- Rows to drop: an unknown type or unit (scoring can never use them), or not the most
+-- recently updated of a group that collides after normalization.
 CREATE TEMP TABLE _rate_drop AS
 SELECT tbl, id FROM (
   SELECT tbl, id, type, unit,
@@ -208,7 +208,7 @@ SELECT tbl, id FROM (
          ) AS rn
   FROM _rate_norm
 ) ranked
-WHERE type IS NOT NULL AND unit IS NOT NULL AND rn > 1;
+WHERE type IS NULL OR unit IS NULL OR rn > 1;
 
 DELETE FROM activity_point_conversion
 WHERE id IN (SELECT id FROM _rate_drop WHERE tbl = 'global');

@@ -1,3 +1,4 @@
+import { fromDateTimeInput, toDateTimeInput } from '@/ui/format';
 import { ACTIVITY_TYPES, type ActivityType } from '@/features/activities/vocabulary';
 import {
   CHALLENGE_DEFAULTS,
@@ -30,13 +31,6 @@ export interface ChallengeFormValues {
   imagePreview: string | null;
 }
 
-const pad = (n: number) => String(n).padStart(2, '0');
-function toLocalInput(date: Date): string {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours(),
-  )}:${pad(date.getMinutes())}`;
-}
-
 export function emptyChallengeValues(): ChallengeFormValues {
   const now = new Date();
   return {
@@ -45,8 +39,8 @@ export function emptyChallengeValues(): ChallengeFormValues {
     activityType: 'run',
     targetValue: '',
     unit: ACTIVITY_TYPES.run.primaryUnit,
-    startDate: toLocalInput(now),
-    endDate: toLocalInput(new Date(now.getTime() + 7 * 86_400_000)),
+    startDate: toDateTimeInput(now),
+    endDate: toDateTimeInput(new Date(now.getTime() + 7 * 86_400_000)),
     challengeType: CHALLENGE_DEFAULTS.challengeType,
     difficultyLevel: CHALLENGE_DEFAULTS.difficultyLevel,
     maxParticipants: '',
@@ -66,8 +60,8 @@ export function challengeValuesFrom(c: Challenge): ChallengeFormValues {
     activityType: c.activityType,
     targetValue: String(c.targetValue),
     unit: c.unit,
-    startDate: toLocalInput(new Date(c.startDate)),
-    endDate: toLocalInput(new Date(c.endDate)),
+    startDate: toDateTimeInput(c.startDate),
+    endDate: toDateTimeInput(c.endDate),
     challengeType: c.challengeType,
     difficultyLevel: c.difficultyLevel,
     maxParticipants: c.maxParticipants === null ? '' : String(c.maxParticipants),
@@ -78,12 +72,6 @@ export function challengeValuesFrom(c: Challenge): ChallengeFormValues {
     image: undefined,
     imagePreview: c.imageUrl,
   };
-}
-
-/** A `datetime-local` value as ISO; left as typed when it is not a date, so validation reports it. */
-function toIso(local: string): string {
-  const date = new Date(local);
-  return Number.isNaN(date.getTime()) ? local : date.toISOString();
 }
 
 /**
@@ -99,8 +87,8 @@ export function toChallengeInput(
     activityType: v.activityType,
     targetValue: v.targetValue.trim() ? Number(v.targetValue) : Number.NaN,
     unit: v.unit,
-    startDate: toIso(v.startDate),
-    endDate: toIso(v.endDate),
+    startDate: fromDateTimeInput(v.startDate),
+    endDate: fromDateTimeInput(v.endDate),
     challengeType: v.challengeType,
     difficultyLevel: v.difficultyLevel,
     maxParticipants: v.maxParticipants.trim() ? Number(v.maxParticipants) : null,

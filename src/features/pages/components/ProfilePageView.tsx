@@ -21,6 +21,7 @@ import { ChallengeProgressList } from '@/features/challenges/components/Challeng
 import { StatsTabs } from '@/features/stats/components/StatsTabs';
 import { RecentActivitiesCard } from '@/features/pages/components/RecentActivitiesCard';
 import { ProfileHeader } from '@/features/profile/components/ProfileHeader';
+import { StravaConnectPanel } from '@/features/strava/components/StravaConnectPanel';
 
 function CurrentChallengesCard() {
   const query = useProfileStats();
@@ -107,7 +108,7 @@ export function ProfilePageView() {
       {(p) => (
         <>
           <Card sx={{ mb: 4, overflow: 'visible' }}>
-            <ProfileHeader profile={p} />
+            <ProfileHeader profile={p} connections={<StravaConnectPanel />} />
             <Box sx={{ px: 3, pb: 3 }}>
               <DataState query={stats} loading={<StatCardGridSkeleton />}>
                 {(s) => <ProfileStatCards stats={s} />}

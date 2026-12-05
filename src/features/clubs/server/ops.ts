@@ -12,6 +12,7 @@ import { getPointRateSettings, getRateTables, replaceRates } from '@/features/po
 import {
   CREATOR_ROLE,
   JOINED_ROLE,
+  MAX_CLUB_PAGE,
   type Club,
   type ClubActivityQuery,
   type ClubInput,
@@ -37,6 +38,7 @@ import {
 } from '@/features/clubs/server/repo';
 import {
   assertCanDelete,
+  assertCanEditRates,
   assertCanManage,
   assertCanRemove,
   assertCanViewMembers,
@@ -47,9 +49,24 @@ import {
   toClubView,
 } from '@/features/clubs/server/policy';
 
-/** Every club, or the viewer's (`mine`), optionally matching `q` in name or description. */
-export async function listClubs(viewerId: string, scope: ClubScope, q?: string): Promise<Club[]> {
-  const clubs = await queryClubs(viewerId, { mineOnly: scope === 'mine', q });
+/** One page (at most `MAX_CLUB_PAGE`) of every club, or of the viewer's, optionally filtered. */
+export async function listClubs(
+  viewerId: string,
+  scope: ClubScope,
+  {
+    q,
+    isPrivate,
+    limit = MAX_CLUB_PAGE,
+    offset = 0,
+  }: { q?: string; isPrivate?: boolean; limit?: number; offset?: number } = {},
+): Promise<Club[]> {
+  const clubs = await queryClubs(viewerId, {
+    mineOnly: scope === 'mine',
+    q,
+    isPrivate,
+    limit: Math.min(limit, MAX_CLUB_PAGE),
+    offset,
+  });
   return clubs.map((c) => toClubView(c, viewerId));
 }
 
@@ -157,7 +174,10 @@ export async function getClubLeaderboard(
   activityType: ActivityType | null,
 ): Promise<LeaderboardEntry[]> {
   await assertMember(clubId, viewerId);
-  const [userIds, rateTables] = await Promise.all([memberIds(clubId), getRateTables({ clubId })]);
+  const [userIds, rateTables] = await Promise.all([
+    memberIds(clubId),
+    getRateTables({ scope: 'club', id: clubId }),
+  ]);
   return rankParticipants({
     userIds,
     type: activityType,
@@ -169,8 +189,8 @@ export async function getClubPointRates(
   viewerId: string,
   clubId: string,
 ): Promise<PointRateSettings> {
-  const { canManage } = await assertCanViewRates(clubId, viewerId);
-  return getPointRateSettings('club', clubId, canManage);
+  const { canEditRates } = await assertCanViewRates(clubId, viewerId);
+  return getPointRateSettings('club', clubId, canEditRates);
 }
 
 export async function setClubPointRates(
@@ -178,6 +198,6 @@ export async function setClubPointRates(
   clubId: string,
   rates: PointRate[],
 ): Promise<PointRateSettings> {
-  await assertCanManage(clubId, viewerId);
+  await assertCanEditRates(clubId, viewerId);
   return replaceRates('club', clubId, rates);
 }

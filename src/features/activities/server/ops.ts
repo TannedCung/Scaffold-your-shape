@@ -1,6 +1,6 @@
 import 'server-only';
 import { transaction } from '@/lib/db';
-import { forbidden, notFound } from '@/lib/http';
+import { forbidden, notFound, parseInput } from '@/lib/http';
 import { ACTIVITY_TYPES, normalizeActivity } from '@/features/activities/vocabulary';
 import {
   ACTIVITY_PAGE_SIZE,
@@ -79,7 +79,7 @@ export async function updateActivity(
 ): Promise<Activity> {
   await assertCanEditActivity(userId, id);
   const current = await load(userId, id);
-  const merged = ActivityInput.parse({
+  const merged = parseInput(ActivityInput, {
     type: patch.type ?? current.type,
     name: patch.name ?? current.name,
     date: patch.date ?? current.date,

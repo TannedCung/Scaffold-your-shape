@@ -12,7 +12,7 @@ import {
   type ProfileStats,
   type UserStats,
 } from '@/features/stats/model';
-import { dayBuckets, latestActivity, type DayBucket } from '@/features/stats/server/repo';
+import { dailyTotals, latestActivityOf, type DayBucket } from '@/features/activities/server/repo';
 
 const DAY_MS = 86_400_000;
 const ACTIVE_CHALLENGES_LIMIT = 3;
@@ -40,7 +40,7 @@ function countBy<K extends string>(buckets: DayBucket[], key: (b: DayBucket) => 
 
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
   const now = new Date();
-  const [buckets, joined] = await Promise.all([dayBuckets(userId), listParticipations(userId)]);
+  const [buckets, joined] = await Promise.all([dailyTotals(userId), listParticipations(userId)]);
   const recent = since(buckets, daysAgo(STATS_WINDOWS.dashboardDays, now));
   return {
     activities: countOf(recent),
@@ -84,7 +84,7 @@ function clubSummary(clubs: Club[]): ClubSummary {
 export async function getProfileStats(userId: string): Promise<ProfileStats> {
   const now = new Date();
   const [buckets, joined, clubs] = await Promise.all([
-    dayBuckets(userId),
+    dailyTotals(userId),
     listParticipations(userId),
     listClubs(userId, 'mine'),
   ]);
@@ -138,10 +138,10 @@ const toRecord = <K extends string>(
 export async function getUserStats(userId: string): Promise<UserStats> {
   const now = new Date();
   const [buckets, joined, clubs, latest] = await Promise.all([
-    dayBuckets(userId),
+    dailyTotals(userId),
     listParticipations(userId),
     listClubs(userId, 'mine'),
-    latestActivity(userId),
+    latestActivityOf(userId),
   ]);
   const byUnit = countBy(buckets, (b) => b.unit);
   const completed = joined.filter((c) => c.progress?.completed).length;

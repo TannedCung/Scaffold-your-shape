@@ -46,8 +46,9 @@ export function useAssistantChat() {
       replyId: string;
       signal: AbortSignal;
     }) => streamAssistantReply(content, (chunk) => setText(replyId, (t) => t + chunk), signal),
-    // Pili's MCP tools can write activities (`log_activity`); data derived from them refreshes too.
-    meta: { domain: 'activities' },
+    // Pili's MCP tools can write activities (`log_activity`), also in a reply that fails later on;
+    // data derived from them refreshes either way.
+    meta: { domain: 'activities', mayWriteOnFailure: true },
   });
 
   const send = useCallback(

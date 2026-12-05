@@ -39,7 +39,6 @@ function toActivityImport(a: StravaActivity): ActivityImport {
     ...measure(a),
     source: 'Strava',
     url: `${STRAVA_URL}/activities/${a.id}`,
-    notes: a.description ?? null,
     description: a.description ?? null,
     distance: a.distance ?? null,
     movingTime: a.moving_time ?? null,

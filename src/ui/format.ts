@@ -42,8 +42,18 @@ export function formatSpeed(metersPerSecond: number): string {
   return `${formatNumber(metersPerSecond * 3.6, 1)} km/h`;
 }
 
-export function formatPoints(points: number): string {
-  return formatNumber(Math.round(points * 10) / 10, 1);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** A date (or ISO timestamp) as a `datetime-local` input value, in the browser's time zone. */
+export function toDateTimeInput(value: Date | string): string {
+  const d = new Date(value);
+  return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+}
+
+/** A `datetime-local` value as ISO; left as typed when it is not a date, so validation reports it. */
+export function fromDateTimeInput(local: string): string {
+  const date = new Date(local);
+  return Number.isNaN(date.getTime()) ? local : date.toISOString();
 }
 
 export function formatDate(

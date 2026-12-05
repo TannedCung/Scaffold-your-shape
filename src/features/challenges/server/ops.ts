@@ -13,7 +13,6 @@ import { isClubMember } from '@/features/clubs/server/repo';
 import {
   challengeIssues,
   challengeStatus,
-  isOpenForJoining,
   type Challenge,
   type ChallengeActivitiesQuery,
   type ChallengeInputParsed,
@@ -39,9 +38,10 @@ import {
 import {
   assertCanEdit,
   assertCanView,
+  assertCanViewRates,
   canEditChallenge,
   canJoinChallenge,
-  canViewChallenge,
+  canViewChallengeRates,
   isFull,
 } from '@/features/challenges/server/policy';
 import {
@@ -86,7 +86,9 @@ async function toDtos(viewerId: string, items: WithProgress[], now = new Date())
       updatedAt: c.updatedAt,
       isParticipant: c.isParticipant,
       canEdit: canEditChallenge(viewerId, c),
-      canJoin: canJoinChallenge(viewerId, c, now),
+      canViewRates: canViewChallengeRates(viewerId, c),
+      canEditRates: canEditChallenge(viewerId, c),
+      canJoin: canJoinChallenge(c, now),
       progress,
     })),
   );
@@ -97,47 +99,45 @@ const withViewerProgress = (viewerId: string, records: ChallengeRecord[]) =>
 
 async function load(viewerId: string, id: string): Promise<ChallengeRecord> {
   const c = await findChallenge(viewerId, id);
-  assertCanView(viewerId, c);
+  assertCanView(c);
   return c;
 }
 
-/** A parsed `ChallengeListQuery`; server callers may leave out the type filter. */
-type ChallengeListFilters = Omit<z.output<typeof ChallengeListQuery>, 'type'> & {
+/** A parsed `ChallengeListQuery`; server callers may leave out the type filter and offset. */
+type ChallengeListFilters = Omit<z.output<typeof ChallengeListQuery>, 'type' | 'offset'> & {
   type?: ActivityType | null;
+  offset?: number;
+  isPublic?: boolean;
 };
 
-/** Challenges for a list scope (see `ChallengeListQuery`), with the viewer's progress. */
+/**
+ * Challenges for a list scope (see `ChallengeListQuery`), with the viewer's progress. Discover and
+ * upcoming are paged in SQL. Mine and completed split the viewer's own challenges by completion,
+ * which is derived from activities (server/progress.ts), so they are paged after scoring.
+ */
 export async function listChallenges(
   viewerId: string,
-  { scope, q, type, limit }: ChallengeListFilters,
+  { scope, q, type, isPublic, limit, offset = 0 }: ChallengeListFilters,
 ): Promise<Challenge[]> {
-  const now = new Date();
-  const personal = scope === 'mine' || scope === 'completed';
-  const records = (
-    await queryChallenges(viewerId, { q, relation: personal ? 'joinedOrCreated' : undefined })
-  ).filter((c) => canViewChallenge(viewerId, c) && (!type || c.activityType === type));
-
-  if (!personal) {
-    const status = (c: ChallengeRecord) => challengeStatus(c, now);
-    const shown = records
-      .filter((c) =>
-        scope === 'upcoming' ? status(c) === 'upcoming' : isOpenForJoining(status(c)),
-      )
-      .slice(0, limit);
-    return toDtos(viewerId, await withViewerProgress(viewerId, shown), now);
+  const filters = { q, type, isPublic };
+  if (scope === 'discover' || scope === 'upcoming') {
+    const records = await queryChallenges(viewerId, {
+      ...filters,
+      window: scope === 'upcoming' ? 'upcoming' : 'open',
+      page: { limit, offset },
+    });
+    return toDtos(viewerId, await withViewerProgress(viewerId, records));
   }
-
-  const items = (await withViewerProgress(viewerId, records))
+  const own = await queryChallenges(viewerId, { ...filters, relation: 'joinedOrCreated' });
+  const items = (await withViewerProgress(viewerId, own))
     .filter(({ progress }) => (scope === 'completed') === !!progress?.completed)
-    .slice(0, limit);
-  return toDtos(viewerId, items, now);
+    .slice(offset, offset + limit);
+  return toDtos(viewerId, items);
 }
 
 /** Every challenge the user participates in (any status), with their progress. Not paged. */
 export async function listParticipations(userId: string): Promise<Challenge[]> {
-  const records = (await queryChallenges(userId, { relation: 'joined' })).filter((c) =>
-    canViewChallenge(userId, c),
-  );
+  const records = await queryChallenges(userId, { relation: 'joined' });
   return toDtos(userId, await withViewerProgress(userId, records));
 }
 
@@ -230,7 +230,7 @@ export async function joinChallenge(userId: string, id: string): Promise<JoinRes
   const c = await load(userId, id);
   if (c.isParticipant) throw conflict('You already joined this challenge');
   if (isFull(c)) throw conflict('This challenge is full');
-  if (!canJoinChallenge(userId, c)) throw badRequest('This challenge is not open for joining');
+  if (!canJoinChallenge(c)) throw badRequest('This challenge is not open for joining');
   // The insert re-checks window and capacity atomically; false means a concurrent join won.
   if (!(await insertParticipant(id, userId))) throw conflict('This challenge is full or closed');
   return { isParticipant: true, participantCount: await countParticipants(id) };
@@ -273,19 +273,14 @@ async function assertChallengeEditor(viewerId: string, id: string): Promise<void
   assertCanEdit(viewerId, await findChallenge(viewerId, id));
 }
 
-/** Whether the viewer may edit the challenge (false when it is missing or hidden). */
-export async function canEditChallengeById(viewerId: string, id: string): Promise<boolean> {
-  const c = await findChallenge(viewerId, id);
-  return !!c && canViewChallenge(viewerId, c) && canEditChallenge(viewerId, c);
-}
-
-/** The challenge's point-rate settings; creator only. */
+/** The challenge's point-rate settings; participants and the creator, editable by the creator. */
 export async function getChallengePointRates(
   viewerId: string,
   id: string,
 ): Promise<PointRateSettings> {
-  await assertChallengeEditor(viewerId, id);
-  return getPointRateSettings('challenge', id, true);
+  const c = await findChallenge(viewerId, id);
+  assertCanViewRates(viewerId, c);
+  return getPointRateSettings('challenge', id, canEditChallenge(viewerId, c));
 }
 
 export async function setChallengePointRates(

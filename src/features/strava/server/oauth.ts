@@ -79,12 +79,14 @@ export async function connectStrava(
 
 export async function disconnectStrava(userId: string): Promise<void> {
   const connection = await getConnection(userId);
-  if (!connection) return;
-  try {
-    await deauthorize(await accessTokenFor(userId, connection));
-  } catch (error) {
-    // The athlete already revoked us on strava.com; there is nothing left to revoke.
-    if (!(error instanceof StravaAuthError)) throw error;
+  // Without a usable token set there is nothing to revoke, but partial leftovers are still cleared.
+  if (connection) {
+    try {
+      await deauthorize(await accessTokenFor(userId, connection));
+    } catch (error) {
+      // The athlete already revoked us on strava.com; there is nothing left to revoke.
+      if (!(error instanceof StravaAuthError)) throw error;
+    }
   }
   await setConnection(userId, null);
 }

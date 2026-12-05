@@ -18,8 +18,18 @@ export interface LeaderboardEntry {
   lastActivityAt: string | null;
 }
 
-/** What owns a rate table that overrides the defaults. */
-export type RateScope = 'club' | 'challenge';
+/** What can own a rate table that overrides the defaults, with its API path segment. */
+export const RATE_SCOPES = {
+  club: { apiSegment: 'clubs' },
+  challenge: { apiSegment: 'challenges' },
+} as const;
+export type RateScope = keyof typeof RATE_SCOPES;
+
+/** One club's or challenge's rate table. */
+export interface RateOwner {
+  scope: RateScope;
+  id: string;
+}
 
 /** Response of GET/PUT /api/{clubs,challenges}/[id]/point-rates. */
 export interface PointRateSettings {

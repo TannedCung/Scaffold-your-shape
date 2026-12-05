@@ -1,15 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Avatar, Box, CardContent, IconButton, Tooltip, Typography } from '@mui/material';
 import { Edit as EditIcon } from '@mui/icons-material';
 import { formatDate } from '@/ui/format';
 import type { ProfileView } from '@/features/profile/model';
 import EditProfileForm from '@/features/profile/components/EditProfileForm';
-import { StravaConnectPanel } from '@/features/strava/components/StravaConnectPanel';
 
-/** Cover, avatar (with edit), Strava panel, name, email, join date and bio. */
-export function ProfileHeader({ profile }: { profile: ProfileView }) {
+/** Cover, avatar (with edit), name, email, join date and bio; `connections` renders under the avatar. */
+export function ProfileHeader({
+  profile,
+  connections,
+}: {
+  profile: ProfileView;
+  connections?: ReactNode;
+}) {
   const [editing, setEditing] = useState(false);
   return (
     <>
@@ -60,7 +65,7 @@ export function ProfileHeader({ profile }: { profile: ProfileView }) {
                 </IconButton>
               </Tooltip>
             </Box>
-            <StravaConnectPanel connected={profile.stravaConnected} />
+            {connections}
           </Box>
           <Box sx={{ mt: { xs: 0, md: 10 } }}>
             <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>

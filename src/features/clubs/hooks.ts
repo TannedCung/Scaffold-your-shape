@@ -23,6 +23,9 @@ const clubKeys = {
   leaderboard: (id: string, activityType: ActivityType | null) =>
     ['clubs', 'leaderboard', id, activityType] as const,
 };
+/** What only members may read (prefixes cover every feed/leaderboard filter). */
+const membersOnly = (id: string) =>
+  [clubKeys.members(id), ['clubs', 'feed', id], ['clubs', 'leaderboard', id]] as const;
 const withUsers = { dependsOn: ['profile'] } as const;
 const derived = { dependsOn: ['activities', 'points', 'profile'] } as const;
 const writes = { domain: 'clubs' } as const;
@@ -84,11 +87,17 @@ export function useUpdateClub(id: string) {
   return useMutation({ mutationFn: (patch: ClubPatch) => api.updateClub(id, patch), meta: writes });
 }
 
+// Delete and leave drop the queries the viewer can no longer read before the domain refresh
+// runs, so it does not refetch them into 403/404s.
 export function useDeleteClub() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.deleteClub(id),
-    onSuccess: (_, id) => queryClient.removeQueries({ queryKey: clubKeys.detail(id) }),
+    mutationFn: async (id: string) => {
+      await api.deleteClub(id);
+      for (const queryKey of [clubKeys.detail(id), ...membersOnly(id)]) {
+        queryClient.removeQueries({ queryKey });
+      }
+    },
     meta: writes,
   });
 }
@@ -98,7 +107,15 @@ export function useJoinClub() {
 }
 
 export function useLeaveClub() {
-  return useMutation({ mutationFn: (id: string) => api.leaveClub(id), meta: writes });
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const club = await api.leaveClub(id);
+      for (const queryKey of membersOnly(id)) queryClient.removeQueries({ queryKey });
+      return club;
+    },
+    meta: writes,
+  });
 }
 
 export function useSetMemberRole(id: string) {

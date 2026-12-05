@@ -7,7 +7,7 @@ import {
   type ProfileRef,
   type ProfileRefRow,
 } from '@/features/profile/server/summary';
-import { isClubMemberSql } from '@/features/clubs/server/repo';
+import { challengeVisibleTo } from '@/features/challenges/server/policy';
 import {
   CHALLENGE_DEFAULTS,
   CLOSED_STATES,
@@ -44,8 +44,8 @@ export interface ChallengeRecord {
   updatedAt: string;
   participantCount: number;
   isParticipant: boolean;
-  /** The viewer is a member of the challenge's club. */
-  inClub: boolean;
+  /** The viewer may see the challenge (`challengeVisibleTo`). */
+  visible: boolean;
 }
 
 // Stored values are canonical: activity_type/unit spellings were normalized by migration
@@ -77,7 +77,7 @@ interface ChallengeRow extends Omit<ProfileRefRow, 'profile_id'> {
   updated_at: string;
   participant_count: number;
   is_participant: boolean;
-  in_club: boolean;
+  visible: boolean;
 }
 
 const selectFor = (viewerId: string) => sql`
@@ -90,7 +90,7 @@ const selectFor = (viewerId: string) => sql`
            AS participant_count,
          EXISTS (SELECT 1 FROM challenge_participants cp
                  WHERE cp.challenge_id = c.id AND cp.user_id = ${viewerId}) AS is_participant,
-         ${isClubMemberSql(sql`c.club_id`, viewerId)} AS in_club
+         ${challengeVisibleTo(viewerId)} AS visible
   FROM challenges c
   LEFT JOIN profiles p ON p.id = c.creator_id
   LEFT JOIN clubs cl ON cl.id = c.club_id`;
@@ -121,7 +121,7 @@ const toRecord = (r: ChallengeRow): ChallengeRecord => ({
   updatedAt: r.updated_at,
   participantCount: r.participant_count,
   isParticipant: r.is_participant,
-  inClub: r.in_club,
+  visible: r.visible,
 });
 
 export async function findChallenge(viewerId: string, id: string): Promise<ChallengeRecord | null> {
@@ -130,26 +130,50 @@ export async function findChallenge(viewerId: string, id: string): Promise<Chall
 }
 
 /**
- * Challenges matching an optional text search, soonest start first, narrowed to those the viewer
- * participates in (`joined`) or also created (`joinedOrCreated`). Visibility is the caller's job.
+ * Challenges a list may still take participants in (the SQL form of `isOpenForJoining`), or the
+ * subset that has not started yet.
  */
+const WINDOWS = {
+  open: sql`c.status <> ALL(${[...CLOSED_STATES]}) AND c.end_date >= now()`,
+  upcoming: sql`c.status <> ALL(${[...CLOSED_STATES]}) AND c.start_date > now()`,
+};
+
+interface ChallengeFilters {
+  /** Text contained in the title or description. */
+  q?: string;
+  /** Only challenges on this activity type (challenges counting any type are left out). */
+  type?: ActivityType | null;
+  isPublic?: boolean;
+  /** Only challenges the viewer participates in (`joined`) or also created (`joinedOrCreated`). */
+  relation?: 'joined' | 'joinedOrCreated';
+  window?: keyof typeof WINDOWS;
+  page?: { limit: number; offset: number };
+}
+
+/** Challenges visible to the viewer that match `f`, soonest start first. */
 export async function queryChallenges(
   viewerId: string,
-  { q, relation }: { q?: string; relation?: 'joined' | 'joinedOrCreated' },
+  f: ChallengeFilters,
 ): Promise<ChallengeRecord[]> {
-  const where: Sql[] = [];
-  if (q) {
-    const like = containsPattern(q);
+  const where: Sql[] = [challengeVisibleTo(viewerId)];
+  if (f.q) {
+    const like = containsPattern(f.q);
     where.push(sql`(c.title ILIKE ${like} OR c.description ILIKE ${like})`);
+  }
+  if (f.type) where.push(sql`c.activity_type = ${f.type}`);
+  if (f.isPublic !== undefined) {
+    where.push(sql`COALESCE(c.is_public, ${CHALLENGE_DEFAULTS.isPublic}) = ${f.isPublic}`);
   }
   const joined = sql`EXISTS (
     SELECT 1 FROM challenge_participants cp WHERE cp.challenge_id = c.id AND cp.user_id = ${viewerId})`;
-  if (relation === 'joined') where.push(joined);
-  if (relation === 'joinedOrCreated') where.push(sql`(c.creator_id = ${viewerId} OR ${joined})`);
+  if (f.relation === 'joined') where.push(joined);
+  if (f.relation === 'joinedOrCreated') where.push(sql`(c.creator_id = ${viewerId} OR ${joined})`);
+  if (f.window) where.push(WINDOWS[f.window]);
   const rows = await db.query<ChallengeRow>(sql`
     ${selectFor(viewerId)}
-    ${where.length ? sql`WHERE ${sql.join(where, sql` AND `)}` : sql.empty}
-    ORDER BY c.start_date ASC, c.created_at DESC`);
+    WHERE ${sql.join(where, sql` AND `)}
+    ORDER BY c.start_date ASC, c.created_at DESC, c.id
+    ${f.page ? sql`LIMIT ${f.page.limit} OFFSET ${f.page.offset}` : sql.empty}`);
   return rows.map(toRecord);
 }
 
@@ -221,8 +245,8 @@ export async function deleteChallengeRow(id: string): Promise<void> {
 
 /**
  * Adds a participant if the challenge is still open and not full. The challenge row is locked so
- * concurrent joins are serialized, and the capacity/window checks run in the INSERT itself (the
- * SQL form of `isOpenForJoining` in the model). Returns false when nothing was inserted (closed,
+ * concurrent joins are serialized, and the capacity/window checks run in the INSERT itself
+ * (`WINDOWS.open`). Returns false when nothing was inserted (closed,
  * full, or already joined).
  */
 export async function insertParticipant(challengeId: string, userId: string): Promise<boolean> {
@@ -232,8 +256,7 @@ export async function insertParticipant(challengeId: string, userId: string): Pr
       INSERT INTO challenge_participants (challenge_id, user_id)
       SELECT c.id, ${userId} FROM challenges c
       WHERE c.id = ${challengeId}
-        AND c.status <> ALL(${[...CLOSED_STATES]})
-        AND c.end_date >= now()
+        AND ${WINDOWS.open}
         AND (c.max_participants IS NULL OR c.max_participants > (
           SELECT count(*) FROM challenge_participants cp WHERE cp.challenge_id = c.id))
         AND NOT EXISTS (

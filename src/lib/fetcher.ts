@@ -1,5 +1,5 @@
 /** Error thrown by `apiFetch` for non-2xx responses; `message` is the server's `error` field. */
-class ApiError extends Error {
+export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,

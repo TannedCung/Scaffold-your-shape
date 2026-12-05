@@ -39,13 +39,13 @@ export const CLUB_PERMISSION_MESSAGES = {
   keepManager: `A club needs at least one ${managerRoleNames}. Give another member that role first.`,
 } as const;
 
-/** A club as the viewer sees it. Image fields are displayable URLs. */
+/** A club as the viewer sees it. */
 export interface Club {
   id: string;
   name: string;
   description: string;
   creatorId: string | null;
-  imageUrl: string | null;
+  /** Cover image, ready to display (may be a short-lived signed URL; never store it). */
   backgroundImageUrl: string | null;
   /** Computed from club_members on read. */
   memberCount: number;
@@ -63,6 +63,8 @@ export interface Club {
   canViewMembers: boolean;
   /** Viewer may see the club's point rates (members and the creator). */
   canViewRates: boolean;
+  /** Viewer may change the club's point rates (same as `canManage`). */
+  canEditRates: boolean;
   /** Viewer may delete the club (the creator). */
   canDelete: boolean;
 }
@@ -84,26 +86,21 @@ export interface ClubMemberPage {
 const name = z.string().trim().min(1, 'Club name is required').max(100);
 const description = z.string().trim().min(1, 'Description is required').max(2000);
 
-/**
- * Body of POST /api/clubs. `image`/`backgroundImage` are what the upload route returned
- * (`key`), or an external URL.
- */
+/** Body of POST /api/clubs. `backgroundImage` is what the upload route returned (`key`), or an external URL. */
 export const ClubInput = z.strictObject({
   name,
   description,
   isPrivate: z.boolean().default(false),
-  image: ImageRef.nullish(),
   backgroundImage: ImageRef.nullish(),
 });
 export type ClubInput = z.input<typeof ClubInput>;
 
-/** Body of PATCH /api/clubs/[id]: any subset; `null` clears an image. */
+/** Body of PATCH /api/clubs/[id]: any subset; `null` clears the cover. */
 export const ClubPatch = z
   .strictObject({
     name,
     description,
     isPrivate: z.boolean(),
-    image: ImageRef.nullable(),
     backgroundImage: ImageRef.nullable(),
   })
   .partial();
@@ -113,10 +110,17 @@ export type ClubPatch = z.infer<typeof ClubPatch>;
 export const MemberRolePatch = z.strictObject({ role: ClubRole });
 export type MemberRolePatch = z.infer<typeof MemberRolePatch>;
 
-/** Query of GET /api/clubs: every club, or only the viewer's, optionally matching `q`. */
+export const MAX_CLUB_PAGE = 100;
+
+/**
+ * Query of GET /api/clubs: every club, or only the viewer's, optionally matching `q`, one page
+ * at a time.
+ */
 export const ClubListQuery = z.object({
   scope: z.enum(['all', 'mine']).default('all'),
   q: z.string().trim().min(1).max(100).optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_CLUB_PAGE).default(MAX_CLUB_PAGE),
+  offset: z.coerce.number().int().min(0).default(0),
 });
 export type ClubScope = z.output<typeof ClubListQuery>['scope'];
 

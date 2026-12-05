@@ -51,6 +51,7 @@ export function toClubView({ club, role, joinedAt }: ClubWithRole, viewerId: str
     canManage: canManage(club, role, viewerId),
     canViewMembers: canViewMembers(club, role),
     canViewRates: canViewRates(club, role, viewerId),
+    canEditRates: canManage(club, role, viewerId),
     canDelete: canDelete(club, viewerId),
   };
 }
@@ -73,11 +74,16 @@ export async function assertMember(clubId: string, viewerId: string): Promise<vo
   if (role === null) throw forbidden(CLUB_PERMISSION_MESSAGES.membersOnly);
 }
 
-/** Point-rate access; returns the viewer's club DTO for its `canManage` flag. */
+/** Point-rate access; returns the viewer's club DTO for its `canEditRates` flag. */
 export async function assertCanViewRates(clubId: string, viewerId: string): Promise<Club> {
   const club = toClubView(await loadClub(clubId, viewerId), viewerId);
   if (!club.canViewRates) throw forbidden(CLUB_PERMISSION_MESSAGES.membersOnly);
   return club;
+}
+
+export async function assertCanEditRates(clubId: string, viewerId: string): Promise<void> {
+  const club = toClubView(await loadClub(clubId, viewerId), viewerId);
+  if (!club.canEditRates) throw forbidden(CLUB_PERMISSION_MESSAGES.manage);
 }
 
 export async function assertCanManage(clubId: string, viewerId: string): Promise<void> {

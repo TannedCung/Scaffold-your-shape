@@ -6,37 +6,50 @@ import { alpha } from '@mui/material/styles';
 import { LinkOff as LinkOffIcon } from '@mui/icons-material';
 import { STRAVA_ORANGE } from '@/ui/theme/tokens';
 import { useSnackbar } from '@/ui/Snackbar';
-import { useDisconnectStrava, useStravaConnectResult } from '@/features/strava/hooks';
+import { DataState } from '@/ui/DataState';
+import {
+  useDisconnectStrava,
+  useStravaConnectResult,
+  useStravaStatus,
+} from '@/features/strava/hooks';
 import { STRAVA_CONNECT_PATH } from '@/features/strava/model';
 import { StravaImportDialog } from '@/features/strava/components/StravaImportDialog';
 
 const LOGO = { src: '/btn_strava_connect_with_white.svg', width: 200, height: 48 };
 
-/** Connect / disconnect Strava, and import once connected. `connected` comes from the profile. */
-export function StravaConnectPanel({ connected }: { connected: boolean }) {
+/** Connect / disconnect Strava, and import once connected. */
+export function StravaConnectPanel() {
   useStravaConnectResult();
+  const status = useStravaStatus();
+  return (
+    <DataState query={status} loading={<CircularProgress size={24} />}>
+      {(s) => (s.connected ? <Connected /> : <ConnectButton />)}
+    </DataState>
+  );
+}
+
+function ConnectButton() {
+  return (
+    <Tooltip title="Connect your Strava account" arrow placement="top">
+      <Box
+        component="a"
+        href={STRAVA_CONNECT_PATH}
+        sx={{
+          display: 'flex',
+          boxShadow: 1,
+          transition: 'transform 0.2s',
+          '&:hover': { transform: 'scale(1.03)' },
+        }}
+      >
+        <Image {...LOGO} alt="Connect with Strava" priority />
+      </Box>
+    </Tooltip>
+  );
+}
+
+function Connected() {
   const { showSuccess, showError } = useSnackbar();
   const disconnect = useDisconnectStrava();
-
-  if (!connected) {
-    return (
-      <Tooltip title="Connect your Strava account" arrow placement="top">
-        <Box
-          component="a"
-          href={STRAVA_CONNECT_PATH}
-          sx={{
-            display: 'flex',
-            boxShadow: 1,
-            transition: 'transform 0.2s',
-            '&:hover': { transform: 'scale(1.03)' },
-          }}
-        >
-          <Image {...LOGO} alt="Connect with Strava" priority />
-        </Box>
-      </Tooltip>
-    );
-  }
-
   return (
     <Stack spacing={2} sx={{ alignItems: 'center', width: '100%' }}>
       <Box sx={{ position: 'relative', display: 'flex', opacity: 0.6 }}>

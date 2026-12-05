@@ -1,5 +1,6 @@
 import 'server-only';
 import { db, isUniqueViolation, sql } from '@/lib/db';
+import type { StravaStatus } from '@/features/strava/model';
 import { StravaConnectFailure } from '@/features/strava/server/errors';
 
 /** A user's stored Strava link. The credentials live in the `strava_*` columns of `profiles`. */
@@ -34,6 +35,12 @@ export async function getConnection(userId: string): Promise<StravaConnection | 
         expiresAt: strava_token_expires_at,
       }
     : null;
+}
+
+/** "Connected" means `getConnection` finds a usable link; nothing else decides it. */
+export async function getStravaStatus(userId: string): Promise<StravaStatus> {
+  const connection = await getConnection(userId);
+  return connection ? { connected: true, athleteId: connection.athleteId } : { connected: false };
 }
 
 /**

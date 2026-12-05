@@ -84,6 +84,7 @@ Model links: [activities](../src/features/activities/model.ts) ·
 | GET    | `/api/auth/strava/connect`      | optional | Redirects to Strava's authorize page with a signed `state` (or to sign-in)   | → 302                                       |
 | GET    | `/api/auth/strava/callback`     | optional | OAuth callback: verifies `state`, stores tokens; always redirects back to `/profile` with a result | query `code`, `state`, `error` → 302 (`StravaConnectError` in the query on failure) |
 | POST   | `/api/auth/strava/disconnect`   | user     | Deauthorize and clear stored tokens                                          | → `null`                                    |
+| GET    | `/api/strava/connection`        | user     | Whether the user has a usable Strava link (athlete id + complete token set)  | → `StravaStatus`                            |
 | POST   | `/api/strava/import-activities` | user     | Import a page of Strava activities (upsert on `strava_id`)                   | `StravaImportInput` → `StravaImportResult`  |
 
 ## Uploads, exercises, auth

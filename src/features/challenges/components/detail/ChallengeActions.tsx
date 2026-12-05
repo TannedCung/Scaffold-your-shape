@@ -78,7 +78,7 @@ const onHero = {
   borderColor: 'currentColor',
 } as const;
 
-/** Join/leave for viewers; edit, point rates and delete for the creator (`canEdit`). */
+/** Join/leave for viewers, point rates for `canViewRates`, edit and delete for the creator. */
 export function ChallengeActions({ challenge: c }: { challenge: Challenge }) {
   const router = useRouter();
   const { showSuccess, showError } = useSnackbar();
@@ -102,6 +102,17 @@ export function ChallengeActions({ challenge: c }: { challenge: Challenge }) {
         spacing={2}
         sx={{ justifyContent: 'flex-end', flexWrap: 'wrap', rowGap: 1 }}
       >
+        {c.canViewRates && c.unit === POINTS_UNIT && (
+          <Button
+            variant="outlined"
+            startIcon={<RatesIcon />}
+            component={NextLink}
+            href={paths.challengePointRates(c.id)}
+            sx={onHero}
+          >
+            Point rates
+          </Button>
+        )}
         {c.canEdit && (
           <>
             <Button
@@ -112,17 +123,6 @@ export function ChallengeActions({ challenge: c }: { challenge: Challenge }) {
             >
               Edit
             </Button>
-            {c.unit === POINTS_UNIT && (
-              <Button
-                variant="outlined"
-                startIcon={<RatesIcon />}
-                component={NextLink}
-                href={paths.challengePointRates(c.id)}
-                sx={onHero}
-              >
-                Point rates
-              </Button>
-            )}
             <Button
               variant="outlined"
               startIcon={<DeleteIcon />}

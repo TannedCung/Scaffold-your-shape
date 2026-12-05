@@ -31,7 +31,8 @@ export async function challengeStandings(
   userIds: string[],
 ): Promise<ChallengeStanding[]> {
   if (userIds.length === 0) return [];
-  const rateTables = c.unit === POINTS_UNIT ? await getRateTables({ challengeId: c.id }) : [];
+  const rateTables =
+    c.unit === POINTS_UNIT ? await getRateTables({ scope: 'challenge', id: c.id }) : [];
   const entries = await rankParticipants({
     userIds,
     ...countingFilter(c),

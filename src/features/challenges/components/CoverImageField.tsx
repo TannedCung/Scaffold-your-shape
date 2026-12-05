@@ -4,6 +4,10 @@ import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material'
 import { Image as ImageIcon } from '@mui/icons-material';
 import { useImageField } from '@/features/uploads/hooks';
 import { ImageInput } from '@/features/uploads/components/ImageInput';
+import { MAX_IMAGE_BYTES } from '@/features/uploads/model';
+import { cssUrl } from '@/features/challenges/components/format';
+
+const MAX_IMAGE_MB = MAX_IMAGE_BYTES / 1024 / 1024;
 
 /** Cover picker: uploads to R2 and reports the key to store plus a preview URL. */
 export function CoverImageField({
@@ -23,7 +27,7 @@ export function CoverImageField({
           height: 68,
           borderRadius: 2,
           bgcolor: 'brand.well',
-          backgroundImage: preview ? `url(${preview})` : undefined,
+          backgroundImage: preview ? cssUrl(preview) : undefined,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           display: 'flex',
@@ -58,7 +62,7 @@ export function CoverImageField({
           )}
         </Stack>
         <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-          An image up to 10 MB
+          An image up to {MAX_IMAGE_MB} MB
         </Typography>
       </Stack>
     </Stack>

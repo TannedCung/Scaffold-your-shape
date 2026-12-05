@@ -3,8 +3,9 @@ import type { NextAuthOptions } from 'next-auth';
 import { getServerSession } from 'next-auth';
 import { encode, decode } from 'next-auth/jwt';
 import GoogleProvider from 'next-auth/providers/google';
+import { redirect } from 'next/navigation';
 import { env } from '@/lib/env';
-import { safeCallbackPath, site } from '@/config/site';
+import { safeCallbackPath, signInHref, site } from '@/config/site';
 
 export interface SessionUser {
   id: string;
@@ -56,6 +57,16 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   const user = session?.user;
   if (!user?.id || !user.email) return null;
   return { id: user.id, email: user.email, name: user.name ?? null, image: user.image ?? null };
+}
+
+/**
+ * The signed-in user for a server page at `path`; otherwise redirects to sign-in and back. The
+ * proxy already redirects anonymous visitors, so this mostly gives the page a typed user.
+ */
+export async function requirePageUser(path: string): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (!user) redirect(signInHref(path));
+  return user;
 }
 
 /**

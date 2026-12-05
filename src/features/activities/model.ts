@@ -147,7 +147,6 @@ export interface ActivityImport {
   source: string;
   url?: string | null;
   location?: string | null;
-  notes?: string | null;
   sportType?: string | null;
   distance?: number | null;
   movingTime?: number | null;
@@ -161,6 +160,7 @@ export interface ActivityImport {
   averageHeartrate?: number | null;
   maxHeartrate?: number | null;
   calories?: number | null;
+  /** Strava's own description; `notes` stays the user's and is never written by imports. */
   description?: string | null;
   startLatlng?: number[] | null;
   endLatlng?: number[] | null;

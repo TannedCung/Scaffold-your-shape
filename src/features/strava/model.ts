@@ -18,6 +18,9 @@ export interface StravaImportResult {
   updated: number;
 }
 
+/** Response of GET /api/strava/connection. */
+export type StravaStatus = { connected: false } | { connected: true; athleteId: string };
+
 /** Where the browser starts the OAuth flow (the server builds the Strava URL and signed state). */
 export const STRAVA_CONNECT_PATH = '/api/auth/strava/connect';
 

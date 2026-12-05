@@ -18,7 +18,14 @@ import {
 
 export type ClubRecord = Omit<
   Club,
-  'isMember' | 'role' | 'joinedAt' | 'canManage' | 'canViewMembers' | 'canViewRates' | 'canDelete'
+  | 'isMember'
+  | 'role'
+  | 'joinedAt'
+  | 'canManage'
+  | 'canViewMembers'
+  | 'canViewRates'
+  | 'canEditRates'
+  | 'canDelete'
 >;
 
 export interface ClubWithRole {
@@ -32,7 +39,6 @@ interface ClubRow {
   name: string;
   description: string | null;
   creator_id: string | null;
-  image_url: string | null;
   background_image_url: string | null;
   member_count: number;
   is_private: boolean | null;
@@ -43,7 +49,7 @@ interface ClubRow {
 }
 
 const selectClubs = (viewerId: string) => sql`
-  SELECT c.id, c.name, c.description, c.creator_id, c.image_url, c.background_image_url,
+  SELECT c.id, c.name, c.description, c.creator_id, c.background_image_url,
          (SELECT count(*)::int FROM club_members m WHERE m.club_id = c.id) AS member_count,
          c.is_private, c.created_at, c.updated_at, cm.role AS viewer_role,
          cm.joined_at AS viewer_joined_at
@@ -51,17 +57,13 @@ const selectClubs = (viewerId: string) => sql`
   LEFT JOIN club_members cm ON cm.club_id = c.id AND cm.user_id = ${viewerId}`;
 
 async function toClub(r: ClubRow): Promise<ClubWithRole> {
-  const [imageUrl, backgroundImageUrl] = await Promise.all([
-    resolveImageUrl(r.image_url),
-    resolveImageUrl(r.background_image_url),
-  ]);
+  const backgroundImageUrl = await resolveImageUrl(r.background_image_url);
   return {
     club: {
       id: r.id,
       name: r.name,
       description: r.description ?? '',
       creatorId: r.creator_id,
-      imageUrl,
       backgroundImageUrl,
       memberCount: r.member_count,
       isPrivate: r.is_private ?? false,
@@ -73,24 +75,29 @@ async function toClub(r: ClubRow): Promise<ClubWithRole> {
   };
 }
 
-/**
- * Every club (newest first), or with `mineOnly` the viewer's clubs (most recently joined first),
- * narrowed to names or descriptions containing `q` (case-insensitive).
- */
-export async function queryClubs(
-  viewerId: string,
-  { mineOnly, q }: { mineOnly: boolean; q?: string },
-): Promise<ClubWithRole[]> {
+interface ClubFilters {
+  /** Only the viewer's clubs (most recently joined first); otherwise every club, newest first. */
+  mineOnly: boolean;
+  /** Text contained in the name or description (case-insensitive). */
+  q?: string;
+  isPrivate?: boolean;
+  limit: number;
+  offset: number;
+}
+
+export async function queryClubs(viewerId: string, f: ClubFilters): Promise<ClubWithRole[]> {
   const where: Sql[] = [];
-  if (mineOnly) where.push(sql`cm.user_id IS NOT NULL`);
-  if (q) {
-    const like = containsPattern(q);
+  if (f.mineOnly) where.push(sql`cm.user_id IS NOT NULL`);
+  if (f.q) {
+    const like = containsPattern(f.q);
     where.push(sql`(c.name ILIKE ${like} OR c.description ILIKE ${like})`);
   }
+  if (f.isPrivate !== undefined) where.push(sql`COALESCE(c.is_private, false) = ${f.isPrivate}`);
   const rows = await db.query<ClubRow>(sql`
     ${selectClubs(viewerId)}
     ${where.length ? sql`WHERE ${sql.join(where, sql` AND `)}` : sql.empty}
-    ORDER BY ${mineOnly ? sql`cm.joined_at DESC` : sql`c.created_at DESC`}`);
+    ORDER BY ${f.mineOnly ? sql`cm.joined_at DESC` : sql`c.created_at DESC`}, c.id
+    LIMIT ${f.limit} OFFSET ${f.offset}`);
   return Promise.all(rows.map(toClub));
 }
 
@@ -101,9 +108,9 @@ export async function findClub(id: string, viewerId: string): Promise<ClubWithRo
 
 export async function insertClub(tx: Db, creatorId: string, input: ClubInput): Promise<string> {
   const row = await tx.one<{ id: string }>(sql`
-    INSERT INTO clubs (name, description, creator_id, is_private, image_url, background_image_url)
+    INSERT INTO clubs (name, description, creator_id, is_private, background_image_url)
     VALUES (${input.name}, ${input.description}, ${creatorId}, ${input.isPrivate ?? false},
-            ${input.image ?? null}, ${input.backgroundImage ?? null})
+            ${input.backgroundImage ?? null})
     RETURNING id`);
   return row.id;
 }
@@ -112,7 +119,6 @@ const PATCH_COLUMNS: Record<keyof ClubPatch, string> = {
   name: 'name',
   description: 'description',
   isPrivate: 'is_private',
-  image: 'image_url',
   backgroundImage: 'background_image_url',
 };
 

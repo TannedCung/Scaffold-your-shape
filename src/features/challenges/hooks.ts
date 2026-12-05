@@ -25,6 +25,8 @@ const challengeKeys = {
   leaderboard: (id: string) => ['challenges', 'leaderboard', id] as const,
   activities: (id: string) => ['challenges', 'activities', id] as const,
 };
+const ofChallenge = (id: string) =>
+  [challengeKeys.detail(id), challengeKeys.leaderboard(id), challengeKeys.activities(id)] as const;
 const derived = { dependsOn: ['activities', 'points', 'clubs', 'profile'] } as const;
 const writes = { domain: 'challenges' } as const;
 
@@ -81,8 +83,11 @@ export function useUpdateChallenge(id: string) {
 export function useDeleteChallenge() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.deleteChallenge(id),
-    onSuccess: (_, id) => queryClient.removeQueries({ queryKey: challengeKeys.detail(id) }),
+    mutationFn: async (id: string) => {
+      await api.deleteChallenge(id);
+      // Dropped before the domain refresh runs, so it does not refetch them into 404s.
+      for (const queryKey of ofChallenge(id)) queryClient.removeQueries({ queryKey });
+    },
     meta: writes,
   });
 }

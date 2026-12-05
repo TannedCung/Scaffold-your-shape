@@ -140,6 +140,33 @@ function filterClauses(
   return sql.join(where, sql` AND `);
 }
 
+/** One user's activities summed per UTC day, type and unit. */
+export interface DayBucket {
+  day: string;
+  type: ActivityType;
+  unit: string;
+  count: number;
+  total: number;
+}
+
+/** Per-day totals of `userId`'s activities that count (`activityCounts`), for personal stats. */
+export function dailyTotals(userId: string): Promise<DayBucket[]> {
+  return db.query<DayBucket>(sql`
+    SELECT to_char(a.date AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, a.type, a.unit,
+           count(*)::int AS count, sum(a.value) AS total
+    FROM activities a
+    WHERE ${filterClauses(activityCounts(), [userId], {})}
+    GROUP BY 1, 2, 3`);
+}
+
+/** `userId`'s most recent activity that counts, for personal stats. */
+export function latestActivityOf(userId: string) {
+  return db.queryOne<Pick<ActivityRecord, 'name' | 'type' | 'date' | 'value' | 'unit'>>(sql`
+    SELECT a.name, a.type, a.date, a.value, a.unit FROM activities a
+    WHERE ${filterClauses(activityCounts(), [userId], {})}
+    ORDER BY a.date DESC LIMIT 1`);
+}
+
 export async function queryActivities(
   viewerId: string,
   f: ActivityFilters & { limit: number; offset: number },
@@ -250,7 +277,6 @@ function importColumns(a: NormalizedImport) {
     source: a.source,
     url: a.url ?? null,
     location: a.location ?? null,
-    notes: a.notes ?? null,
     sport_type: a.sportType ?? null,
     distance: a.distance ?? null,
     moving_time: a.movingTime ?? null,

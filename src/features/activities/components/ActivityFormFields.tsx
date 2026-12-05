@@ -3,6 +3,7 @@
 import { Box, MenuItem, Stack, Tab, Tabs, TextField } from '@mui/material';
 import { useState } from 'react';
 import { UNITS, type Unit } from '@/lib/units';
+import { fromDateTimeInput, toDateTimeInput } from '@/ui/format';
 import {
   ACTIVITY_TYPES,
   ACTIVITY_TYPE_LIST,
@@ -23,19 +24,13 @@ export interface ActivityFormValues {
   notes: string;
 }
 
-/** ISO timestamp → value for a `datetime-local` input, in the browser's time zone. */
-const toLocalInput = (iso: string) => {
-  const d = new Date(iso);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-};
-
 export function emptyFormValues(): ActivityFormValues {
   return {
     type: 'run',
     name: '',
     value: '',
     unit: ACTIVITY_TYPES.run.primaryUnit,
-    date: toLocalInput(new Date().toISOString()),
+    date: toDateTimeInput(new Date()),
     location: '',
     notes: '',
   };
@@ -47,7 +42,7 @@ export function formValuesFrom(a: Activity): ActivityFormValues {
     name: a.name,
     value: String(a.value),
     unit: a.unit,
-    date: toLocalInput(a.date),
+    date: toDateTimeInput(a.date),
     location: a.location ?? '',
     notes: a.notes ?? '',
   };
@@ -62,7 +57,7 @@ export function toActivityInput(v: ActivityFormValues): ActivityInput | null {
     name: v.name.trim() || undefined,
     value,
     unit: v.unit,
-    date: new Date(v.date).toISOString(),
+    date: fromDateTimeInput(v.date),
     location: v.location.trim() || null,
     notes: v.notes.trim() || null,
   };

@@ -6,7 +6,7 @@ import { POINTS_UNIT } from '@/features/points/scoring';
 import { PointRatesView } from '@/features/points/components/PointRatesView';
 import { useChallenge } from '@/features/challenges/hooks';
 
-/** Creator-only editor for the points a challenge awards per activity unit. */
+/** The points a challenge awards per activity unit; editable when the server says `canEdit`. */
 export function ChallengePointRatesView({ challengeId }: { challengeId: string }) {
   const challenge = useChallenge(challengeId);
   const unit = challenge.data?.unit;

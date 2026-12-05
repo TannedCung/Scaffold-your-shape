@@ -1,6 +1,11 @@
 import { daysUntil, formatDate } from '@/ui/format';
 import { CHALLENGE_STATUS_LABELS, type Challenge } from '@/features/challenges/model';
 
+/** A CSS `url()` for an image URL, quoted so the URL cannot end the value or add declarations. */
+export function cssUrl(url: string): string {
+  return `url(${JSON.stringify(url)})`;
+}
+
 export function formatWindow(c: Pick<Challenge, 'startDate' | 'endDate'>): string {
   return `${formatDate(c.startDate)} – ${formatDate(c.endDate)}`;
 }
