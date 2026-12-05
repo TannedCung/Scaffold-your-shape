@@ -1,5 +1,6 @@
 import 'server-only';
-import { decode, encode } from 'next-auth/jwt';
+import { signUserToken, verifyUserToken } from '@/lib/auth';
+import { signInHref } from '@/config/site';
 import { env } from '@/lib/env';
 import { badRequest } from '@/lib/http';
 import { setStravaConnection } from '@/features/profile/server/repo';
@@ -18,8 +19,7 @@ import {
 } from '@/features/strava/server/client';
 
 /** Sign-in page that comes back to the Strava return page afterwards. */
-export const signInUrl = () =>
-  new URL(`/sign-in?callbackUrl=${encodeURIComponent(STRAVA_RETURN_PATH)}`, env.NEXTAUTH_URL);
+export const signInUrl = () => new URL(signInHref(STRAVA_RETURN_PATH), env.NEXTAUTH_URL);
 
 /** The return page carrying the connect result. */
 export const connectResultUrl = (error?: StravaConnectError) =>
@@ -30,15 +30,11 @@ const STATE_AUDIENCE = 'strava-connect';
 const STATE_TTL_SECONDS = 10 * 60;
 
 /**
- * Strava authorize URL for `userId`. The `state` is a short-lived token signed with the
- * NextAuth secret and bound to the user, so a callback can't attach someone else's athlete (CSRF).
+ * Strava authorize URL for `userId`. The `state` is a short-lived user-bound token, so a callback
+ * can't attach someone else's athlete (CSRF).
  */
 export async function authorizeUrl(userId: string): Promise<string> {
-  const state = await encode({
-    token: { id: userId, sub: userId, aud: STATE_AUDIENCE },
-    secret: env.NEXTAUTH_SECRET,
-    maxAge: STATE_TTL_SECONDS,
-  });
+  const state = await signUserToken(STATE_AUDIENCE, userId, STATE_TTL_SECONDS);
   const url = new URL(STRAVA_AUTHORIZE_URL);
   url.search = new URLSearchParams({
     client_id: env.STRAVA_CLIENT_ID,
@@ -52,12 +48,7 @@ export async function authorizeUrl(userId: string): Promise<string> {
 }
 
 async function stateBelongsTo(state: string, userId: string): Promise<boolean> {
-  try {
-    const payload = await decode({ token: state, secret: env.NEXTAUTH_SECRET });
-    return payload?.aud === STATE_AUDIENCE && payload.sub === userId;
-  } catch {
-    return false;
-  }
+  return (await verifyUserToken(STATE_AUDIENCE, state)) === userId;
 }
 
 /** Completes the OAuth flow: verifies `state`, exchanges `code` and stores the connection. */

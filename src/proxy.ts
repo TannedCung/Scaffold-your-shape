@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
-import { isProtectedPath, site } from '@/config/site';
+import { isProtectedPath, signInHref } from '@/config/site';
 import { env } from '@/lib/env';
 
 export async function proxy(req: NextRequest) {
@@ -10,9 +10,7 @@ export async function proxy(req: NextRequest) {
   const token = await getToken({ req, secret: env.NEXTAUTH_SECRET });
   if (token) return NextResponse.next();
 
-  const signInUrl = new URL(site.signInPath, req.url);
-  signInUrl.searchParams.set('callbackUrl', `${pathname}${search}`);
-  return NextResponse.redirect(signInUrl);
+  return NextResponse.redirect(new URL(signInHref(`${pathname}${search}`), req.url));
 }
 
 // Next requires a static matcher; which pages need a session is decided by PROTECTED_PREFIXES above.

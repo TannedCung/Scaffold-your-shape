@@ -11,7 +11,8 @@ import {
   TrendingUp,
   Whatshot,
 } from '@mui/icons-material';
-import { CATEGORY_COLORS, LEAF, PINE } from '@/ui/theme/tokens';
+import { CATEGORY_COLORS } from '@/features/activities/vocabulary';
+import { LEAF, PINE } from '@/ui/theme/tokens';
 import type { ExerciseDifficulty, ExerciseType } from '../model';
 
 interface Facet {

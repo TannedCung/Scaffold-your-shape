@@ -1,7 +1,7 @@
 import 'server-only';
 import { db, sql, type Db, type Sql } from '@/lib/db';
 import { resolveImageUrl } from '@/features/uploads/server/storage';
-import { resolveAvatars } from '@/features/activities/server/repo';
+import { toUserSummaries } from '@/features/profile/server/summary';
 import type { Club, ClubInput, ClubMember, ClubPatch, ClubRole } from '@/features/clubs/model';
 
 /** A club without viewer-specific flags. */
@@ -172,11 +172,13 @@ const SELECT_MEMBERS = sql`
   JOIN profiles p ON p.id = cm.user_id`;
 
 async function toMembers(rows: MemberRow[]): Promise<ClubMember[]> {
-  const avatars = await resolveAvatars(rows.map((r) => r.avatar_url));
-  return rows.map((r) => ({
+  const users = await toUserSummaries(
+    rows.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
+  );
+  return rows.map((r, i) => ({
     userId: r.user_id,
-    name: r.name ?? 'Unknown user',
-    avatarUrl: r.avatar_url ? (avatars.get(r.avatar_url) ?? null) : null,
+    name: users[i].name,
+    avatarUrl: users[i].avatarUrl,
     role: r.role,
     joinedAt: r.joined_at,
   }));

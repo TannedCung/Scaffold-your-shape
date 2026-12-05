@@ -9,7 +9,7 @@ import type {
   SharePlatform,
   SocialSummary,
 } from '@/features/activities/model';
-import { resolveAvatars, userSummary } from '@/features/activities/server/repo';
+import { toUserSummaries } from '@/features/profile/server/summary';
 import { assertCanViewActivity } from '@/features/activities/server/policy';
 
 /** Reactions, comment and share counts for each requested activity (missing ids get empty summaries). */
@@ -35,7 +35,9 @@ export async function getSocialSummaries(
              (SELECT count(*)::int FROM activity_shares s WHERE s.activity_id = a.id) AS shares
       FROM activities a WHERE a.id = ANY(${activityIds})`),
   ]);
-  const avatars = await resolveAvatars(reactions.map((r) => r.avatar_url));
+  const users = await toUserSummaries(
+    reactions.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
+  );
   const result: Record<string, SocialSummary> = Object.fromEntries(
     activityIds.map((id) => [
       id,
@@ -46,11 +48,11 @@ export async function getSocialSummaries(
     result[c.activity_id].commentsCount = c.comments;
     result[c.activity_id].sharesCount = c.shares;
   }
-  for (const r of reactions) {
+  for (const [i, r] of reactions.entries()) {
     const summary = result[r.activity_id];
     const group = (summary.reactions[r.reaction_type] ??= { count: 0, users: [] });
     group.count += 1;
-    group.users.push(userSummary(r.user_id, r.name, r.avatar_url, avatars));
+    group.users.push(users[i]);
     summary.totalReactions += 1;
     if (r.user_id === viewerId) summary.viewerReaction = r.reaction_type;
   }
@@ -97,11 +99,13 @@ const SELECT_COMMENT = sql`
   FROM activity_comments c JOIN profiles p ON p.id = c.user_id`;
 
 async function toComments(rows: CommentRow[]): Promise<ActivityComment[]> {
-  const avatars = await resolveAvatars(rows.map((r) => r.avatar_url));
-  return rows.map((r) => ({
+  const authors = await toUserSummaries(
+    rows.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
+  );
+  return rows.map((r, i) => ({
     id: r.id,
     content: r.content,
-    author: userSummary(r.user_id, r.name, r.avatar_url, avatars),
+    author: authors[i],
     parentCommentId: r.parent_comment_id,
     createdAt: r.created_at,
     replies: [],

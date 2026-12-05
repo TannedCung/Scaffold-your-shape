@@ -70,16 +70,6 @@ export const OVERLAY_SHADOW =
  * Activity categories — earth tones, fixed order, never cycled.
  * Validated for CVD separation and ≥ 3:1 contrast on cream and white.
  */
-export const CATEGORY_COLORS = {
-  run: '#00866A',
-  strength: '#BF8532',
-  ride: '#3070A8',
-  walk: '#699541',
-  yoga: '#835392',
-  swim: '#BF624B',
-  other: '#A6B4AC',
-} as const;
-
 /** Leaderboard medals. */
 export const MEDAL = {
   gold: '#D4A72C',

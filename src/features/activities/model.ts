@@ -6,13 +6,7 @@ import {
   unitsForActivityType,
   type ActivityType,
 } from '@/features/activities/vocabulary';
-
-/** A user as shown next to an activity, reaction or comment. */
-export interface UserSummary {
-  id: string;
-  name: string;
-  avatarUrl: string | null;
-}
+import type { UserSummary } from '@/features/profile/model';
 
 /** One activity as every screen sees it. `type`/`value`/`unit` are normalized (vocabulary). */
 export interface Activity {

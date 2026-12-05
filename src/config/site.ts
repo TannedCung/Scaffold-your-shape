@@ -46,6 +46,40 @@ export const site = {
   homePath: '/dashboard',
 } as const;
 
+/** In-app page paths; build links with these instead of string literals. */
+export const paths = {
+  dashboard: site.homePath,
+  activities: '/activities',
+  activity: (id: string) => `/activities/${id}`,
+  clubs: '/club',
+  club: (id: string) => `/club/${id}`,
+  clubPointRates: (id: string) => `/club/${id}/point-conversion`,
+  challenges: '/challenges',
+  challenge: (id: string) => `/challenges/${id}`,
+  challengePointRates: (id: string) => `/challenges/${id}/point-conversion`,
+  profile: '/profile',
+  exercises: site.exercisesPath,
+  exercise: (slug: string) => `${site.exercisesPath}/${slug}`,
+} as const;
+
+/**
+ * Where to send the user after sign-in: `value` if it is a path on this site (relative, or an
+ * absolute URL on `origin`), otherwise the default home. Protocol-relative `//host` is rejected.
+ */
+export function safeCallbackPath(value: string | null | undefined, origin?: string): string {
+  if (!value) return site.homePath;
+  if (value.startsWith('/') && !value.startsWith('//') && !value.startsWith('/\\')) return value;
+  if (origin && value.startsWith(`${origin}/`)) return value.slice(origin.length);
+  return site.homePath;
+}
+
+/** Sign-in page that returns to `callbackPath` afterwards. */
+export function signInHref(callbackPath?: string): string {
+  return callbackPath
+    ? `${site.signInPath}?callbackUrl=${encodeURIComponent(callbackPath)}`
+    : site.signInPath;
+}
+
 export const LEGAL_LINKS = [
   { label: 'Privacy Policy', href: site.privacyPath },
   { label: 'Terms of Service', href: site.termsPath },
@@ -63,11 +97,11 @@ export const PUBLIC_PAGES = [
 ];
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Dashboard', href: '/dashboard', icon: 'dashboard' },
-  { label: 'Activities', href: '/activities', icon: 'activities' },
-  { label: 'Club', href: '/club', icon: 'club' },
-  { label: 'Challenges', href: '/challenges', icon: 'challenges' },
-  { label: 'Profile', href: '/profile', icon: 'profile' },
+  { label: 'Dashboard', href: paths.dashboard, icon: 'dashboard' },
+  { label: 'Activities', href: paths.activities, icon: 'activities' },
+  { label: 'Club', href: paths.clubs, icon: 'club' },
+  { label: 'Challenges', href: paths.challenges, icon: 'challenges' },
+  { label: 'Profile', href: paths.profile, icon: 'profile' },
   {
     label: 'Workout',
     icon: 'workout',
@@ -80,11 +114,11 @@ export const NAV_ITEMS: NavItem[] = [
  * `/workouts/exercises` is a public library, so it is not listed.
  */
 export const PROTECTED_PREFIXES = [
-  '/dashboard',
-  '/club',
-  '/challenges',
-  '/profile',
-  '/activities',
+  paths.dashboard,
+  paths.clubs,
+  paths.challenges,
+  paths.profile,
+  paths.activities,
 ] as const;
 
 /** True when `pathname` is `prefix` or below it (segment match, so `/club` does not match `/clubs`). */

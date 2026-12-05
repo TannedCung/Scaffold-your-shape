@@ -1,18 +1,13 @@
 import 'server-only';
 import { db, sql, type Db, type Sql } from '@/lib/db';
 import { parseUnit } from '@/lib/units';
-import { resolveImageUrl } from '@/features/uploads/server/storage';
+import { toUserSummaries } from '@/features/profile/server/summary';
 import {
   activityTypeAliases,
   normalizeActivityType,
   type ActivityType,
 } from '@/features/activities/vocabulary';
-import type {
-  Activity,
-  ActivityImport,
-  ActivitySegment,
-  UserSummary,
-} from '@/features/activities/model';
+import type { Activity, ActivityImport, ActivitySegment } from '@/features/activities/model';
 
 /** An activity without viewer-specific flags. */
 export type ActivityRecord = Omit<Activity, 'canEdit'>;
@@ -65,35 +60,14 @@ const SELECT_ACTIVITY = sql`
   FROM activities a
   JOIN profiles p ON p.id = a.user_id`;
 
-/** Resolves stored avatar values (R2 keys or URLs) once per distinct value. */
-export async function resolveAvatars(
-  values: (string | null)[],
-): Promise<Map<string, string | null>> {
-  const distinct = [...new Set(values.filter((v): v is string => !!v))];
-  const urls = await Promise.all(distinct.map((v) => resolveImageUrl(v)));
-  return new Map(distinct.map((v, i) => [v, urls[i]]));
-}
-
-/** Builds a UserSummary from joined profile columns. */
-export function userSummary(
-  id: string,
-  name: string | null,
-  avatar: string | null,
-  avatars: Map<string, string | null>,
-): UserSummary {
-  return {
-    id,
-    name: name ?? 'Unknown user',
-    avatarUrl: avatar ? (avatars.get(avatar) ?? null) : null,
-  };
-}
-
 async function toRecords(rows: ActivityRow[]): Promise<ActivityRecord[]> {
-  const avatars = await resolveAvatars(rows.map((r) => r.author_avatar));
-  return rows.map((r) => ({
+  const authors = await toUserSummaries(
+    rows.map((r) => ({ id: r.user_id, name: r.author_name, avatar: r.author_avatar })),
+  );
+  return rows.map((r, i) => ({
     id: r.id,
     userId: r.user_id,
-    author: userSummary(r.user_id, r.author_name, r.author_avatar, avatars),
+    author: authors[i],
     type: normalizeActivityType(r.type),
     name: r.name,
     date: r.date,

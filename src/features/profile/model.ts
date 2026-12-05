@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { ImageRef } from '@/features/uploads/model';
 
+/** A user as shown next to an activity, member row, comment or leaderboard entry. */
+export interface UserSummary {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+}
+
 /** The current user's profile as the browser sees it (no Strava tokens). */
 export interface ProfileView {
   id: string;

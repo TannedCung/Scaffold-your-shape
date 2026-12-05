@@ -5,6 +5,7 @@ import { getSessionUser } from '@/lib/auth';
 import { HttpError } from '@/lib/http';
 import { assertChallengeEditor } from '@/features/challenges/server/ops';
 import { ChallengePointRatesView } from '@/features/challenges/components/ChallengePointRatesView';
+import { signInHref } from '@/config/site';
 
 export const metadata: Metadata = { title: 'Challenge point rates' };
 
@@ -15,7 +16,7 @@ export default async function ChallengePointRatesPage({
 }) {
   const { id } = await params;
   const user = await getSessionUser();
-  if (!user) redirect('/sign-in');
+  if (!user) redirect(signInHref());
   if (!z.guid().safeParse(id).success) notFound();
   // Creator only: anyone else gets a 404 rather than an editor that fails on save.
   try {

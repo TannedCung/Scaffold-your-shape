@@ -2,8 +2,19 @@
  * The activity taxonomy. Every list of activity types, label, colour, icon, unit choice,
  * Strava mapping and default point rate derives from this table.
  */
-import { CATEGORY_COLORS } from '@/ui/theme/tokens';
+import { z } from 'zod';
 import { convert, dimensionOf, parseUnit, unitsOfDimension, type Unit } from '@/lib/units';
+
+/** Category palette for activity types (earth tones, validated for colour-blind separation). */
+export const CATEGORY_COLORS = {
+  run: '#00866A',
+  strength: '#BF8532',
+  ride: '#3070A8',
+  walk: '#699541',
+  yoga: '#835392',
+  swim: '#BF624B',
+  other: '#A6B4AC',
+} as const;
 
 export type ActivityIconName =
   'run' | 'walk' | 'cycle' | 'hike' | 'swim' | 'workout' | 'yoga' | 'snow' | 'water' | 'other';
@@ -245,6 +256,30 @@ export function parseActivityType(raw: string | null | undefined): ActivityType 
   if (!raw) return null;
   return BY_NAME[raw.trim().toLowerCase()] ?? null;
 }
+
+/** Any accepted spelling of an activity type → the type; unknown spellings are a validation issue. */
+export const ActivityTypeSchema = z.string().transform((raw, ctx): ActivityType => {
+  const type = parseActivityType(raw);
+  if (!type) {
+    ctx.addIssue({ code: 'custom', message: `Unknown activity type '${raw}'` });
+    return z.NEVER;
+  }
+  return type;
+});
+
+/** A filter on activity type: absent, empty or `ANY_ACTIVITY_TYPE` mean "all types" (null). */
+export const ActivityTypeFilter = z
+  .string()
+  .nullish()
+  .transform((raw, ctx): ActivityType | null => {
+    if (!raw || raw === ANY_ACTIVITY_TYPE) return null;
+    const type = parseActivityType(raw);
+    if (!type) {
+      ctx.addIssue({ code: 'custom', message: `Unknown activity type '${raw}'` });
+      return z.NEVER;
+    }
+    return type;
+  });
 
 /** Like `parseActivityType`, but unrecognised spellings fall back to "workout" (imports, old rows). */
 export function normalizeActivityType(raw: string | null | undefined): ActivityType {

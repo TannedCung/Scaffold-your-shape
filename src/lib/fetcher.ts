@@ -10,10 +10,29 @@ export class ApiError extends Error {
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
+/** The `ApiError` for a non-2xx response; reads the server's `{ error }` body when there is one. */
+export async function apiErrorFrom(response: Response): Promise<ApiError> {
+  const data: unknown = await response.json().catch(() => null);
+  const message =
+    data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
+      ? data.error
+      : `Request failed (${response.status})`;
+  return new ApiError(response.status, message);
+}
+
+interface FetchOptions {
+  method?: string;
+  query?: Query;
+  /** Sent as JSON. */
+  body?: unknown;
+  /** Sent as-is (e.g. a File) instead of `body`. */
+  rawBody?: BodyInit;
+}
+
 /** JSON fetch against the app's own API routes. */
 export async function apiFetch<T>(
   path: string,
-  { method = 'GET', body, query }: { method?: string; body?: unknown; query?: Query } = {},
+  { method = 'GET', body, rawBody, query }: FetchOptions = {},
 ): Promise<T> {
   const search = query
     ? new URLSearchParams(
@@ -25,15 +44,8 @@ export async function apiFetch<T>(
   const response = await fetch(search ? `${path}?${search}` : path, {
     method,
     headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: rawBody ?? (body === undefined ? undefined : JSON.stringify(body)),
   });
-  const data: unknown = response.status === 204 ? null : await response.json().catch(() => null);
-  if (!response.ok) {
-    const message =
-      data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
-        ? data.error
-        : `Request failed (${response.status})`;
-    throw new ApiError(response.status, message);
-  }
-  return data as T;
+  if (!response.ok) throw await apiErrorFrom(response);
+  return (response.status === 204 ? null : await response.json()) as T;
 }

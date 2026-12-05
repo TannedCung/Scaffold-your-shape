@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth';
 import { encode, decode } from 'next-auth/jwt';
 import GoogleProvider from 'next-auth/providers/google';
 import { env } from '@/lib/env';
+import { safeCallbackPath, site } from '@/config/site';
 
 export interface SessionUser {
   id: string;
@@ -27,7 +28,7 @@ export const authOptions: NextAuthOptions = {
       },
     }),
   ],
-  pages: { signIn: '/sign-in', signOut: '/', error: '/sign-in' },
+  pages: { signIn: site.signInPath, signOut: '/', error: site.signInPath },
   callbacks: {
     async jwt({ token, user }) {
       if (user) token.id = user.id;
@@ -38,13 +39,10 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
     async redirect({ url, baseUrl }) {
-      if (url.startsWith('/')) return `${baseUrl}${url}`;
-      if (url.startsWith(baseUrl)) {
-        const callbackUrl = new URL(url).searchParams.get('callbackUrl');
-        if (callbackUrl?.startsWith('/') || callbackUrl?.startsWith(baseUrl)) return callbackUrl;
-        return url === baseUrl || url === `${baseUrl}/` ? `${baseUrl}/dashboard` : url;
-      }
-      return `${baseUrl}/dashboard`;
+      const callback = url.startsWith(baseUrl)
+        ? new URL(url).searchParams.get('callbackUrl')
+        : null;
+      return `${baseUrl}${safeCallbackPath(callback ?? url, baseUrl)}`;
     },
   },
   session: { strategy: 'jwt', maxAge: 30 * 24 * 60 * 60 },
@@ -60,25 +58,39 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return { id: user.id, email: user.email, name: user.name ?? null, image: user.image ?? null };
 }
 
-const ASSISTANT_TOKEN_TTL_SECONDS = 15 * 60;
-const ASSISTANT_AUDIENCE = 'assistant';
-
-/** Short-lived credential the assistant service uses to act for one user (sent to Pili, required by /api/mcp). */
-export async function mintAssistantToken(userId: string): Promise<string> {
+/**
+ * Short-lived token bound to one user and one purpose (`audience`). It is encrypted with a key
+ * derived from the NextAuth secret and the audience as salt, so it can never be read as a
+ * session cookie or as a token for another purpose.
+ */
+export async function signUserToken(
+  audience: string,
+  userId: string,
+  ttlSeconds: number,
+): Promise<string> {
   return encode({
-    token: { id: userId, sub: userId, aud: ASSISTANT_AUDIENCE },
+    token: { id: userId, sub: userId },
     secret: env.NEXTAUTH_SECRET,
-    maxAge: ASSISTANT_TOKEN_TTL_SECONDS,
+    salt: audience,
+    maxAge: ttlSeconds,
   });
 }
 
-/** Returns the user id an assistant token was minted for, or null if it is invalid or expired. */
-export async function verifyAssistantToken(token: string): Promise<string | null> {
+/** The user id `signUserToken(audience, …)` was called with, or null if invalid, expired or for another audience. */
+export async function verifyUserToken(audience: string, token: string): Promise<string | null> {
   try {
-    const payload = await decode({ token, secret: env.NEXTAUTH_SECRET });
-    if (payload?.aud !== ASSISTANT_AUDIENCE || typeof payload.sub !== 'string') return null;
-    return payload.sub;
+    const payload = await decode({ token, secret: env.NEXTAUTH_SECRET, salt: audience });
+    return typeof payload?.sub === 'string' ? payload.sub : null;
   } catch {
     return null;
   }
 }
+
+const ASSISTANT_AUDIENCE = 'assistant';
+const ASSISTANT_TOKEN_TTL_SECONDS = 15 * 60;
+
+/** Credential the assistant service uses to act for one user (sent to Pili, required by /api/mcp). */
+export const mintAssistantToken = (userId: string) =>
+  signUserToken(ASSISTANT_AUDIENCE, userId, ASSISTANT_TOKEN_TTL_SECONDS);
+
+export const verifyAssistantToken = (token: string) => verifyUserToken(ASSISTANT_AUDIENCE, token);
