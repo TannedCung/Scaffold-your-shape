@@ -15,7 +15,7 @@ These rules apply to humans and AI agents working in this repo.
 ## Commands
 
 ```bash
-npm run dev          # dev server (Turbopack)
+npm run dev          # dev server (Turbopack is the default in Next 16)
 npm run check        # lint + typecheck — run before every commit/PR
 npm run lint:fix     # auto-fix lint issues
 npm run format       # prettier (pre-commit hook formats staged files automatically)
