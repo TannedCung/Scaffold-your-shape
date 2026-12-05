@@ -37,10 +37,10 @@ Model links: [activities](../src/features/activities/model.ts) ·
 
 | Method | Path                                  | Auth | What it does                                     | Input → Output                                         |
 | ------ | ------------------------------------- | ---- | ------------------------------------------------ | ------------------------------------------------------ |
-| GET    | `/api/clubs`                          | user | List clubs (`scope=all\|mine`)                   | query `ClubListQuery` → `Club[]`                       |
+| GET    | `/api/clubs`                          | user | List clubs (`scope=all\|mine`, `q` search, `limit`/`offset`) | query `ClubListQuery` → `Club[]`                       |
 | POST   | `/api/clubs`                          | user | Create a club (creator becomes admin)            | `ClubInput` → `201 Club`                               |
 | GET    | `/api/clubs/[id]`                     | user | Club details incl. viewer's membership/permissions | → `Club`                                             |
-| PATCH  | `/api/clubs/[id]`                     | user | Edit (creator or admin)                          | `ClubPatch` → `Club`                                   |
+| PATCH  | `/api/clubs/[id]`                     | user | Edit (creator or a manager role)                 | `ClubPatch` → `Club`                                   |
 | DELETE | `/api/clubs/[id]`                     | user | Delete (creator only)                            | → `null`                                               |
 | POST   | `/api/clubs/[id]/join`                | user | Join                                             | → `Club`                                               |
 | DELETE | `/api/clubs/[id]/join`                | user | Leave                                            | → `Club`                                               |
@@ -49,14 +49,14 @@ Model links: [activities](../src/features/activities/model.ts) ·
 | DELETE | `/api/clubs/[id]/members/[memberId]`  | user | Remove a member (creator/admin, or yourself)                      | → `null`                                               |
 | GET    | `/api/clubs/[id]/activities`          | user | Members' activities, newest first (members only) | query `ClubActivityQuery` → `ActivityPage`             |
 | GET    | `/api/clubs/[id]/leaderboard`         | user | Members ranked by points, computed on read       | query `ClubLeaderboardQuery` → `LeaderboardEntry[]` (points) |
-| GET    | `/api/clubs/[id]/point-rates`         | user | The club's rate overrides (empty = defaults)     | → `PointRate[]` (points)                               |
-| PUT    | `/api/clubs/[id]/point-rates`         | user | Replace the club's overrides (creator or admin)          | `PointRatesInput` (points) → `PointRate[]`             |
+| GET    | `/api/clubs/[id]/point-rates`         | user | Rate overrides + effective defaults (members and creator) | → `PointRateSettings` (points)          |
+| PUT    | `/api/clubs/[id]/point-rates`         | user | Replace the club's overrides (creator or a manager role) | `PointRatesInput` (points) → `PointRateSettings`     |
 
 ## Challenges
 
 | Method | Path                                    | Auth | What it does                                                 | Input → Output                                                  |
 | ------ | --------------------------------------- | ---- | ------------------------------------------------------------ | --------------------------------------------------------------- |
-| GET    | `/api/challenges`                       | user | List by `scope` (`discover`, `mine`, `completed`), search, type | query `ChallengeListQuery` → `Challenge[]`                   |
+| GET    | `/api/challenges`                       | user | List by `scope` (`discover`, `upcoming`, `mine`, `completed`), `q`, `type`, `limit`/`offset` | query `ChallengeListQuery` → `Challenge[]`                   |
 | POST   | `/api/challenges`                       | user | Create a challenge                                           | `ChallengeInput` → `201 Challenge`                              |
 | GET    | `/api/challenges/[id]`                  | user | Details incl. status and viewer's progress (computed)        | → `Challenge`                                                   |
 | PATCH  | `/api/challenges/[id]`                  | user | Edit (creator)                                               | `ChallengePatch` → `Challenge`                                  |
@@ -65,8 +65,8 @@ Model links: [activities](../src/features/activities/model.ts) ·
 | DELETE | `/api/challenges/[id]/join`             | user | Leave                                                        | → `JoinResult`                                                  |
 | GET    | `/api/challenges/[id]/leaderboard`      | user | Participants ranked by progress, computed from activities    | → `ChallengeStanding[]`                                         |
 | GET    | `/api/challenges/[id]/activities`       | user | Participants' matching activities inside the challenge window | query `ChallengeActivitiesQuery` → `ActivityPage` (activities) |
-| GET    | `/api/challenges/[id]/point-rates`      | user | The challenge's rate overrides                               | → `PointRate[]` (points)                                        |
-| PUT    | `/api/challenges/[id]/point-rates`      | user | Replace the overrides (creator)                              | `PointRatesInput` (points) → `PointRate[]`                      |
+| GET    | `/api/challenges/[id]/point-rates`      | user | Rate overrides + effective defaults (participants and creator) | → `PointRateSettings` (points)                         |
+| PUT    | `/api/challenges/[id]/point-rates`      | user | Replace the overrides (creator)                              | `PointRatesInput` (points) → `PointRateSettings`                |
 
 ## Profile & stats
 
