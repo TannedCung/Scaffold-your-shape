@@ -18,7 +18,6 @@ import {
   CircularProgress,
   Alert,
 } from '@mui/material';
-import MainLayout from '@/components/layout/MainLayout';
 import FilterListIcon from '@mui/icons-material/FilterList';
 import SortIcon from '@mui/icons-material/Sort';
 import AddIcon from '@mui/icons-material/Add';
@@ -73,7 +72,7 @@ export default function ActivitiesPage() {
     });
 
   return (
-    <MainLayout>
+    <>
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
           <Typography
@@ -232,6 +231,6 @@ export default function ActivitiesPage() {
           </Fab>
         </Box>
       </Container>
-    </MainLayout>
+    </>
   );
 }

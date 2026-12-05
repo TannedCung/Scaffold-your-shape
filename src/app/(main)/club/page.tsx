@@ -16,7 +16,6 @@ import {
   DialogContent,
 } from '@mui/material';
 import { Search as SearchIcon, Add as AddIcon } from '@mui/icons-material';
-import MainLayout from '@/components/layout/MainLayout';
 import ClubCard from '@/components/club/ClubCard';
 import CreateClubForm from '@/components/club/CreateClubForm';
 import ClubList from '@/components/club/ClubList';
@@ -52,7 +51,7 @@ export default function ClubPage() {
   );
 
   return (
-    <MainLayout>
+    <>
       <Container maxWidth="lg">
         <MotionBox initial="hidden" animate="visible" variants={fadeInUp} sx={{ mb: 4 }}>
           <Box
@@ -309,6 +308,6 @@ export default function ClubPage() {
           </MotionBox>
         )}
       </Container>
-    </MainLayout>
+    </>
   );
 }

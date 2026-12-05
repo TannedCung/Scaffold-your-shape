@@ -52,7 +52,6 @@ import {
   Whatshot as AdvancedIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
-import MainLayout from '@/components/layout/MainLayout';
 import MuscleDiagram3D from '@/components/workout/MuscleDiagram3DWithModel';
 import { Exercise, ExerciseType } from '@/types';
 import {
@@ -187,7 +186,7 @@ export default function ExercisesPage() {
   const regularExercises = filteredExercises.filter((ex) => !ex.isFeatured);
 
   return (
-    <MainLayout>
+    <>
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header */}
         <Box sx={{ mb: 4 }}>
@@ -553,7 +552,7 @@ export default function ExercisesPage() {
           </Box>
         )}
       </Container>
-    </MainLayout>
+    </>
   );
 }
 

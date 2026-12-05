@@ -41,7 +41,6 @@ import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import FlashOnIcon from '@mui/icons-material/FlashOn';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import MainLayout from '@/components/layout/MainLayout';
 import { getActivityIcon, getActivityColor } from '@/utils/activityTypeUI';
 import { fetchActivityById } from '@/services/activityService';
 import dynamic from 'next/dynamic';
@@ -280,19 +279,19 @@ export default function ActivityDetailClient({ id }: { id: string }) {
 
   if (loading)
     return (
-      <MainLayout>
+      <>
         <Box sx={{ p: 6, textAlign: 'center' }}>
           <CircularProgress />
         </Box>
-      </MainLayout>
+      </>
     );
   if (error || !activity)
     return (
-      <MainLayout>
+      <>
         <Box sx={{ p: 6, color: 'error.main', textAlign: 'center' }}>
           {error || 'Activity not found'}
         </Box>
-      </MainLayout>
+      </>
     );
 
   // Calculate points
@@ -300,7 +299,7 @@ export default function ActivityDetailClient({ id }: { id: string }) {
   const activityColor = getActivityColor(activity.type);
 
   return (
-    <MainLayout>
+    <>
       <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, px: { xs: 1, sm: 0 } }}>
         {/* Hero Section */}
         <Fade in timeout={1000}>
@@ -936,6 +935,6 @@ export default function ActivityDetailClient({ id }: { id: string }) {
           </Fade>
         )}
       </Box>
-    </MainLayout>
+    </>
   );
 }

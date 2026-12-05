@@ -19,7 +19,6 @@ import {
 } from '@mui/icons-material';
 import StatCard from '@/components/dashboard/StatCard';
 import RecentActivities from '@/components/dashboard/RecentActivities';
-import MainLayout from '@/components/layout/MainLayout';
 import CreateActivityDialog from '@/components/activities/CreateActivityDialog';
 import { useDashboardStats } from '@/hooks/useDashboardStats';
 import { useChallengesWithParticipations } from '@/hooks/useChallengesWithParticipations';
@@ -56,7 +55,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <MainLayout>
+    <>
       <Container maxWidth="lg">
         <Box sx={{ mb: 4 }}>
           <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
@@ -247,6 +246,6 @@ export default function DashboardPage() {
           onClose={() => setIsCreateDialogOpen(false)}
         />
       </Container>
-    </MainLayout>
+    </>
   );
 }

@@ -32,7 +32,6 @@ import {
   BarChart as ChartIcon,
   CalendarToday as CalendarIcon,
 } from '@mui/icons-material';
-import MainLayout from '@/components/layout/MainLayout';
 import EditProfileForm from '@/components/profile/EditProfileForm';
 import RecentActivities from '@/components/dashboard/RecentActivities';
 import CreateActivityDialog from '@/components/activities/CreateActivityDialog';
@@ -1339,7 +1338,7 @@ function ProfileContent() {
 // Main profile page component with Suspense
 export default function ProfilePage() {
   return (
-    <MainLayout>
+    <>
       <Container maxWidth="lg">
         <Suspense
           fallback={
@@ -1358,6 +1357,6 @@ export default function ProfilePage() {
           <ProfileContent />
         </Suspense>
       </Container>
-    </MainLayout>
+    </>
   );
 }

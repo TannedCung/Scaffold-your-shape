@@ -25,7 +25,6 @@ import {
   Add as AddIcon,
   FilterList as FilterIcon,
 } from '@mui/icons-material';
-import MainLayout from '@/components/layout/MainLayout';
 import ChallengeCard from '@/components/challenges/ChallengeCard';
 import CreateChallengeForm from '@/components/challenges/CreateChallengeForm';
 import ChallengeList from '@/components/challenges/ChallengeList';
@@ -42,7 +41,7 @@ export default function ChallengesPage() {
   const { challenges, loading, error, refreshParticipations } = useChallengesWithParticipations();
 
   return (
-    <MainLayout>
+    <>
       <Container maxWidth="lg">
         <MotionBox initial="hidden" animate="visible" variants={fadeInUp} sx={{ mb: 4 }}>
           <Box
@@ -261,6 +260,6 @@ export default function ChallengesPage() {
           </Box>
         </MotionBox>
       </Container>
-    </MainLayout>
+    </>
   );
 }

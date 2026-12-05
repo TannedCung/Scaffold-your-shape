@@ -29,7 +29,6 @@ import {
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import MainLayout from '@/components/layout/MainLayout';
 import MuscleDiagram3D from '@/components/workout/MuscleDiagram3DWithModel';
 import { Exercise } from '@/types';
 import {
@@ -89,19 +88,19 @@ export default function ExerciseDetailPage() {
 
   if (loading || error || !exercise) {
     return (
-      <MainLayout>
+      <>
         <DetailPageLayout
           loading={loading}
           error={error || (!exercise ? 'Exercise not found' : null)}
         >
           <></>
         </DetailPageLayout>
-      </MainLayout>
+      </>
     );
   }
 
   return (
-    <MainLayout>
+    <>
       <DetailPageLayout maxWidth="xl">
         {/* Breadcrumbs */}
         <Breadcrumbs separator={<NavigateNextIcon fontSize="small" />} sx={{ mb: 2 }}>
@@ -556,6 +555,6 @@ export default function ExerciseDetailPage() {
           </Card>
         </DetailPageContent>
       </DetailPageLayout>
-    </MainLayout>
+    </>
   );
 }

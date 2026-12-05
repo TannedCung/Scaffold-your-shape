@@ -1,15 +1,11 @@
-'use client';
-
+import type { ReactNode } from 'react';
 import { ProfileProvider } from '@/contexts/EnsureProfile';
+import MainLayout from '@/components/layout/MainLayout';
 
-export default function MainLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function AppLayout({ children }: { children: ReactNode }) {
   return (
     <ProfileProvider>
-      {children}
+      <MainLayout>{children}</MainLayout>
     </ProfileProvider>
   );
-} 
+}
