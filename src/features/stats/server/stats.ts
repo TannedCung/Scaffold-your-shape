@@ -1,9 +1,9 @@
 import 'server-only';
 import { convert, parseUnit, type Unit } from '@/lib/units';
 import { normalizeActivityType, type ActivityType } from '@/features/activities/vocabulary';
-import type { Challenge } from '@/features/challenges/model';
-import { listChallenges } from '@/features/challenges/server/ops';
-import type { Club } from '@/features/clubs/model';
+import { isInProgress } from '@/features/challenges/model';
+import { listParticipations } from '@/features/challenges/server/ops';
+import { countRoles, type Club } from '@/features/clubs/model';
 import { listClubs } from '@/features/clubs/server/ops';
 import {
   STATS_WINDOWS,
@@ -39,29 +39,15 @@ function countBy<K extends string>(buckets: DayBucket[], key: (b: DayBucket) => 
   return counts;
 }
 
-// Challenge status and progress come from the challenges feature (one definition, derived on read).
-const LIST_LIMIT = 100;
-
-/** Challenges the user joined (in progress or completed), with their progress. */
-async function joinedChallenges(userId: string): Promise<Challenge[]> {
-  const [open, completed] = await Promise.all([
-    listChallenges(userId, { scope: 'mine', limit: LIST_LIMIT }),
-    listChallenges(userId, { scope: 'completed', limit: LIST_LIMIT }),
-  ]);
-  return [...open, ...completed].filter((c) => c.isParticipant);
-}
-
-const inProgress = (c: Challenge) => c.status === 'active' && !c.progress?.completed;
-
 export async function getDashboardStats(userId: string): Promise<DashboardStats> {
   const now = new Date();
-  const [buckets, joined] = await Promise.all([dayBuckets(userId), joinedChallenges(userId)]);
+  const [buckets, joined] = await Promise.all([dayBuckets(userId), listParticipations(userId)]);
   const recent = since(buckets, daysAgo(STATS_WINDOWS.dashboardDays, now));
   return {
     activities: countOf(recent),
     distanceKm: round2(sumIn(recent, 'kilometers')),
     activeDays: new Set(recent.map((b) => b.day)).size,
-    challengesInProgress: joined.filter(inProgress).length,
+    challengesInProgress: joined.filter(isInProgress).length,
   };
 }
 
@@ -89,11 +75,11 @@ function dailyDistanceSeries(buckets: DayBucket[], now: Date): ProfileStats['dai
 }
 
 function clubSummary(clubs: Club[]): ClubSummary {
-  const admins = clubs.filter((c) => c.role === 'admin').length;
+  const roles = countRoles(clubs.map((c) => c.role));
   return {
     total: clubs.length,
-    admins,
-    members: clubs.length - admins,
+    admins: roles.admin,
+    members: roles.member,
     networkSize: clubs.reduce((sum, c) => sum + c.memberCount, 0),
   };
 }
@@ -102,7 +88,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
   const now = new Date();
   const [buckets, joined, clubs] = await Promise.all([
     dayBuckets(userId),
-    joinedChallenges(userId),
+    listParticipations(userId),
     listClubs(userId, 'mine'),
   ]);
   const total = countOf(buckets);
@@ -113,7 +99,7 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
     totalDistanceKm: round2(sumIn(buckets, 'kilometers')),
     totalChallenges: joined.length,
     activeChallenges: joined
-      .filter(inProgress)
+      .filter(isInProgress)
       .sort((a, b) => a.endDate.localeCompare(b.endDate))
       .slice(0, ACTIVE_CHALLENGES_LIMIT),
     clubs: clubSummary(clubs),
@@ -156,7 +142,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
   const now = new Date();
   const [buckets, joined, clubs, latest] = await Promise.all([
     dayBuckets(userId),
-    joinedChallenges(userId),
+    listParticipations(userId),
     listClubs(userId, 'mine'),
     latestActivity(userId),
   ]);

@@ -1,8 +1,7 @@
 import { CardMedia, type SxProps, type Theme } from '@mui/material';
 
-export const CLUB_PLACEHOLDER_IMAGE = '/images/club-wallpaper-placeholder.png';
+const CLUB_PLACEHOLDER_IMAGE = '/images/club-wallpaper-placeholder.png';
 
-/** A club's cover image, or the placeholder when it has none. */
 export function ClubCover({
   src,
   alt,

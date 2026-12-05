@@ -14,30 +14,28 @@ import {
 } from '@mui/material';
 import { unitLabel } from '@/lib/units';
 import { ACTIVITY_TYPES, isActivityType } from '@/features/activities/vocabulary';
-import { parseUnit } from '@/lib/units';
-import { DEFAULT_POINT_RATES, withDefaultRates, type PointRate } from '@/features/points/model';
-
-// Only rates that differ from the built-in default are stored, so defaults stay live.
-const DEFAULTS = new Map(DEFAULT_POINT_RATES.map((r) => [`${r.activityType}:${r.unit}`, r.rate]));
-const defaultRate = (r: PointRate) =>
-  DEFAULTS.get(`${r.activityType}:${parseUnit(r.unit) ?? r.unit}`);
+import { layerRates, rateKey, type PointRate } from '@/features/points/scoring';
+import type { PointRateSettings } from '@/features/points/model';
 
 /**
- * Editable points-per-unit table for a club or challenge. `rates` are the scope's overrides
- * (possibly empty); rows start from the vocabulary defaults, and Save sends the full table.
+ * Points-per-unit table for a club or challenge: the effective defaults with the scope's
+ * overrides applied. Save sends only rows that differ from their default, so defaults stay live.
  */
 export function PointRatesEditor({
-  rates,
+  settings,
   onSave,
-  saving = false,
+  saving,
 }: {
-  rates: PointRate[];
+  settings: PointRateSettings;
   onSave: (rates: PointRate[]) => void;
-  saving?: boolean;
+  saving: boolean;
 }) {
+  const { overrides, defaults, canEdit } = settings;
   const [rows, setRows] = useState(() =>
-    withDefaultRates(rates).map((r) => ({ ...r, text: String(r.rate) })),
+    layerRates(overrides, defaults).map((r) => ({ ...r, text: String(r.rate) })),
   );
+  const isDefault = (r: PointRate) =>
+    defaults.some((d) => rateKey(d) === rateKey(r) && d.unit === r.unit && d.rate === r.rate);
   const invalid = rows.some((r) => r.text === '' || !(Number(r.text) >= 0));
 
   return (
@@ -67,6 +65,7 @@ export function PointRatesEditor({
                     size="small"
                     value={row.text}
                     error={error}
+                    disabled={!canEdit}
                     onChange={(e) =>
                       setRows((all) =>
                         all.map((r, i) => (i === idx ? { ...r, text: e.target.value } : r)),
@@ -81,22 +80,28 @@ export function PointRatesEditor({
           })}
         </TableBody>
       </Table>
-      <Box sx={{ mt: 2, textAlign: 'right' }}>
-        <Button
-          variant="contained"
-          disabled={saving || invalid}
-          startIcon={saving ? <CircularProgress size={18} /> : null}
-          onClick={() =>
-            onSave(
-              rows
-                .map(({ activityType, unit, text }) => ({ activityType, unit, rate: Number(text) }))
-                .filter((r) => r.rate !== defaultRate(r)),
-            )
-          }
-        >
-          {saving ? 'Saving...' : 'Save'}
-        </Button>
-      </Box>
+      {canEdit && (
+        <Box sx={{ mt: 2, textAlign: 'right' }}>
+          <Button
+            variant="contained"
+            disabled={saving || invalid}
+            startIcon={saving ? <CircularProgress size={18} /> : null}
+            onClick={() =>
+              onSave(
+                rows
+                  .map(({ activityType, unit, text }) => ({
+                    activityType,
+                    unit,
+                    rate: Number(text),
+                  }))
+                  .filter((r) => !isDefault(r)),
+              )
+            }
+          >
+            {saving ? 'Saving...' : 'Save'}
+          </Button>
+        </Box>
+      )}
     </Box>
   );
 }

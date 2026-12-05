@@ -10,7 +10,6 @@ import { formatDistance, formatNumber } from '@/ui/format';
 import type { ProfileStats } from '@/features/stats/model';
 import { StatCardGrid } from '@/features/stats/components/StatCardGrid';
 
-/** All-time headline numbers on the profile. */
 export function ProfileStatCards({ stats }: { stats: ProfileStats }) {
   return (
     <StatCardGrid

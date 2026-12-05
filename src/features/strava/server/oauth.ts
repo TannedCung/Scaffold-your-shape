@@ -3,7 +3,7 @@ import { signUserToken, verifyUserToken } from '@/lib/auth';
 import { signInHref } from '@/config/site';
 import { env } from '@/lib/env';
 import { badRequest } from '@/lib/http';
-import { setStravaConnection } from '@/features/profile/server/repo';
+import { getConnection, setConnection } from '@/features/strava/server/repo';
 import {
   STRAVA_RETURN_PATH,
   connectResultQuery,
@@ -15,7 +15,6 @@ import {
   accessTokenFor,
   deauthorize,
   exchangeCode,
-  getConnection,
 } from '@/features/strava/server/client';
 
 /** Sign-in page that comes back to the Strava return page afterwards. */
@@ -57,10 +56,9 @@ export async function connectStrava(
   { code, state }: { code: string; state: string },
 ): Promise<void> {
   if (!(await stateBelongsTo(state, userId))) throw badRequest('Invalid or expired OAuth state');
-  await setStravaConnection(userId, await exchangeCode(code));
+  await setConnection(userId, await exchangeCode(code));
 }
 
-/** Revokes access at Strava and clears the stored connection. */
 export async function disconnectStrava(userId: string): Promise<void> {
   const connection = await getConnection(userId);
   if (!connection) return;
@@ -70,5 +68,5 @@ export async function disconnectStrava(userId: string): Promise<void> {
     // The athlete already revoked us on strava.com; there is nothing left to revoke.
     if (!(error instanceof StravaAuthError)) throw error;
   }
-  await setStravaConnection(userId, null);
+  await setConnection(userId, null);
 }

@@ -2,6 +2,7 @@
 
 import { Box, Paper, Typography } from '@mui/material';
 import { alpha, type SxProps, type Theme } from '@mui/material/styles';
+import { formatTime } from '@/ui/format';
 import type { ChatMessage } from '@/features/assistant/hooks';
 import AssistantMarkdown from '@/features/assistant/components/AssistantMarkdown';
 
@@ -77,7 +78,7 @@ export default function ChatMessageBubble({
             mt: 0.5,
           }}
         >
-          {message.sentAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+          {formatTime(message.sentAt)}
           {streaming && (
             <Box component="span" sx={{ ml: 0.5, fontStyle: 'italic' }}>
               • streaming

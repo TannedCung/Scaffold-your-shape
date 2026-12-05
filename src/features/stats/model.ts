@@ -1,4 +1,3 @@
-/** Stats API contract: response types shared by the stats routes, hooks, charts and MCP. */
 import type { ActivityType } from '@/features/activities/vocabulary';
 import type { Challenge } from '@/features/challenges/model';
 

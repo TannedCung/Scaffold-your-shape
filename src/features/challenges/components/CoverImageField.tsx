@@ -1,10 +1,9 @@
 'use client';
 
-import { useRef, type ChangeEvent } from 'react';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { Image as ImageIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/ui/Snackbar';
-import { useImageUpload } from '@/features/uploads/hooks';
+import { useImageField } from '@/features/uploads/hooks';
+import { ImageInput } from '@/features/uploads/components/ImageInput';
 
 /** Cover picker: uploads to R2 and reports the key to store plus a preview URL. */
 export function CoverImageField({
@@ -14,22 +13,7 @@ export function CoverImageField({
   preview: string | null;
   onChange: (image: string | null, preview: string | null) => void;
 }) {
-  const { showError } = useSnackbar();
-  const upload = useImageUpload();
-  const input = useRef<HTMLInputElement>(null);
-
-  const onFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    upload.mutate(
-      { file, folder: 'challenges' },
-      {
-        onSuccess: ({ key, url }) => onChange(key, url),
-        onError: (error) => showError(error.message),
-      },
-    );
-  };
+  const upload = useImageField('challenges', ({ key, url }) => onChange(key, url));
 
   return (
     <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
@@ -53,13 +37,14 @@ export function CoverImageField({
       <Stack spacing={0.5}>
         <Stack direction="row" spacing={1}>
           <Button
+            component="label"
             variant="outlined"
             size="small"
-            onClick={() => input.current?.click()}
             disabled={upload.isPending}
             startIcon={upload.isPending ? <CircularProgress size={16} /> : null}
           >
             {preview ? 'Change cover' : 'Upload cover'}
+            <ImageInput field={upload} />
           </Button>
           {preview && (
             <Button
@@ -76,7 +61,6 @@ export function CoverImageField({
           An image up to 10 MB
         </Typography>
       </Stack>
-      <input ref={input} type="file" accept="image/*" hidden onChange={onFile} />
     </Stack>
   );
 }

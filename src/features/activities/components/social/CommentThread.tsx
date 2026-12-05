@@ -28,7 +28,6 @@ function CommentBubble({ comment, small }: { comment: ActivityComment; small?: b
   );
 }
 
-/** A top-level comment, its replies, and a reply action. */
 export function CommentThread({
   comment,
   onReply,

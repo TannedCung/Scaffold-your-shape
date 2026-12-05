@@ -20,8 +20,8 @@ import { ActivityIcon } from '@/features/activities/components/ActivityIcon';
 import { ActivityTypeChip } from '@/features/activities/components/ActivityTypeChip';
 import { formatDateTime, formatNumber } from '@/ui/format';
 import { unitLabel } from '@/lib/units';
+import { paths } from '@/config/site';
 
-/** One row of an activity list; opens the detail page on click. */
 export function ActivityListItem({
   activity,
   showAuthor,
@@ -38,7 +38,7 @@ export function ActivityListItem({
 
   return (
     <Card sx={{ borderRadius: 2, overflow: 'hidden' }}>
-      <CardActionArea component="div" onClick={() => router.push(`/activities/${activity.id}`)}>
+      <CardActionArea component="div" onClick={() => router.push(paths.activity(activity.id))}>
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, minWidth: 0 }}>

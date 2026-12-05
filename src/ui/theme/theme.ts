@@ -27,7 +27,6 @@ interface BrandPalette {
   forest: string;
   tint: string;
   well: string;
-  tonal: string;
   onTile: string;
 }
 
@@ -91,7 +90,6 @@ export const theme = createTheme({
       forest: PINE[900],
       tint: PINE[50],
       well: NEUTRAL.well,
-      tonal: NEUTRAL.tonal,
       onTile: NEUTRAL.onTile,
     },
   },

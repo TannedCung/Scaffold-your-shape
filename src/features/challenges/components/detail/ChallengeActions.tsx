@@ -29,6 +29,7 @@ import {
   useLeaveChallenge,
 } from '@/features/challenges/hooks';
 import { EditChallengeDialog } from '@/features/challenges/components/ChallengeFormDialog';
+import { paths } from '@/config/site';
 
 function Confirm({
   open,
@@ -116,7 +117,7 @@ export function ChallengeActions({ challenge: c }: { challenge: Challenge }) {
                 variant="outlined"
                 startIcon={<RatesIcon />}
                 component={NextLink}
-                href={`/challenges/${c.id}/point-conversion`}
+                href={paths.challengePointRates(c.id)}
                 sx={onHero}
               >
                 Point rates
@@ -189,7 +190,7 @@ export function ChallengeActions({ challenge: c }: { challenge: Challenge }) {
           remove.mutate(c.id, {
             onSuccess: () => {
               showSuccess('Challenge deleted');
-              router.push('/challenges');
+              router.push(paths.challenges);
             },
             onError: (e) => {
               showError(e.message);

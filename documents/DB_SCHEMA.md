@@ -154,10 +154,10 @@ Member counts are computed from this table on read (`clubs.member_count` and its
 | unit                    | text        |                                                                             |
 | start_date / end_date   | timestamptz |                                                                             |
 | is_public               | boolean     | Default true                                                                |
-| status                  | text        | Default `active`; CHECK in (`draft`, `active`, `completed`, `cancelled`)    |
-| challenge_type          | text        | Default `individual`; CHECK in (`individual`, `team`, `club`)               |
-| difficulty_level        | text        | Default `beginner`; CHECK in (`beginner`, `intermediate`, `advanced`)       |
-| reward_type             | text        | Default `badge`; CHECK in (`badge`, `points`, `certificate`, `custom`)      |
+| status                  | text        | NOT NULL, default `active`; CHECK in (`draft`, `active`, `cancelled`)       |
+| challenge_type          | text        | NOT NULL, default `individual`; CHECK in (`individual`, `team`, `club`)     |
+| difficulty_level        | text        | NOT NULL, default `beginner`; CHECK in (`beginner`, `intermediate`, `advanced`) |
+| reward_type             | text        | NOT NULL, default `badge`; CHECK in (`badge`, `points`, `certificate`, `custom`) |
 | reward_value            | integer     | Default 0                                                                   |
 | max_participants        | integer     | null = unlimited                                                            |
 | auto_join, featured     | boolean     | Default false                                                               |
@@ -165,7 +165,7 @@ Member counts are computed from this table on read (`clubs.member_count` and its
 | background_image_url    | text        | R2 key or URL                                                               |
 | created_at / updated_at | timestamptz |                                                                             |
 
-The app only writes `draft`/`active`/`cancelled` to `status`; "upcoming"/"ended" are derived from the dates (`challengeStatus` in `features/challenges/model.ts`).
+`status` is the lifecycle the creator controls; "upcoming"/"ended" are derived from the dates (`challengeStatus` in `features/challenges/model.ts`). Legacy `completed` rows became `active` in `20261205000500`.
 `participant_count` was dropped — participant counts are computed from `challenge_participants`.
 Indexes on `start_date`, `end_date`, `status`, `featured`, `club_id`, `activity_type`, `challenge_type`.
 

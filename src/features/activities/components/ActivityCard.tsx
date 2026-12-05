@@ -39,18 +39,8 @@ function Metric({ icon, label, value }: { icon: ReactNode; label: string; value:
   );
 }
 
-/** A feed card: author, type, value, Strava metrics, location and notes. `children` go below (e.g. social bar). */
-export function ActivityCard({
-  activity,
-  compact = false,
-  onClick,
-  children,
-}: {
-  activity: Activity;
-  compact?: boolean;
-  onClick?: () => void;
-  children?: ReactNode;
-}) {
+/** Summary of an activity shown above its comments: author, type, value, metrics, location, notes. */
+export function ActivityCard({ activity }: { activity: Activity }) {
   const { color } = activityTypeDef(activity.type);
   const metrics = [
     activity.elapsedTime && {
@@ -71,25 +61,12 @@ export function ActivityCard({
   ].filter((m) => !!m);
 
   return (
-    <Card
-      onClick={onClick}
-      sx={{
-        mb: compact ? 1 : 2,
-        cursor: onClick ? 'pointer' : 'default',
-        transition: 'transform 0.2s ease',
-        '&:hover': onClick ? { transform: 'translateY(-2px)' } : undefined,
-      }}
-    >
-      <CardContent sx={{ p: compact ? 2 : 3 }}>
+    <Card sx={{ mb: 1 }}>
+      <CardContent sx={{ p: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2 }}>
           <Avatar
             src={activity.author.avatarUrl ?? undefined}
-            sx={{
-              width: compact ? 40 : 52,
-              height: compact ? 40 : 52,
-              border: 3,
-              borderColor: color,
-            }}
+            sx={{ width: 40, height: 40, border: 3, borderColor: color }}
           >
             {activity.author.name[0]}
           </Avatar>
@@ -114,7 +91,7 @@ export function ActivityCard({
           </Avatar>
         </Box>
 
-        <Typography variant={compact ? 'h6' : 'h5'} sx={{ fontWeight: 700, mb: 2, color }}>
+        <Typography variant="h6" sx={{ fontWeight: 700, mb: 2, color }}>
           {activity.name}
         </Typography>
 
@@ -152,8 +129,6 @@ export function ActivityCard({
             </Typography>
           </Paper>
         )}
-
-        {children && <Box sx={{ mt: 2 }}>{children}</Box>}
       </CardContent>
     </Card>
   );

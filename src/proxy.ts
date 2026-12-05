@@ -13,7 +13,7 @@ export async function proxy(req: NextRequest) {
   return NextResponse.redirect(new URL(signInHref(`${pathname}${search}`), req.url));
 }
 
-// Next requires a static matcher; which pages need a session is decided by PROTECTED_PREFIXES above.
+// Next requires a static matcher; which pages need a session is decided by PROTECTED_PREFIXES in config/site.
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|.*\\..*).*)'],
 };

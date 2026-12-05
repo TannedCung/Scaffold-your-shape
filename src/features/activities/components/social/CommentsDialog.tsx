@@ -14,12 +14,15 @@ import {
 import { Close as CloseIcon, Send as SendIcon } from '@mui/icons-material';
 import { useSnackbar } from '@/ui/Snackbar';
 import { DataState } from '@/ui/DataState';
-import type { Activity, ActivityComment } from '@/features/activities/model';
+import {
+  COMMENT_MAX_LENGTH,
+  type Activity,
+  type ActivityComment,
+} from '@/features/activities/model';
 import { useAddComment, useComments } from '@/features/activities/hooks';
 import { ActivityCard } from '@/features/activities/components/ActivityCard';
 import { CommentThread } from '@/features/activities/components/social/CommentThread';
 
-/** The activity with its comments, replies and a comment box. */
 export function CommentsDialog({
   activity,
   open,
@@ -66,7 +69,7 @@ export function CommentsDialog({
         <CloseIcon />
       </IconButton>
       <DialogContent sx={{ p: 3 }}>
-        <ActivityCard activity={activity} compact />
+        <ActivityCard activity={activity} />
         <Divider sx={{ my: 2 }} />
         <Typography variant="h6" sx={{ mb: 1, fontWeight: 700 }}>
           Comments
@@ -108,7 +111,7 @@ export function CommentsDialog({
                 submit();
               }
             }}
-            slotProps={{ htmlInput: { maxLength: 500 } }}
+            slotProps={{ htmlInput: { maxLength: COMMENT_MAX_LENGTH } }}
           />
           <IconButton
             color="primary"

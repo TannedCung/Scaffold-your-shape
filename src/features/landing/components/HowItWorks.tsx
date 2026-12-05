@@ -24,7 +24,6 @@ const STEPS = [
   },
 ];
 
-/** Three numbered onboarding steps. */
 export function HowItWorks() {
   return (
     <Box component="section" id="how-it-works" sx={{ py: { xs: 7, md: 9 }, bgcolor: 'brand.well' }}>

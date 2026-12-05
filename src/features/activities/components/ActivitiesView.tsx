@@ -20,6 +20,8 @@ import {
   ACTIVITY_TYPES,
   ACTIVITY_TYPE_LIST,
   ANY_ACTIVITY_TYPE,
+  parseActivityType,
+  type ActivityType,
 } from '@/features/activities/vocabulary';
 import { useActivityFeed } from '@/features/activities/hooks';
 import { ActivityList } from '@/features/activities/components/ActivityList';
@@ -28,7 +30,7 @@ import { CreateActivityDialog } from '@/features/activities/components/ActivityF
 /** "My Activities": search, type filter, sort, paged list and the add-activity dialog. */
 export function ActivitiesView() {
   const [search, setSearch] = useState('');
-  const [type, setType] = useState<string>(ANY_ACTIVITY_TYPE);
+  const [type, setType] = useState<ActivityType | null>(null);
   const [order, setOrder] = useState<'newest' | 'oldest'>('newest');
   const [creating, setCreating] = useState(false);
   const q = useDeferredValue(search.trim());
@@ -76,8 +78,8 @@ export function ActivitiesView() {
                 fullWidth
                 size="small"
                 label="Activity Type"
-                value={type}
-                onChange={(e) => setType(e.target.value)}
+                value={type ?? ANY_ACTIVITY_TYPE}
+                onChange={(e) => setType(parseActivityType(e.target.value))}
               >
                 <MenuItem value={ANY_ACTIVITY_TYPE}>All Types</MenuItem>
                 {ACTIVITY_TYPE_LIST.map((t) => (

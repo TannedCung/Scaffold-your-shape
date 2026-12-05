@@ -4,6 +4,7 @@ import { useState } from 'react';
 import {
   Avatar,
   Box,
+  Button,
   IconButton,
   List,
   ListItem,
@@ -15,19 +16,18 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  AdminPanelSettings as AdminIcon,
   Delete as DeleteIcon,
   MoreVert as MoreVertIcon,
-  Person as PersonIcon,
+  SwapHoriz as RoleIcon,
 } from '@mui/icons-material';
 import { useSnackbar } from '@/ui/Snackbar';
 import { DataState } from '@/ui/DataState';
 import { formatDate } from '@/ui/format';
-import type { ClubMember } from '@/features/clubs/model';
+import { CLUB_ROLES, CLUB_ROLE_LIST, type ClubMember, type ClubRole } from '@/features/clubs/model';
 import { useClubMembers, useRemoveMember, useSetMemberRole } from '@/features/clubs/hooks';
 import { ClubRoleChip } from '@/features/clubs/components/ClubRoleChip';
 
-/** Promote, demote and remove members (the server keeps at least one admin). */
+/** Change members' roles and remove members (the server keeps at least one manager). */
 export function ClubMembersManager({ clubId }: { clubId: string }) {
   const { showSuccess, showError } = useSnackbar();
   const members = useClubMembers(clubId);
@@ -36,14 +36,12 @@ export function ClubMembersManager({ clubId }: { clubId: string }) {
   const [menu, setMenu] = useState<{ anchor: HTMLElement; member: ClubMember } | null>(null);
   const pending = setRole.isPending || remove.isPending;
 
-  const changeRole = (member: ClubMember) => {
-    const role = member.role === 'admin' ? 'member' : 'admin';
+  const changeRole = (member: ClubMember, role: ClubRole) => {
     setMenu(null);
     setRole.mutate(
       { userId: member.userId, role },
       {
-        onSuccess: () =>
-          showSuccess(`${member.name} is now ${role === 'admin' ? 'an admin' : 'a member'}`),
+        onSuccess: () => showSuccess(`${member.name} is now ${CLUB_ROLES[role].label}`),
         onError: (e) => showError(e.message),
       },
     );
@@ -114,26 +112,28 @@ export function ClubMembersManager({ clubId }: { clubId: string }) {
                 />
               </ListItem>
             ))}
+            {members.hasNextPage && (
+              <Box sx={{ textAlign: 'center', pt: 1 }}>
+                <Button
+                  onClick={() => members.fetchNextPage()}
+                  disabled={members.isFetchingNextPage}
+                >
+                  Load more ({page.items.length} of {page.total})
+                </Button>
+              </Box>
+            )}
           </List>
         )}
       </DataState>
 
       <Menu anchorEl={menu?.anchor} open={!!menu} onClose={() => setMenu(null)}>
-        {menu && (
-          <MenuItem onClick={() => changeRole(menu.member)} sx={{ gap: 1 }}>
-            {menu.member.role === 'member' ? (
-              <>
-                <AdminIcon fontSize="small" sx={{ color: 'primary.main' }} />
-                Promote to Admin
-              </>
-            ) : (
-              <>
-                <PersonIcon fontSize="small" sx={{ color: 'text.secondary' }} />
-                Demote to Member
-              </>
-            )}
-          </MenuItem>
-        )}
+        {menu &&
+          CLUB_ROLE_LIST.filter((role) => role !== menu.member.role).map((role) => (
+            <MenuItem key={role} onClick={() => changeRole(menu.member, role)} sx={{ gap: 1 }}>
+              <RoleIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+              Make {CLUB_ROLES[role].label}
+            </MenuItem>
+          ))}
         {menu && (
           <MenuItem onClick={() => removeMember(menu.member)} sx={{ gap: 1, color: 'error.main' }}>
             <DeleteIcon fontSize="small" />

@@ -18,7 +18,6 @@ interface StatCardProps {
   tone?: StatCardTone;
 }
 
-/** One headline number with a title, icon and optional subtitle. */
 export function StatCard({ title, value, subtitle, icon, tone = 'card' }: StatCardProps) {
   const theme = useTheme();
   const { brand, common, primary, text, background } = theme.palette;

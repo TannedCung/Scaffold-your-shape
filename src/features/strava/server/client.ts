@@ -1,15 +1,11 @@
 import 'server-only';
-import type { ZodType } from 'zod';
+import { z } from 'zod';
 import { env } from '@/lib/env';
 import { HttpError } from '@/lib/http';
-import {
-  getProfileRecord,
-  setStravaConnection,
-  type StravaConnection,
-} from '@/features/profile/server/repo';
-import { StravaToken } from '@/features/strava/server/types';
+import { setConnection, type StravaConnection } from '@/features/strava/server/repo';
+import { StravaActivity, StravaToken } from '@/features/strava/server/types';
 
-const STRAVA_URL = 'https://www.strava.com';
+export const STRAVA_URL = 'https://www.strava.com';
 export const STRAVA_AUTHORIZE_URL = `${STRAVA_URL}/oauth/authorize`;
 const TOKEN_URL = `${STRAVA_URL}/oauth/token`;
 const DEAUTHORIZE_URL = `${STRAVA_URL}/oauth/deauthorize`;
@@ -51,7 +47,6 @@ async function postToken(grant: Record<string, string>): Promise<StravaToken> {
   return StravaToken.parse(data);
 }
 
-/** Exchanges an OAuth code for the athlete id and tokens. */
 export async function exchangeCode(code: string): Promise<StravaConnection> {
   const token = await postToken({ code, grant_type: 'authorization_code' });
   if (!token.athlete) throw new HttpError(502, 'Strava did not return the athlete');
@@ -75,7 +70,7 @@ export async function accessTokenFor(
     refresh_token: connection.refreshToken,
     grant_type: 'refresh_token',
   });
-  await setStravaConnection(userId, {
+  await setConnection(userId, {
     athleteId: connection.athleteId,
     accessToken: token.access_token,
     refreshToken: token.refresh_token,
@@ -84,28 +79,20 @@ export async function accessTokenFor(
   return token.access_token;
 }
 
-/** The stored connection for `userId`, or null if they have not connected Strava. */
-export async function getConnection(userId: string): Promise<StravaConnection | null> {
-  return (await getProfileRecord(userId))?.strava ?? null;
-}
-
-/** GET a Strava API path with the athlete's token, validating the response shape. */
-export async function stravaGet<T>(
+/** One page of the athlete's activities (summary form) from GET /athlete/activities. */
+export async function listAthleteActivities(
   accessToken: string,
-  path: string,
-  query: Record<string, string | number | undefined>,
-  schema: ZodType<T>,
-): Promise<T> {
+  query: { page: number; per_page: number; after?: number; before?: number },
+): Promise<StravaActivity[]> {
   const params = new URLSearchParams(
     Object.entries(query).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]])),
   );
-  const data = await call(`${API_URL}${path}?${params}`, {
+  const data = await call(`${API_URL}/athlete/activities?${params}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
-  return schema.parse(data);
+  return z.array(StravaActivity).parse(data);
 }
 
-/** Revokes our app's access for the athlete at Strava. */
 export async function deauthorize(accessToken: string): Promise<void> {
   await call(DEAUTHORIZE_URL, {
     method: 'POST',

@@ -9,7 +9,7 @@ import {
 } from '@mui/icons-material';
 import { formatDistance, formatNumber } from '@/ui/format';
 import type { ProfileStats } from '@/features/stats/model';
-import { ChallengeProgressList } from '@/features/stats/components/ChallengeProgressList';
+import { ChallengeProgressList } from '@/features/challenges/components/ChallengeProgressList';
 
 function Section({
   icon,

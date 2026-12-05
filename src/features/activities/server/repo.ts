@@ -7,9 +7,15 @@ import {
   normalizeActivityType,
   type ActivityType,
 } from '@/features/activities/vocabulary';
-import type { Activity, ActivityImport, ActivitySegment } from '@/features/activities/model';
+import type {
+  Activity,
+  ActivityImport,
+  ActivityListParams,
+  ActivitySegment,
+  ScoringActivity,
+} from '@/features/activities/model';
+import { activityVisibleTo } from '@/features/activities/server/policy';
 
-/** An activity without viewer-specific flags. */
 export type ActivityRecord = Omit<Activity, 'canEdit'>;
 
 interface ActivityRow {
@@ -96,52 +102,87 @@ async function toRecords(rows: ActivityRow[]): Promise<ActivityRecord[]> {
   }));
 }
 
-export async function findActivity(id: string): Promise<ActivityRecord | null> {
-  const row = await db.queryOne<ActivityRow>(sql`${SELECT_ACTIVITY} WHERE a.id = ${id}`);
+export async function findActivity(viewerId: string, id: string): Promise<ActivityRecord | null> {
+  const row = await db.queryOne<ActivityRow>(
+    sql`${SELECT_ACTIVITY} WHERE a.id = ${id} AND ${activityVisibleTo(viewerId)}`,
+  );
   return row ? (await toRecords([row]))[0] : null;
 }
 
-/** Owner of an activity, or null when it does not exist. */
-export async function findActivityOwner(id: string): Promise<string | null> {
+/** Owner of an activity the viewer can see; null when it does not exist or is hidden. */
+export async function findActivityOwner(viewerId: string, id: string): Promise<string | null> {
   const row = await db.queryOne<{ user_id: string }>(
-    sql`SELECT user_id FROM activities WHERE id = ${id}`,
+    sql`SELECT a.user_id FROM activities a WHERE a.id = ${id} AND ${activityVisibleTo(viewerId)}`,
   );
   return row?.user_id ?? null;
 }
 
-export interface ActivityFilters {
+/** The HTTP list query plus what server callers (clubs, challenges, MCP) may also filter on. */
+export type ActivityFilters = ActivityListParams & {
+  /** Whose activities; defaults to the viewer's own. */
   userIds?: string[];
-  type?: ActivityType;
-  query?: string;
-  from?: string;
-  to?: string;
-  limit: number;
-  offset: number;
-  order?: 'newest' | 'oldest';
-}
+  /** Inclusive window on the activity date (ISO). */
+  from?: string | null;
+  to?: string | null;
+};
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-export async function queryActivities(
-  f: ActivityFilters,
-): Promise<{ items: ActivityRecord[]; total: number }> {
-  const where: Sql[] = [];
-  if (f.userIds) where.push(sql`a.user_id = ANY(${f.userIds})`);
+function filterClauses(viewerId: string, f: Omit<ActivityFilters, 'limit' | 'offset' | 'order'>) {
+  const where: Sql[] = [
+    activityVisibleTo(viewerId),
+    sql`a.user_id = ANY(${f.userIds ?? [viewerId]})`,
+  ];
   if (f.type) where.push(sql`lower(a.type) = ANY(${activityTypeAliases(f.type)})`);
   if (f.from) where.push(sql`a.date >= ${f.from}`);
   if (f.to) where.push(sql`a.date <= ${f.to}`);
-  if (f.query) {
-    const like = `%${escapeLike(f.query)}%`;
+  if (f.q) {
+    const like = `%${escapeLike(f.q)}%`;
     where.push(sql`(a.name ILIKE ${like} OR a.notes ILIKE ${like} OR a.type ILIKE ${like})`);
   }
+  return sql.join(where, sql` AND `);
+}
+
+export async function queryActivities(
+  viewerId: string,
+  f: ActivityFilters & { limit: number; offset: number },
+): Promise<{ items: ActivityRecord[]; total: number }> {
   const result = await db.query<ActivityRow>(sql`
     SELECT s.*, count(*) OVER () AS total_count FROM (
-      ${SELECT_ACTIVITY}
-      ${where.length ? sql`WHERE ${sql.join(where, sql` AND `)}` : sql.empty}
+      ${SELECT_ACTIVITY} WHERE ${filterClauses(viewerId, f)}
     ) s
     ORDER BY s.date ${sql.raw(f.order === 'oldest' ? 'ASC' : 'DESC')}, s.id
     LIMIT ${f.limit} OFFSET ${f.offset}`);
   return { items: await toRecords(result), total: result[0]?.total_count ?? 0 };
+}
+
+/** Every matching activity, unpaged, with only the fields scoring reads (leaderboards, progress). */
+export async function queryScoringActivities(
+  viewerId: string,
+  f: Pick<ActivityFilters, 'type' | 'from' | 'to'> & { userIds: string[] },
+): Promise<ScoringActivity[]> {
+  const rows = await db.query<{
+    user_id: string;
+    type: string;
+    value: number;
+    unit: string;
+    date: string;
+    distance: number | null;
+    moving_time: number | null;
+    elapsed_time: number | null;
+  }>(sql`
+    SELECT a.user_id, a.type, a.value, a.unit, a.date, a.distance, a.moving_time, a.elapsed_time
+    FROM activities a WHERE ${filterClauses(viewerId, f)}`);
+  return rows.map((r) => ({
+    userId: r.user_id,
+    type: normalizeActivityType(r.type),
+    value: r.value,
+    unit: parseUnit(r.unit) ?? r.unit,
+    date: r.date,
+    distance: r.distance,
+    movingTime: r.moving_time,
+    elapsedTime: r.elapsed_time,
+  }));
 }
 
 export async function findSegments(activityId: string): Promise<ActivitySegment[]> {
@@ -176,12 +217,12 @@ export interface ActivityFields {
 }
 
 export async function insertActivity(userId: string, f: ActivityFields): Promise<string> {
-  const row = await db.queryOne<{ id: string }>(sql`
+  const row = await db.one<{ id: string }>(sql`
     INSERT INTO activities (user_id, type, name, date, value, unit, location, notes, source)
     VALUES (${userId}, ${f.type}, ${f.name}, ${f.date}, ${f.value}, ${f.unit},
             ${f.location}, ${f.notes}, 'manual')
     RETURNING id`);
-  return row!.id;
+  return row.id;
 }
 
 export async function updateActivityFields(id: string, f: ActivityFields): Promise<void> {
@@ -197,7 +238,7 @@ export async function deleteActivityRow(id: string): Promise<void> {
 }
 
 /** Imported activity with type/value/unit already normalized. */
-export type NormalizedImport = ActivityImport & { type: ActivityType };
+type NormalizedImport = ActivityImport & { type: ActivityType };
 
 function importColumns(a: NormalizedImport) {
   return {
@@ -206,7 +247,7 @@ function importColumns(a: NormalizedImport) {
     date: a.date,
     value: a.value,
     unit: a.unit,
-    source: a.source ?? 'Strava',
+    source: a.source,
     url: a.url ?? null,
     location: a.location ?? null,
     notes: a.notes ?? null,
@@ -230,7 +271,7 @@ function importColumns(a: NormalizedImport) {
   };
 }
 
-/** Inserts or updates activities keyed by (user, strava id), with their segments, in one transaction. */
+/** Inserts or updates activities keyed by (user, strava id). */
 export async function upsertImportedActivities(
   tx: Db,
   userId: string,
@@ -245,31 +286,19 @@ export async function upsertImportedActivities(
     const cols = importColumns(item);
     const names = Object.keys(cols);
     const values = Object.values(cols);
-    let id = idByStravaId.get(item.stravaId);
+    const id = idByStravaId.get(item.stravaId);
     if (id) {
       const sets = names.map((n, i) => sql`${sql.raw(n)} = ${values[i]}`);
       await tx.query(
         sql`UPDATE activities SET ${sql.join(sets)}, updated_at = now() WHERE id = ${id}`,
       );
     } else {
-      const row = await tx.queryOne<{ id: string }>(sql`
+      const row = await tx.one<{ id: string }>(sql`
         INSERT INTO activities (user_id, strava_id, ${sql.raw(names.join(', '))})
         VALUES (${userId}, ${item.stravaId}, ${sql.join(values.map((v) => sql`${v}`))})
         RETURNING id`);
-      id = row!.id;
-      idByStravaId.set(item.stravaId, id);
+      idByStravaId.set(item.stravaId, row.id);
       created += 1;
-    }
-    for (const s of item.segments ?? []) {
-      await tx.query(sql`
-        INSERT INTO segmentations (id, activity_id, name, distance, elapsed_time, moving_time,
-                                   average_watts, start_date)
-        VALUES (${s.id}, ${id}, ${s.name}, ${s.distance}, ${s.elapsedTime}, ${s.movingTime},
-                ${s.averageWatts}, ${s.startDate})
-        ON CONFLICT (id) DO UPDATE SET
-          activity_id = EXCLUDED.activity_id, name = EXCLUDED.name, distance = EXCLUDED.distance,
-          elapsed_time = EXCLUDED.elapsed_time, moving_time = EXCLUDED.moving_time,
-          average_watts = EXCLUDED.average_watts, start_date = EXCLUDED.start_date`);
     }
   }
   return { created, updated: items.length - created };

@@ -11,16 +11,17 @@ import {
   Typography,
 } from '@mui/material';
 import {
-  AdminPanelSettings as AdminIcon,
   Check as CheckIcon,
   Lock as LockIcon,
   People as PeopleIcon,
   Public as PublicIcon,
 } from '@mui/icons-material';
 import { formatCount } from '@/ui/format';
-import type { Club } from '@/features/clubs/model';
+import { isManagerRole, type Club } from '@/features/clubs/model';
 import { ClubCover } from '@/features/clubs/components/ClubCover';
 import { ClubMembershipButton } from '@/features/clubs/components/ClubMembershipButton';
+import { ClubRoleChip } from '@/features/clubs/components/ClubRoleChip';
+import { paths } from '@/config/site';
 
 export function ClubCard({ club }: { club: Club }) {
   return (
@@ -37,7 +38,7 @@ export function ClubCard({ club }: { club: Club }) {
     >
       <CardActionArea
         component={Link}
-        href={`/club/${club.id}`}
+        href={paths.club(club.id)}
         sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}
       >
         <Box sx={{ position: 'relative' }}>
@@ -73,14 +74,7 @@ export function ClubCard({ club }: { club: Club }) {
               {club.name}
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.5 }}>
-              {club.role === 'admin' && (
-                <Chip
-                  icon={<AdminIcon fontSize="small" />}
-                  label="Admin"
-                  size="small"
-                  color="secondary"
-                />
-              )}
+              {club.role && isManagerRole(club.role) && <ClubRoleChip role={club.role} />}
               <Chip
                 icon={
                   club.isPrivate ? <LockIcon fontSize="small" /> : <PublicIcon fontSize="small" />

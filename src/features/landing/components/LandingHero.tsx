@@ -10,7 +10,6 @@ import { mintButtonSx, outlinedOnDarkSx, overlay } from '@/features/landing/styl
 
 const HIGHLIGHTS = ['1-click Strava activity import', '18 guided movements with 3D anatomy'];
 
-/** Headline, calls to action and a bento preview of the app. */
 export function LandingHero() {
   return (
     <Box

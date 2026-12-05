@@ -1,7 +1,7 @@
 import { Box, Card, CardContent, Container, Typography } from '@mui/material';
 import { BackButton } from './BackButton';
 
-export interface LegalSection {
+interface LegalSection {
   heading: string;
   body: string;
 }

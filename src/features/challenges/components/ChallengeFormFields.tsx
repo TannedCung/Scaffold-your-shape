@@ -6,10 +6,14 @@ import {
   ACTIVITY_TYPES,
   ACTIVITY_TYPE_LIST,
   ANY_ACTIVITY_TYPE,
+  ActivityTypeFilter,
+  type ActivityType,
 } from '@/features/activities/vocabulary';
 import { POINTS_UNIT } from '@/features/points/scoring';
 import {
+  CHALLENGE_STATUS_LABELS,
   CHALLENGE_TYPES,
+  ChallengeStateSchema,
   DIFFICULTY_LEVELS,
   unitsForChallenge,
   type ChallengeState,
@@ -20,6 +24,12 @@ import type { ChallengeFormValues } from '@/features/challenges/components/chall
 import { CoverImageField } from '@/features/challenges/components/CoverImageField';
 
 const unitName = (u: string) => (u === POINTS_UNIT ? 'points' : unitLabel(u));
+
+const STATE_LABELS: Record<ChallengeState, string> = {
+  active: 'Published',
+  draft: CHALLENGE_STATUS_LABELS.draft.label,
+  cancelled: CHALLENGE_STATUS_LABELS.cancelled.label,
+};
 
 /** Inputs shared by the create and edit dialogs. `editing` swaps auto-join for the lifecycle. */
 export function ChallengeFormFields({
@@ -33,20 +43,18 @@ export function ChallengeFormFields({
 }) {
   const set = <K extends keyof ChallengeFormValues>(key: K, value: ChallengeFormValues[K]) =>
     onChange({ ...values, [key]: value });
-  const units = unitsForChallenge(
-    values.activityType === ANY_ACTIVITY_TYPE ? null : values.activityType,
-  );
+  const units = unitsForChallenge(values.activityType);
 
-  const changeType = (activityType: ChallengeFormValues['activityType']) => {
-    const next = unitsForChallenge(activityType === ANY_ACTIVITY_TYPE ? null : activityType);
+  const changeType = (activityType: ActivityType | null) => {
+    const next = unitsForChallenge(activityType);
     onChange({
       ...values,
       activityType,
       unit: next.includes(values.unit)
         ? values.unit
-        : activityType === ANY_ACTIVITY_TYPE
-          ? POINTS_UNIT
-          : ACTIVITY_TYPES[activityType].primaryUnit,
+        : activityType
+          ? ACTIVITY_TYPES[activityType].primaryUnit
+          : POINTS_UNIT,
     });
   };
 
@@ -76,8 +84,8 @@ export function ChallengeFormFields({
         <TextField
           select
           label="Activity type"
-          value={values.activityType}
-          onChange={(e) => changeType(e.target.value as ChallengeFormValues['activityType'])}
+          value={values.activityType ?? ANY_ACTIVITY_TYPE}
+          onChange={(e) => changeType(ActivityTypeFilter.parse(e.target.value))}
           fullWidth
         >
           <MenuItem value={ANY_ACTIVITY_TYPE}>Any activity</MenuItem>
@@ -188,9 +196,11 @@ export function ChallengeFormFields({
             onChange={(e) => set('state', e.target.value as ChallengeState)}
             sx={{ minWidth: 160 }}
           >
-            <MenuItem value="active">Published</MenuItem>
-            <MenuItem value="draft">Draft</MenuItem>
-            <MenuItem value="cancelled">Cancelled</MenuItem>
+            {ChallengeStateSchema.options.map((state) => (
+              <MenuItem key={state} value={state}>
+                {STATE_LABELS[state]}
+              </MenuItem>
+            ))}
           </TextField>
         ) : (
           <>

@@ -15,10 +15,10 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
-import { POINTS_UNIT } from '@/features/points/scoring';
+import { POINTS_UNIT, formatScore } from '@/features/points/scoring';
 import type { LeaderboardEntry } from '@/features/points/model';
 import { LeaderboardPodium, medalColor } from '@/features/points/components/LeaderboardPodium';
-import { formatPoints, formatQuantity, formatRelative } from '@/ui/format';
+import { formatRelative } from '@/ui/format';
 
 /**
  * Ranked participants: a podium for the top three and a list, with the viewer highlighted.
@@ -38,8 +38,7 @@ export function Leaderboard({
   target?: number;
   emptyMessage?: string;
 }) {
-  const formatScore = (score: number) =>
-    unit === POINTS_UNIT ? `${formatPoints(score)} pts` : formatQuantity(score, unit);
+  const format = (score: number) => formatScore(score, unit);
 
   if (entries.length === 0) {
     return (
@@ -55,11 +54,7 @@ export function Leaderboard({
   return (
     <Box>
       {entries.length >= 3 && (
-        <LeaderboardPodium
-          entries={entries}
-          formatScore={formatScore}
-          currentUserId={currentUserId}
-        />
+        <LeaderboardPodium entries={entries} formatScore={format} currentUserId={currentUserId} />
       )}
       <Paper elevation={0} sx={{ border: 1, borderColor: 'divider', borderRadius: 3 }}>
         <List disablePadding>
@@ -118,7 +113,7 @@ export function Leaderboard({
                           sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}
                         >
                           <Typography component="span" variant="body2" sx={{ fontWeight: 600 }}>
-                            {formatScore(entry.score)}
+                            {format(entry.score)}
                             {progress !== null && ` (${Math.round(progress)}%)`}
                           </Typography>
                           <Typography

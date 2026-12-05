@@ -33,7 +33,9 @@ import { useChallenges } from '@/features/challenges/hooks';
 import { ChallengeCard } from '@/features/challenges/components/ChallengeCard';
 import { CreateChallengeDialog } from '@/features/challenges/components/ChallengeFormDialog';
 
-const LIST_TITLE: Record<ChallengeScope, string> = {
+type ListTab = Exclude<ChallengeScope, 'upcoming'>;
+const TABS: ListTab[] = ['discover', 'mine', 'completed'];
+const LIST_TITLE: Record<ListTab, string> = {
   discover: 'All Challenges',
   mine: 'Joined Challenges',
   completed: 'Completed Challenges',
@@ -72,7 +74,7 @@ function NoChallenges({ onCreate }: { onCreate: () => void }) {
 
 /** The challenges page: scope tabs, search, activity-type filter and the create dialog. */
 export function ChallengesView() {
-  const [scope, setScope] = useState<ChallengeScope>('discover');
+  const [scope, setScope] = useState<ListTab>('discover');
   const [search, setSearch] = useState('');
   const [type, setType] = useState<ActivityType | typeof ANY_ACTIVITY_TYPE>(ANY_ACTIVITY_TYPE);
   const [creating, setCreating] = useState(false);
@@ -97,11 +99,11 @@ export function ChallengesView() {
 
       <Tabs
         value={scope}
-        onChange={(_, value: ChallengeScope) => setScope(value)}
+        onChange={(_, value: ListTab) => setScope(value)}
         sx={{ mb: 4, borderBottom: 1, borderColor: 'divider' }}
       >
-        {Object.entries(CHALLENGE_SCOPES).map(([value, label]) => (
-          <Tab key={value} value={value} label={label} />
+        {TABS.map((value) => (
+          <Tab key={value} value={value} label={CHALLENGE_SCOPES[value]} />
         ))}
       </Tabs>
 

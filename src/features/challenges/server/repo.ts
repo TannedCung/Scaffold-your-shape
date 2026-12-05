@@ -3,7 +3,20 @@ import { db, sql, transaction, type Sql } from '@/lib/db';
 import { parseUnit } from '@/lib/units';
 import { parseActivityType, type ActivityType } from '@/features/activities/vocabulary';
 import { POINTS_UNIT } from '@/features/points/scoring';
-import type { ChallengeType, DifficultyLevel, RewardType } from '@/features/challenges/model';
+import type { ProfileRef } from '@/features/profile/server/summary';
+import { isClubMemberSql } from '@/features/clubs/server/repo';
+import {
+  CHALLENGE_DEFAULTS,
+  CLOSED_STATES,
+  ChallengeStateSchema,
+  ChallengeTypeSchema,
+  DifficultyLevelSchema,
+  RewardTypeSchema,
+  type ChallengeState,
+  type ChallengeType,
+  type DifficultyLevel,
+  type RewardType,
+} from '@/features/challenges/model';
 
 /** A challenge row as the domain sees it, plus the viewer's relation to it. No URLs resolved yet. */
 export interface ChallengeRecord {
@@ -16,8 +29,7 @@ export interface ChallengeRecord {
   unit: string;
   startDate: string;
   endDate: string;
-  /** Raw `status` column: draft | active | completed | cancelled. */
-  state: string;
+  state: ChallengeState;
   challengeType: ChallengeType;
   difficultyLevel: DifficultyLevel;
   rewardType: RewardType;
@@ -26,8 +38,7 @@ export interface ChallengeRecord {
   rules: string | null;
   isPublic: boolean;
   featured: boolean;
-  creatorId: string | null;
-  creatorName: string | null;
+  creator: ProfileRef | null;
   clubId: string | null;
   clubName: string | null;
   createdAt: string;
@@ -48,10 +59,10 @@ interface ChallengeRow {
   unit: string | null;
   start_date: string;
   end_date: string;
-  status: string | null;
-  challenge_type: string | null;
-  difficulty_level: string | null;
-  reward_type: string | null;
+  status: string;
+  challenge_type: string;
+  difficulty_level: string;
+  reward_type: string;
   reward_value: number | null;
   max_participants: number | null;
   rules: string | null;
@@ -59,6 +70,7 @@ interface ChallengeRow {
   featured: boolean | null;
   creator_id: string | null;
   creator_name: string | null;
+  creator_avatar: string | null;
   club_id: string | null;
   club_name: string | null;
   created_at: string;
@@ -72,14 +84,13 @@ const selectFor = (viewerId: string) => sql`
   SELECT c.id, c.title, c.description, c.background_image_url, c.activity_type, c.target_value,
          c.unit, c.start_date, c.end_date, c.status, c.challenge_type, c.difficulty_level,
          c.reward_type, c.reward_value, c.max_participants, c.rules, c.is_public, c.featured,
-         c.creator_id, p.name AS creator_name, c.club_id, cl.name AS club_name,
+         c.creator_id, p.name AS creator_name, p.avatar_url AS creator_avatar, c.club_id, cl.name AS club_name,
          c.created_at, c.updated_at,
          (SELECT count(*) FROM challenge_participants cp WHERE cp.challenge_id = c.id)
            AS participant_count,
          EXISTS (SELECT 1 FROM challenge_participants cp
                  WHERE cp.challenge_id = c.id AND cp.user_id = ${viewerId}) AS is_participant,
-         EXISTS (SELECT 1 FROM club_members m
-                 WHERE m.club_id = c.club_id AND m.user_id = ${viewerId}) AS in_club
+         ${isClubMemberSql(sql`c.club_id`, viewerId)} AS in_club
   FROM challenges c
   LEFT JOIN profiles p ON p.id = c.creator_id
   LEFT JOIN clubs cl ON cl.id = c.club_id`;
@@ -94,17 +105,22 @@ const toRecord = (r: ChallengeRow): ChallengeRecord => ({
   unit: r.unit === POINTS_UNIT ? r.unit : (parseUnit(r.unit) ?? r.unit ?? ''),
   startDate: r.start_date,
   endDate: r.end_date,
-  state: r.status ?? 'active',
-  challengeType: (r.challenge_type ?? 'individual') as ChallengeType,
-  difficultyLevel: (r.difficulty_level ?? 'beginner') as DifficultyLevel,
-  rewardType: (r.reward_type ?? 'badge') as RewardType,
-  rewardValue: r.reward_value ?? 0,
+  state: ChallengeStateSchema.catch(CHALLENGE_DEFAULTS.state).parse(r.status),
+  challengeType: ChallengeTypeSchema.catch(CHALLENGE_DEFAULTS.challengeType).parse(
+    r.challenge_type,
+  ),
+  difficultyLevel: DifficultyLevelSchema.catch(CHALLENGE_DEFAULTS.difficultyLevel).parse(
+    r.difficulty_level,
+  ),
+  rewardType: RewardTypeSchema.catch(CHALLENGE_DEFAULTS.rewardType).parse(r.reward_type),
+  rewardValue: r.reward_value ?? CHALLENGE_DEFAULTS.rewardValue,
   maxParticipants: r.max_participants,
   rules: r.rules,
-  isPublic: r.is_public ?? true,
+  isPublic: r.is_public ?? CHALLENGE_DEFAULTS.isPublic,
   featured: r.featured ?? false,
-  creatorId: r.creator_id,
-  creatorName: r.creator_name,
+  creator: r.creator_id
+    ? { id: r.creator_id, name: r.creator_name, avatar: r.creator_avatar }
+    : null,
   clubId: r.club_id,
   clubName: r.club_name,
   createdAt: r.created_at,
@@ -121,21 +137,23 @@ export async function findChallenge(viewerId: string, id: string): Promise<Chall
 
 const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
 
-/** Challenges matching an optional text search, soonest start first. Visibility is the caller's job. */
+/**
+ * Challenges matching an optional text search, soonest start first, narrowed to those the viewer
+ * participates in (`joined`) or also created (`joinedOrCreated`). Visibility is the caller's job.
+ */
 export async function queryChallenges(
   viewerId: string,
-  { q, joinedOrCreated }: { q?: string; joinedOrCreated?: boolean },
+  { q, relation }: { q?: string; relation?: 'joined' | 'joinedOrCreated' },
 ): Promise<ChallengeRecord[]> {
   const where: Sql[] = [];
   if (q) {
     const like = `%${escapeLike(q)}%`;
     where.push(sql`(c.title ILIKE ${like} OR c.description ILIKE ${like})`);
   }
-  if (joinedOrCreated) {
-    where.push(sql`(c.creator_id = ${viewerId} OR EXISTS (
-      SELECT 1 FROM challenge_participants cp
-      WHERE cp.challenge_id = c.id AND cp.user_id = ${viewerId}))`);
-  }
+  const joined = sql`EXISTS (
+    SELECT 1 FROM challenge_participants cp WHERE cp.challenge_id = c.id AND cp.user_id = ${viewerId})`;
+  if (relation === 'joined') where.push(joined);
+  if (relation === 'joinedOrCreated') where.push(sql`(c.creator_id = ${viewerId} OR ${joined})`);
   const rows = await db.query<ChallengeRow>(sql`
     ${selectFor(viewerId)}
     ${where.length ? sql`WHERE ${sql.join(where, sql` AND `)}` : sql.empty}
@@ -153,7 +171,7 @@ export interface ChallengeFields {
   unit: string;
   startDate: string;
   endDate: string;
-  state: string;
+  state: ChallengeState;
   challengeType: ChallengeType;
   difficultyLevel: DifficultyLevel;
   rewardType: RewardType;
@@ -169,7 +187,7 @@ export async function insertChallenge(
   f: ChallengeFields & { clubId: string | null; autoJoin: boolean },
 ): Promise<string> {
   return transaction(async (tx) => {
-    const row = await tx.queryOne<{ id: string }>(sql`
+    const row = await tx.one<{ id: string }>(sql`
       INSERT INTO challenges (
         title, description, creator_id, background_image_url, activity_type, target_value, unit,
         start_date, end_date, status, challenge_type, difficulty_level, reward_type, reward_value,
@@ -180,7 +198,6 @@ export async function insertChallenge(
         ${f.difficultyLevel}, ${f.rewardType}, ${f.rewardValue}, ${f.maxParticipants}, ${f.rules},
         ${f.isPublic}, ${f.autoJoin}, ${f.clubId}
       ) RETURNING id`);
-    if (!row) throw new Error('Insert returned no row');
     if (f.autoJoin) {
       await tx.query(sql`
         INSERT INTO challenge_participants (challenge_id, user_id) VALUES (${row.id}, ${creatorId})`);
@@ -212,8 +229,9 @@ export async function deleteChallengeRow(id: string): Promise<void> {
 
 /**
  * Adds a participant if the challenge is still open and not full. The challenge row is locked so
- * concurrent joins are serialized, and the capacity/window checks run in the INSERT itself.
- * Returns false when nothing was inserted (closed, full, or already joined).
+ * concurrent joins are serialized, and the capacity/window checks run in the INSERT itself (the
+ * SQL form of `isOpenForJoining` in the model). Returns false when nothing was inserted (closed,
+ * full, or already joined).
  */
 export async function insertParticipant(challengeId: string, userId: string): Promise<boolean> {
   return transaction(async (tx) => {
@@ -222,7 +240,7 @@ export async function insertParticipant(challengeId: string, userId: string): Pr
       INSERT INTO challenge_participants (challenge_id, user_id)
       SELECT c.id, ${userId} FROM challenges c
       WHERE c.id = ${challengeId}
-        AND c.status NOT IN ('draft', 'cancelled', 'completed')
+        AND c.status <> ALL(${[...CLOSED_STATES]})
         AND c.end_date >= now()
         AND (c.max_participants IS NULL OR c.max_participants > (
           SELECT count(*) FROM challenge_participants cp WHERE cp.challenge_id = c.id))
@@ -255,11 +273,4 @@ export async function countParticipants(challengeId: string): Promise<number> {
     sql`SELECT count(*) AS n FROM challenge_participants WHERE challenge_id = ${challengeId}`,
   );
   return row?.n ?? 0;
-}
-
-export async function isClubMember(clubId: string, userId: string): Promise<boolean> {
-  const row = await db.queryOne<{ ok: boolean }>(sql`
-    SELECT EXISTS (SELECT 1 FROM club_members WHERE club_id = ${clubId} AND user_id = ${userId})
-      AS ok`);
-  return row?.ok ?? false;
 }

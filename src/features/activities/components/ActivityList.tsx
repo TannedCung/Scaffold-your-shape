@@ -27,6 +27,7 @@ import { useDeleteActivity, useSocialSummaries } from '@/features/activities/hoo
 import { ActivityListItem } from '@/features/activities/components/ActivityListItem';
 import { EditActivityDialog } from '@/features/activities/components/ActivityFormDialog';
 import { SocialBar } from '@/features/activities/components/social/SocialBar';
+import { paths } from '@/config/site';
 
 /** Activities with owner actions (edit/delete, from `canEdit`) and an optional social bar. */
 export function ActivityList({
@@ -108,7 +109,7 @@ export function ActivityList({
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        <MenuItem onClick={() => menu && router.push(`/activities/${menu.activity.id}`)}>
+        <MenuItem onClick={() => menu && router.push(paths.activity(menu.activity.id))}>
           <ListItemIcon>
             <ViewIcon fontSize="small" sx={{ color: 'primary.main' }} />
           </ListItemIcon>

@@ -1,33 +1,31 @@
 import 'server-only';
 import { transaction } from '@/lib/db';
-import { badRequest, notFound } from '@/lib/http';
+import { forbidden, notFound } from '@/lib/http';
+import { ACTIVITY_TYPES, normalizeActivity } from '@/features/activities/vocabulary';
 import {
-  ACTIVITY_TYPES,
-  ANY_ACTIVITY_TYPE,
-  normalizeActivity,
-  parseActivityType,
-} from '@/features/activities/vocabulary';
-import {
-  isUnitForActivityType,
+  ACTIVITY_PAGE_SIZE,
+  ActivityInput,
+  MAX_ACTIVITY_PAGE,
   type Activity,
   type ActivityDetail,
   type ActivityImport,
-  type ActivityInput,
   type ActivityPage,
   type ActivityPatch,
 } from '@/features/activities/model';
 import {
   deleteActivityRow,
   findActivity,
+  findActivityOwner,
   findSegments,
   insertActivity,
   queryActivities,
   updateActivityFields,
   upsertImportedActivities,
   type ActivityFields,
+  type ActivityFilters,
   type ActivityRecord,
 } from '@/features/activities/server/repo';
-import { assertCanEditActivity, canEditActivity } from '@/features/activities/server/policy';
+import { canEditActivity } from '@/features/activities/server/policy';
 import { pointsFor } from '@/features/points/scoring';
 import { getRateTables } from '@/features/points/server/rates';
 
@@ -36,12 +34,22 @@ const withFlags = (viewerId: string, record: ActivityRecord): Activity => ({
   canEdit: canEditActivity(viewerId, record.userId),
 });
 
-/** Validates the measure against the type and normalizes type/value/unit — the one place this happens. */
-function toFields(input: ActivityInput): ActivityFields {
-  if (!parseActivityType(input.type)) throw badRequest(`Unknown activity type '${input.type}'`);
-  if (!isUnitForActivityType(input.type, input.unit)) {
-    throw badRequest(`Invalid unit '${input.unit}' for activity type '${input.type}'`);
+/** Throws 404 unless the viewer can see the activity. */
+export async function assertCanViewActivity(viewerId: string, activityId: string): Promise<void> {
+  if (!(await findActivityOwner(viewerId, activityId))) throw notFound('Activity not found');
+}
+
+/** Throws 404 if the viewer cannot see the activity, 403 if they do not own it. */
+async function assertCanEditActivity(viewerId: string, activityId: string): Promise<void> {
+  const ownerId = await findActivityOwner(viewerId, activityId);
+  if (!ownerId) throw notFound('Activity not found');
+  if (!canEditActivity(viewerId, ownerId)) {
+    throw forbidden('Only the owner can change this activity');
   }
+}
+
+/** Normalizes type/value/unit (already validated by `ActivityInput`) into stored columns. */
+function toFields(input: ActivityInput): ActivityFields {
   const { type, value, unit } = normalizeActivity(input);
   return {
     type,
@@ -55,18 +63,17 @@ function toFields(input: ActivityInput): ActivityFields {
 }
 
 async function load(viewerId: string, id: string): Promise<Activity> {
-  const record = await findActivity(id);
+  const record = await findActivity(viewerId, id);
   if (!record) throw notFound('Activity not found');
   return withFlags(viewerId, record);
 }
 
-/** Creates an activity for `userId` (web form and MCP `log_activity`). */
 export async function createActivity(userId: string, input: ActivityInput): Promise<Activity> {
   const id = await insertActivity(userId, toFields(input));
   return load(userId, id);
 }
 
-/** Applies an allow-listed patch; owner only. Type/value/unit are re-normalized together. */
+/** Applies an allow-listed patch; owner only. The merged activity is re-validated as a whole. */
 export async function updateActivity(
   userId: string,
   id: string,
@@ -74,7 +81,7 @@ export async function updateActivity(
 ): Promise<Activity> {
   await assertCanEditActivity(userId, id);
   const current = await load(userId, id);
-  const fields = toFields({
+  const merged = ActivityInput.parse({
     type: patch.type ?? current.type,
     name: patch.name ?? current.name,
     date: patch.date ?? current.date,
@@ -83,7 +90,7 @@ export async function updateActivity(
     location: patch.location === undefined ? current.location : patch.location,
     notes: patch.notes === undefined ? current.notes : patch.notes,
   });
-  await updateActivityFields(id, fields);
+  await updateActivityFields(id, toFields(merged));
   return load(userId, id);
 }
 
@@ -110,55 +117,25 @@ export async function importActivities(
   return transaction((tx) => upsertImportedActivities(tx, userId, normalized));
 }
 
-/** Filters for `listActivities`; with neither `userId` nor `userIds` it lists the viewer's own. */
-export interface ListFilters {
-  userId?: string;
-  userIds?: string[];
-  /** Any spelling; `ANY_ACTIVITY_TYPE` means all. */
-  type?: string;
-  /** Matches name, notes or type. */
-  q?: string;
-  from?: string;
-  to?: string;
-  limit?: number;
-  offset?: number;
-  order?: 'newest' | 'oldest';
-}
-
-const MAX_PAGE = 100;
-
-/** A page of activities, newest first. Any signed-in viewer may list anyone's activities. */
-export async function listActivities(viewerId: string, f: ListFilters = {}): Promise<ActivityPage> {
-  let type;
-  if (f.type && f.type !== ANY_ACTIVITY_TYPE) {
-    type = parseActivityType(f.type);
-    if (!type) throw badRequest(`Unknown activity type '${f.type}'`);
-  }
-  const { items, total } = await queryActivities({
-    userIds: f.userIds ?? [f.userId ?? viewerId],
-    type: type ?? undefined,
-    query: f.q,
-    from: f.from,
-    to: f.to,
-    limit: Math.min(Math.max(f.limit ?? 20, 1), MAX_PAGE),
+/**
+ * A page of activities, newest first; the viewer's own unless `userIds` is given. Server callers
+ * (MCP, clubs, challenges) skip the HTTP schema, so the page bounds are applied here too.
+ */
+export async function listActivities(
+  viewerId: string,
+  f: ActivityFilters = {},
+): Promise<ActivityPage> {
+  const { items, total } = await queryActivities(viewerId, {
+    ...f,
+    limit: Math.min(Math.max(f.limit ?? ACTIVITY_PAGE_SIZE, 1), MAX_ACTIVITY_PAGE),
     offset: Math.max(f.offset ?? 0, 0),
-    order: f.order,
   });
   return { items: items.map((r) => withFlags(viewerId, r)), total };
 }
 
-/** Text search over the viewer's (or `filters.userId`'s) activities. */
-export function searchActivities(
-  viewerId: string,
-  query: string,
-  filters: Omit<ListFilters, 'q'> = {},
-): Promise<ActivityPage> {
-  return listActivities(viewerId, { ...filters, q: query });
-}
-
-/** One activity with segments and its points under the global rates; null if it does not exist. */
+/** One activity with segments and its points under the global rates; null if the viewer cannot see it. */
 export async function getActivity(viewerId: string, id: string): Promise<ActivityDetail | null> {
-  const record = await findActivity(id);
+  const record = await findActivity(viewerId, id);
   if (!record) return null;
   const [segments, rateTables] = await Promise.all([findSegments(id), getRateTables()]);
   return {

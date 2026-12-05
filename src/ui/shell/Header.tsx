@@ -20,7 +20,7 @@ import {
 } from '@mui/icons-material';
 import { signOut } from 'next-auth/react';
 import Link from 'next/link';
-import { site } from '@/config/site';
+import { paths, site } from '@/config/site';
 import type { ShellUser } from './layout';
 
 interface HeaderProps {
@@ -85,10 +85,10 @@ export default function Header({ user, sidebarOpen, onMenuClick, onLogActivity }
               </IconButton>
             </Tooltip>
             <Menu anchorEl={accountAnchor} open={Boolean(accountAnchor)} onClose={closeAccountMenu}>
-              <MenuItem component={Link} href="/profile" onClick={closeAccountMenu}>
+              <MenuItem component={Link} href={paths.profile} onClick={closeAccountMenu}>
                 Profile
               </MenuItem>
-              <MenuItem component={Link} href="/activities" onClick={closeAccountMenu}>
+              <MenuItem component={Link} href={paths.activities} onClick={closeAccountMenu}>
                 My Activities
               </MenuItem>
               <MenuItem

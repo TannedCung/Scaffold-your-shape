@@ -8,7 +8,6 @@ import 'leaflet/dist/leaflet.css';
 import { decodePolyline } from './polyline';
 
 interface RouteMapProps {
-  /** Encoded polyline of the route. */
   polyline: string;
   startPosition?: readonly number[] | null;
   endPosition?: readonly number[] | null;

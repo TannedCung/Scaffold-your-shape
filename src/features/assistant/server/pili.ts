@@ -2,7 +2,7 @@ import 'server-only';
 import { mintAssistantToken } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { HttpError } from '@/lib/http';
-import type { AssistantStreamEvent } from '@/features/assistant/model';
+import { encodeStreamEvent, type AssistantStreamEvent } from '@/features/assistant/model';
 
 // Pili's reply format is not pinned down: it streams SSE (`data:` events holding OpenAI-style
 // chunks, `{content}`/`{text}` objects, JSON strings or raw text, ended by `[DONE]`), streams plain
@@ -171,7 +171,7 @@ export async function streamPiliReply(
     async pull(controller) {
       const { value, done } = await events.next();
       if (done) controller.close();
-      else controller.enqueue(encoder.encode(`data: ${JSON.stringify(value)}\n\n`));
+      else controller.enqueue(encoder.encode(encodeStreamEvent(value)));
     },
     async cancel() {
       await events.return(undefined);

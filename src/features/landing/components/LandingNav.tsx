@@ -12,7 +12,6 @@ const SECTION_LINKS = [
 
 const navButtonSx = { color: 'brand.tint', '&:hover': { bgcolor: overlay.whiteHover } } as const;
 
-/** Sticky top bar of the public landing page. */
 export function LandingNav() {
   return (
     <Box

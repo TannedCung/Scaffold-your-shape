@@ -1,6 +1,6 @@
 /** Measurement units: one table for parsing, conversion and display. */
 
-export type Dimension = 'distance' | 'time' | 'count' | 'energy';
+type Dimension = 'distance' | 'time' | 'count' | 'energy';
 
 interface UnitDef {
   dimension: Dimension;

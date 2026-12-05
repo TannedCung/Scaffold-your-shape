@@ -107,7 +107,11 @@ const isExternalUrl = (value: string) => /^https?:\/\//i.test(value);
 
 /** Turns a stored image value (R2 key or legacy full URL) into a URL the browser can load. */
 export async function resolveImageUrl(keyOrUrl: string | null | undefined): Promise<string | null> {
-  if (!keyOrUrl) return null;
+  return keyOrUrl ? imageUrl(keyOrUrl) : null;
+}
+
+/** `resolveImageUrl` for a value known to be set, e.g. a key just returned by `uploadImage`. */
+export async function imageUrl(keyOrUrl: string): Promise<string> {
   if (isExternalUrl(keyOrUrl)) return keyOrUrl;
   const publicBase = env.CLOUDFLARE_R2_PUBLIC_URL?.replace(/\/+$/, '');
   if (publicBase) return `${publicBase}/${keyOrUrl}`;

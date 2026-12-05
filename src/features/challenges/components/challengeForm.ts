@@ -1,12 +1,8 @@
+import { ACTIVITY_TYPES, type ActivityType } from '@/features/activities/vocabulary';
 import {
-  ACTIVITY_TYPES,
-  ANY_ACTIVITY_TYPE,
-  type ActivityType,
-} from '@/features/activities/vocabulary';
-import {
-  challengeIssues,
+  CHALLENGE_DEFAULTS,
+  ChallengeInput,
   type Challenge,
-  type ChallengeInput,
   type ChallengeState,
   type ChallengeType,
   type DifficultyLevel,
@@ -15,7 +11,8 @@ import {
 export interface ChallengeFormValues {
   title: string;
   description: string;
-  activityType: ActivityType | typeof ANY_ACTIVITY_TYPE;
+  /** Null counts every activity type. */
+  activityType: ActivityType | null;
   targetValue: string;
   unit: string;
   /** `datetime-local` input values. */
@@ -50,13 +47,13 @@ export function emptyChallengeValues(): ChallengeFormValues {
     unit: ACTIVITY_TYPES.run.primaryUnit,
     startDate: toLocalInput(now),
     endDate: toLocalInput(new Date(now.getTime() + 7 * 86_400_000)),
-    challengeType: 'individual',
-    difficultyLevel: 'beginner',
+    challengeType: CHALLENGE_DEFAULTS.challengeType,
+    difficultyLevel: CHALLENGE_DEFAULTS.difficultyLevel,
     maxParticipants: '',
     rules: '',
-    isPublic: true,
+    isPublic: CHALLENGE_DEFAULTS.isPublic,
     autoJoin: false,
-    state: 'active',
+    state: CHALLENGE_DEFAULTS.state,
     image: undefined,
     imagePreview: null,
   };
@@ -66,7 +63,7 @@ export function challengeValuesFrom(c: Challenge): ChallengeFormValues {
   return {
     title: c.title,
     description: c.description,
-    activityType: c.activityType ?? ANY_ACTIVITY_TYPE,
+    activityType: c.activityType,
     targetValue: String(c.targetValue),
     unit: c.unit,
     startDate: toLocalInput(new Date(c.startDate)),
@@ -77,47 +74,41 @@ export function challengeValuesFrom(c: Challenge): ChallengeFormValues {
     rules: c.rules ?? '',
     isPublic: c.isPublic,
     autoJoin: false,
-    state: c.status === 'draft' || c.status === 'cancelled' ? c.status : 'active',
+    state: c.state,
     image: undefined,
     imagePreview: c.imageUrl,
   };
 }
 
-/** The create body for valid values, or null with the first problem to show. */
+/** A `datetime-local` value as ISO; left as typed when it is not a date, so validation reports it. */
+function toIso(local: string): string {
+  const date = new Date(local);
+  return Number.isNaN(date.getTime()) ? local : date.toISOString();
+}
+
+/**
+ * The fields both dialogs send, validated with the API's own `ChallengeInput` schema; null with
+ * the first problem to show when invalid. Lifecycle (`state`, `autoJoin`) is added per dialog.
+ */
 export function toChallengeInput(
   v: ChallengeFormValues,
 ): { input: ChallengeInput; error: null } | { input: null; error: string } {
-  const target = Number(v.targetValue);
-  const max = v.maxParticipants ? Number(v.maxParticipants) : null;
-  if (!v.title.trim()) return { input: null, error: 'Title is required' };
-  if (!v.description.trim()) return { input: null, error: 'Description is required' };
-  if (!Number.isInteger(target) || target <= 0) {
-    return { input: null, error: 'Target must be a whole number above 0' };
-  }
-  if (max !== null && (!Number.isInteger(max) || max <= 0)) {
-    return { input: null, error: 'Max participants must be a whole number above 0' };
-  }
-  const startDate = new Date(v.startDate).toISOString();
-  const endDate = new Date(v.endDate).toISOString();
-  const activityType = v.activityType === ANY_ACTIVITY_TYPE ? null : v.activityType;
-  const [issue] = challengeIssues({ startDate, endDate, activityType, unit: v.unit });
-  if (issue) return { input: null, error: issue.message };
-  return {
-    error: null,
-    input: {
-      title: v.title.trim(),
-      description: v.description.trim(),
-      activityType: v.activityType,
-      targetValue: target,
-      unit: v.unit,
-      startDate,
-      endDate,
-      challengeType: v.challengeType,
-      difficultyLevel: v.difficultyLevel,
-      maxParticipants: max,
-      rules: v.rules.trim() || null,
-      isPublic: v.isPublic,
-      ...(v.image !== undefined && { image: v.image }),
-    },
-  };
+  const input = {
+    title: v.title,
+    description: v.description,
+    activityType: v.activityType,
+    targetValue: v.targetValue.trim() ? Number(v.targetValue) : Number.NaN,
+    unit: v.unit,
+    startDate: toIso(v.startDate),
+    endDate: toIso(v.endDate),
+    challengeType: v.challengeType,
+    difficultyLevel: v.difficultyLevel,
+    maxParticipants: v.maxParticipants.trim() ? Number(v.maxParticipants) : null,
+    rules: v.rules.trim() || null,
+    isPublic: v.isPublic,
+    ...(v.image !== undefined && { image: v.image }),
+  } satisfies ChallengeInput;
+  const parsed = ChallengeInput.safeParse(input);
+  if (!parsed.success) return { input: null, error: parsed.error.issues[0].message };
+  return { input, error: null };
 }

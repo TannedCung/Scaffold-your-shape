@@ -5,7 +5,6 @@ import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
 import { MEDAL } from '@/ui/theme/tokens';
 import type { LeaderboardEntry } from '@/features/points/model';
 
-/** Medal colour for ranks 1–3, else null. */
 export const medalColor = (rank: number): string | null =>
   rank === 1 ? MEDAL.gold : rank === 2 ? MEDAL.silver : rank === 3 ? MEDAL.bronze : null;
 
@@ -16,7 +15,6 @@ const SLOTS = [
   { index: 2, size: 50, offset: 20 },
 ];
 
-/** Top-three podium. */
 export function LeaderboardPodium({
   entries,
   formatScore,

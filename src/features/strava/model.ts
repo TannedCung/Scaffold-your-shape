@@ -1,5 +1,5 @@
-/** Strava API contract: import input/result and the connect-result query-string protocol. */
 import { z } from 'zod';
+import { paths } from '@/config/site';
 
 /** Body of POST /api/strava/import-activities. Dates are calendar days (YYYY-MM-DD, UTC). */
 export const StravaImportInput = z.object({
@@ -21,16 +21,18 @@ export interface StravaImportResult {
 /** Where the browser starts the OAuth flow (the server builds the Strava URL and signed state). */
 export const STRAVA_CONNECT_PATH = '/api/auth/strava/connect';
 
-/** Page the OAuth callback returns to. */
-export const STRAVA_RETURN_PATH = '/profile';
+/** Page the OAuth callback returns to; it must render `StravaConnectPanel`, which reads the result. */
+export const STRAVA_RETURN_PATH = paths.profile;
 
-export const STRAVA_CONNECT_ERRORS = {
+const StravaConnectError = z.enum(['access_denied', 'invalid_request', 'already_linked', 'failed']);
+export type StravaConnectError = z.infer<typeof StravaConnectError>;
+
+const CONNECT_ERROR_MESSAGES: Record<StravaConnectError, string> = {
   access_denied: 'Strava access was not granted.',
   invalid_request: 'The Strava connection request was invalid or expired. Please try again.',
   already_linked: 'This Strava account is already linked to another profile.',
   failed: 'Could not connect to Strava. Please try again.',
-} as const;
-export type StravaConnectError = keyof typeof STRAVA_CONNECT_ERRORS;
+};
 
 const RESULT_PARAM = 'strava';
 const REASON_PARAM = 'reason';
@@ -52,11 +54,10 @@ export function parseConnectResult(
   const result = params.get(RESULT_PARAM);
   if (result === 'connected') return { ok: true };
   if (result !== 'error') return null;
-  const reason = params.get(REASON_PARAM);
-  const known = reason !== null && Object.hasOwn(STRAVA_CONNECT_ERRORS, reason);
   return {
     ok: false,
-    message: STRAVA_CONNECT_ERRORS[known ? (reason as StravaConnectError) : 'failed'],
+    message:
+      CONNECT_ERROR_MESSAGES[StravaConnectError.catch('failed').parse(params.get(REASON_PARAM))],
   };
 }
 

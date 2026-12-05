@@ -10,13 +10,14 @@ import {
   Timeline as StatsIcon,
 } from '@mui/icons-material';
 import { DataState } from '@/ui/DataState';
+import { paths } from '@/config/site';
 import { useCurrentProfile } from '@/features/profile/hooks';
 import { useProfileStats } from '@/features/stats/hooks';
 import { useClubs } from '@/features/clubs/hooks';
 import { ClubGrid } from '@/features/clubs/components/ClubGrid';
 import { ProfileStatCards } from '@/features/stats/components/ProfileStatCards';
 import { StatCardGridSkeleton } from '@/features/stats/components/StatCardGrid';
-import { ChallengeProgressList } from '@/features/stats/components/ChallengeProgressList';
+import { ChallengeProgressList } from '@/features/challenges/components/ChallengeProgressList';
 import { StatsTabs } from '@/features/stats/components/StatsTabs';
 import { RecentActivitiesCard } from '@/features/dashboard/components/RecentActivitiesCard';
 import { ProfileHeader } from '@/features/dashboard/components/profile/ProfileHeader';
@@ -32,7 +33,13 @@ function CurrentChallengesCard() {
         <DataState query={{ ...query, data: query.data?.activeChallenges }}>
           {(challenges) => <ChallengeProgressList challenges={challenges} />}
         </DataState>
-        <Button component={Link} href="/challenges" variant="outlined" fullWidth sx={{ mt: 2 }}>
+        <Button
+          component={Link}
+          href={paths.challenges}
+          variant="outlined"
+          fullWidth
+          sx={{ mt: 2 }}
+        >
           View All Challenges
         </Button>
       </CardContent>
@@ -43,9 +50,9 @@ function CurrentChallengesCard() {
 function ClubsTab() {
   const clubs = useClubs('mine');
   return (
-    <ClubGrid
+    <DataState
       query={clubs}
-      search=""
+      isEmpty={(items) => items.length === 0}
       empty={
         <Card sx={{ textAlign: 'center', py: 6 }}>
           <CardContent>
@@ -57,13 +64,15 @@ function ClubsTab() {
               Join clubs to connect with other fitness enthusiasts and take part in group
               challenges.
             </Typography>
-            <Button component={Link} href="/club" variant="contained" startIcon={<AddIcon />}>
+            <Button component={Link} href={paths.clubs} variant="contained" startIcon={<AddIcon />}>
               Browse Clubs
             </Button>
           </CardContent>
         </Card>
       }
-    />
+    >
+      {(items) => <ClubGrid clubs={items} />}
+    </DataState>
   );
 }
 
@@ -89,7 +98,6 @@ const TABS = [
   { label: 'Stats', icon: <StatsIcon />, content: <StatsTab /> },
 ];
 
-/** The signed-in user's profile page body. */
 export function ProfileView() {
   const profile = useCurrentProfile();
   const stats = useProfileStats();

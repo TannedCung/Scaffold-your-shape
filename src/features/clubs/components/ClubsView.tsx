@@ -17,7 +17,8 @@ import {
 } from '@mui/material';
 import { Add as AddIcon, Search as SearchIcon } from '@mui/icons-material';
 import { Reveal } from '@/ui/motion';
-import type { ClubScope } from '@/features/clubs/model';
+import { DataState } from '@/ui/DataState';
+import type { Club, ClubScope } from '@/features/clubs/model';
 import { useClubs } from '@/features/clubs/hooks';
 import { ClubGrid } from '@/features/clubs/components/ClubGrid';
 import { CreateClubForm } from '@/features/clubs/components/CreateClubForm';
@@ -36,14 +37,18 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
   );
 }
 
+const matches = (club: Club, term: string) =>
+  !term || club.name.toLowerCase().includes(term) || club.description.toLowerCase().includes(term);
+
 /** Clubs page: Discover (every club) and My Clubs tabs, search, and the create dialog. */
 export function ClubsView() {
   const [scope, setScope] = useState<ClubScope>('all');
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
-  const all = useClubs('all');
-  const mine = useClubs('mine');
-  const searching = search.trim() !== '';
+  const clubs = useClubs(scope);
+  const term = search.trim().toLowerCase();
+  const searching = term !== '';
+  const filtered = { ...clubs, data: clubs.data?.filter((c) => matches(c, term)) };
 
   return (
     <Container maxWidth="lg">
@@ -97,24 +102,18 @@ export function ClubsView() {
         }}
       />
 
-      {scope === 'all' ? (
-        <ClubGrid
-          query={all}
-          search={search}
-          empty={
+      <DataState
+        query={filtered}
+        isEmpty={(items) => items.length === 0}
+        empty={
+          scope === 'all' ? (
             <EmptyState
               title="No clubs found"
               body={
                 searching ? 'Try adjusting your search terms' : 'Be the first to create a club!'
               }
             />
-          }
-        />
-      ) : (
-        <ClubGrid
-          query={mine}
-          search={search}
-          empty={
+          ) : (
             <EmptyState
               title={searching ? 'No matching clubs found' : "You haven't joined any clubs yet"}
               body={
@@ -130,9 +129,11 @@ export function ClubsView() {
                 )
               }
             />
-          }
-        />
-      )}
+          )
+        }
+      >
+        {(items) => <ClubGrid clubs={items} />}
+      </DataState>
     </Container>
   );
 }

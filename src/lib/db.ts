@@ -80,13 +80,22 @@ async function run<T>(client: Queryable, statement: Sql): Promise<T[]> {
 
 export interface Db {
   query<T>(statement: Sql): Promise<T[]>;
+  /** First row, or null. */
   queryOne<T>(statement: Sql): Promise<T | null>;
+  /** Exactly the first row; throws if there is none (e.g. `INSERT … RETURNING`). */
+  one<T>(statement: Sql): Promise<T>;
 }
 
 function bind(client: () => Queryable): Db {
   return {
     query: <T>(statement: Sql) => run<T>(client(), statement),
     queryOne: async <T>(statement: Sql) => (await run<T>(client(), statement))[0] ?? null,
+    one: async <T>(statement: Sql) => {
+      const [row] = await run<T>(client(), statement);
+      if (row === undefined)
+        throw new Error(`Query returned no row: ${statement.text.slice(0, 60)}`);
+      return row;
+    },
   };
 }
 

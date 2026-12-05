@@ -1,6 +1,5 @@
 import { apiFetch } from '@/lib/fetcher';
 import type { ActivityPage } from '@/features/activities/model';
-import type { PointRate } from '@/features/points/model';
 import type {
   Challenge,
   ChallengeActivitiesQuery,
@@ -36,9 +35,3 @@ export const getChallengeLeaderboard = (id: string) =>
 
 export const listChallengeActivities = (id: string, query: ChallengeActivitiesQuery = {}) =>
   apiFetch<ActivityPage>(`/api/challenges/${id}/activities`, { query });
-
-export const getChallengePointRates = (id: string) =>
-  apiFetch<PointRate[]>(`/api/challenges/${id}/point-rates`);
-
-export const setChallengePointRates = (id: string, rates: PointRate[]) =>
-  apiFetch<PointRate[]>(`/api/challenges/${id}/point-rates`, { method: 'PUT', body: { rates } });

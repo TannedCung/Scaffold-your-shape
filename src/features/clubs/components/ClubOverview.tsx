@@ -12,6 +12,7 @@ import {
 import { formatNumber } from '@/ui/format';
 import type { Club } from '@/features/clubs/model';
 import { ClubMembershipButton } from '@/features/clubs/components/ClubMembershipButton';
+import { paths } from '@/config/site';
 
 /** Member count, description and the viewer's actions (join/leave, edit, point rates). */
 export function ClubOverview({ club, onEdit }: { club: Club; onEdit: () => void }) {
@@ -70,7 +71,7 @@ export function ClubOverview({ club, onEdit }: { club: Club; onEdit: () => void 
               variant="outlined"
               startIcon={<RatesIcon />}
               component={Link}
-              href={`/club/${club.id}/point-conversion`}
+              href={paths.clubPointRates(club.id)}
               sx={{ fontWeight: 700, px: 4, py: 1.5 }}
             >
               Point Rates

@@ -1,12 +1,13 @@
 import { apiFetch } from '@/lib/fetcher';
 import type { ActivityPage } from '@/features/activities/model';
-import type { LeaderboardEntry, PointRate } from '@/features/points/model';
+import type { LeaderboardEntry } from '@/features/points/model';
 import type {
   Club,
   ClubActivityQuery,
   ClubInput,
   ClubMember,
   ClubMemberPage,
+  ClubMemberQuery,
   ClubPatch,
   ClubRole,
   ClubScope,
@@ -27,7 +28,7 @@ export const joinClub = (id: string) => apiFetch<Club>(`/api/clubs/${id}/join`, 
 export const leaveClub = (id: string) =>
   apiFetch<Club>(`/api/clubs/${id}/join`, { method: 'DELETE' });
 
-export const listMembers = (id: string, query: { limit?: number; offset?: number } = {}) =>
+export const listMembers = (id: string, query: ClubMemberQuery) =>
   apiFetch<ClubMemberPage>(`/api/clubs/${id}/members`, { query });
 
 export const setMemberRole = (id: string, userId: string, role: ClubRole) =>
@@ -42,11 +43,5 @@ export const removeMember = (id: string, userId: string) =>
 export const listClubActivities = (id: string, query: ClubActivityQuery) =>
   apiFetch<ActivityPage>(`/api/clubs/${id}/activities`, { query });
 
-export const getClubLeaderboard = (id: string, activityType: string) =>
+export const getClubLeaderboard = (id: string, activityType: string | null | undefined) =>
   apiFetch<LeaderboardEntry[]>(`/api/clubs/${id}/leaderboard`, { query: { activityType } });
-
-export const getClubPointRates = (id: string) =>
-  apiFetch<PointRate[]>(`/api/clubs/${id}/point-rates`);
-
-export const setClubPointRates = (id: string, rates: PointRate[]) =>
-  apiFetch<PointRate[]>(`/api/clubs/${id}/point-rates`, { method: 'PUT', body: { rates } });

@@ -1,11 +1,43 @@
-/** Club API contract: DTOs returned by /api/clubs* and the zod schemas for their inputs. */
 import { z } from 'zod';
 import { ImageRef } from '@/features/uploads/model';
-import { ANY_ACTIVITY_TYPE } from '@/features/activities/vocabulary';
+import { ActivityTypeFilter } from '@/features/activities/vocabulary';
 
-export const CLUB_ROLES = ['admin', 'member'] as const;
-export const ClubRole = z.enum(CLUB_ROLES);
-export type ClubRole = z.infer<typeof ClubRole>;
+/**
+ * Club roles, in display order. `manages`: may edit settings, manage members and point rates
+ * (the creator always may). Mirrors the `club_members.role` CHECK in the initial schema migration.
+ */
+export const CLUB_ROLES = {
+  admin: { label: 'Admin', manages: true },
+  member: { label: 'Member', manages: false },
+} as const satisfies Record<string, { label: string; manages: boolean }>;
+export type ClubRole = keyof typeof CLUB_ROLES;
+export const ClubRole = z.enum(Object.keys(CLUB_ROLES) as [ClubRole, ...ClubRole[]]);
+export const CLUB_ROLE_LIST = ClubRole.options;
+
+export const isManagerRole = (role: ClubRole | null): boolean =>
+  role !== null && CLUB_ROLES[role].manages;
+/** Roles that manage; a club always keeps at least one member holding one of them. */
+export const MANAGER_ROLES = CLUB_ROLE_LIST.filter(isManagerRole);
+/** The creator's role in a new club. */
+export const CREATOR_ROLE: ClubRole = 'admin';
+/** The role of someone who joins a club. */
+export const JOINED_ROLE: ClubRole = 'member';
+
+/** How many of `roles` hold each role (null = not a member, not counted). */
+export function countRoles(roles: (ClubRole | null)[]): Record<ClubRole, number> {
+  const counts = Object.fromEntries(CLUB_ROLE_LIST.map((r) => [r, 0])) as Record<ClubRole, number>;
+  for (const role of roles) if (role) counts[role] += 1;
+  return counts;
+}
+
+/** Why an action is refused; the server's 403 text, also shown before the UI offers the action. */
+export const CLUB_PERMISSION_MESSAGES = {
+  manage: 'Only the club creator or an admin can do this',
+  delete: 'Only the club creator can delete the club',
+  viewMembers: 'Only members can see this private club',
+  membersOnly: 'Only club members can see this',
+  keepManager: 'A club needs at least one admin. Promote another member to admin first.',
+} as const;
 
 /** A club as the viewer sees it. Image fields are displayable URLs. */
 export interface Club {
@@ -15,7 +47,7 @@ export interface Club {
   creatorId: string | null;
   imageUrl: string | null;
   backgroundImageUrl: string | null;
-  /** Maintained by the DB trigger on club_members. */
+  /** Computed from club_members on read. */
   memberCount: number;
   isPrivate: boolean;
   createdAt: string;
@@ -81,18 +113,25 @@ export type MemberRolePatch = z.infer<typeof MemberRolePatch>;
 export const ClubListQuery = z.object({ scope: z.enum(['all', 'mine']).default('all') });
 export type ClubScope = z.output<typeof ClubListQuery>['scope'];
 
+export const CLUB_MEMBER_PAGE_SIZE = 100;
+
 export const ClubMemberQuery = z.object({
-  limit: z.coerce.number().int().min(1).max(500).default(100),
+  limit: z.coerce.number().int().min(1).max(500).default(CLUB_MEMBER_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),
 });
+export type ClubMemberQuery = Partial<z.output<typeof ClubMemberQuery>>;
+
+export const CLUB_FEED_PAGE_SIZE = 12;
 
 export const ClubActivityQuery = z.object({
-  type: z.string().trim().min(1).max(50).default(ANY_ACTIVITY_TYPE),
-  limit: z.coerce.number().int().min(1).max(100).default(12),
+  type: ActivityTypeFilter,
+  limit: z.coerce.number().int().min(1).max(100).default(CLUB_FEED_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),
 });
-export type ClubActivityQuery = Partial<z.output<typeof ClubActivityQuery>>;
+export type ClubActivityQuery = {
+  type?: z.input<typeof ActivityTypeFilter>;
+  limit?: number;
+  offset?: number;
+};
 
-export const ClubLeaderboardQuery = z.object({
-  activityType: z.string().trim().min(1).max(50).default(ANY_ACTIVITY_TYPE),
-});
+export const ClubLeaderboardQuery = z.object({ activityType: ActivityTypeFilter });

@@ -1,9 +1,10 @@
 import 'server-only';
 import { db, sql, transaction } from '@/lib/db';
-import type { PointRate } from '@/features/points/scoring';
+import { BUILT_IN_RATES, layerRates, type PointRate } from '@/features/points/scoring';
+import type { PointRateSettings, RateScope } from '@/features/points/model';
 
-/** A rate table that overrides the global one for a club or a challenge. */
-export type RateScope = 'club' | 'challenge';
+// Rate precedence: a club's or challenge's overrides, then the global `activity_point_conversion`
+// table (operator overrides; no migration seeds it), then the vocabulary's built-in rates.
 
 const SCOPE_TABLES: Record<RateScope, { table: string; column: string }> = {
   club: { table: 'club_activity_point_conversion', column: 'club_id' },
@@ -22,16 +23,14 @@ const toRate = (r: RateRow): PointRate => ({
   rate: r.rate,
 });
 
-/** The global `activity_point_conversion` table. */
-export async function getGlobalRates(): Promise<PointRate[]> {
+async function getGlobalRates(): Promise<PointRate[]> {
   const rows = await db.query<RateRow>(
     sql`SELECT activity_type, unit, rate FROM activity_point_conversion ORDER BY activity_type, unit`,
   );
   return rows.map(toRate);
 }
 
-/** A club's or challenge's own override table (empty when it uses the defaults). */
-export async function getScopeRates(scope: RateScope, scopeId: string): Promise<PointRate[]> {
+async function getScopeRates(scope: RateScope, scopeId: string): Promise<PointRate[]> {
   const { table, column } = SCOPE_TABLES[scope];
   const rows = await db.query<RateRow>(sql`
     SELECT activity_type, unit, rate FROM ${sql.raw(table)}
@@ -40,10 +39,7 @@ export async function getScopeRates(scope: RateScope, scopeId: string): Promise<
   return rows.map(toRate);
 }
 
-/**
- * Rate tables to score with, most specific first: the club's or challenge's overrides (if a scope
- * is given), then the global table. `pointsFor` falls back to the vocabulary defaults after these.
- */
+/** Rate tables to score with, most specific first; `pointsFor` adds the built-in rates last. */
 export async function getRateTables(
   scope: { clubId: string } | { challengeId: string } | Record<string, never> = {},
 ): Promise<PointRate[][]> {
@@ -57,12 +53,22 @@ export async function getRateTables(
   return own ? [own, global] : [global];
 }
 
-/** Replaces a club's or challenge's override table atomically. No permission checks: callers wrap it with their policy. */
+/** A scope's overrides and the effective defaults they apply to. Callers check access and pass `canEdit`. */
+export async function getPointRateSettings(
+  scope: RateScope,
+  scopeId: string,
+  canEdit: boolean,
+): Promise<PointRateSettings> {
+  const [overrides, global] = await Promise.all([getScopeRates(scope, scopeId), getGlobalRates()]);
+  return { overrides, defaults: layerRates(global, BUILT_IN_RATES), canEdit };
+}
+
+/** Replaces a scope's overrides atomically and returns the new settings. Callers check `canEdit` first. */
 export async function replaceRates(
   scope: RateScope,
   scopeId: string,
   rates: PointRate[],
-): Promise<void> {
+): Promise<PointRateSettings> {
   const { table, column } = SCOPE_TABLES[scope];
   await transaction(async (tx) => {
     await tx.query(sql`DELETE FROM ${sql.raw(table)} WHERE ${sql.raw(column)} = ${scopeId}`);
@@ -73,4 +79,5 @@ export async function replaceRates(
       VALUES ${sql.join(rows)}
       ON CONFLICT (${sql.raw(column)}, activity_type, unit) DO UPDATE SET rate = EXCLUDED.rate`);
   });
+  return getPointRateSettings(scope, scopeId, true);
 }

@@ -1,17 +1,18 @@
 /** Display formatting shared by every screen. */
 import { unitLabel } from '@/lib/units';
 
-const numberFormat = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const LOCALE = 'en-US';
+const numberFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 
 export function formatNumber(value: number, maximumFractionDigits = 2): string {
   return maximumFractionDigits === 2
     ? numberFormat.format(value)
-    : value.toLocaleString('en-US', { maximumFractionDigits });
+    : value.toLocaleString(LOCALE, { maximumFractionDigits });
 }
 
 /** "1 member", "3 members". */
-export function formatCount(count: number, singular: string, plural = `${singular}s`): string {
-  return `${formatNumber(count)} ${count === 1 ? singular : plural}`;
+export function formatCount(count: number, singular: string): string {
+  return `${formatNumber(count)} ${count === 1 ? singular : `${singular}s`}`;
 }
 
 /** "12.5 km" — value with its unit's short label. */
@@ -49,11 +50,15 @@ export function formatDate(
   iso: string,
   options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' },
 ): string {
-  return new Date(iso).toLocaleDateString('en-US', options);
+  return new Date(iso).toLocaleDateString(LOCALE, options);
+}
+
+export function formatTime(date: Date): string {
+  return date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 }
 
 export function formatDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('en-US', {
+  return new Date(iso).toLocaleString(LOCALE, {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -63,8 +68,8 @@ export function formatDateTime(iso: string): string {
 }
 
 /** "just now", "5m ago", "3h ago", "2d ago", or a date. */
-export function formatRelative(iso: string, now: Date = new Date()): string {
-  const seconds = Math.round((now.getTime() - new Date(iso).getTime()) / 1000);
+export function formatRelative(iso: string): string {
+  const seconds = Math.round((Date.now() - new Date(iso).getTime()) / 1000);
   if (seconds < 60) return 'just now';
   if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
@@ -73,6 +78,6 @@ export function formatRelative(iso: string, now: Date = new Date()): string {
 }
 
 /** Whole days from now until `iso` (negative when past). */
-export function daysUntil(iso: string, now: Date = new Date()): number {
-  return Math.ceil((new Date(iso).getTime() - now.getTime()) / 86_400_000);
+export function daysUntil(iso: string): number {
+  return Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000);
 }

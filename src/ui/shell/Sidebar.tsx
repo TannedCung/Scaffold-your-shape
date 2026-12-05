@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
 import {
   Avatar,
   Box,
-  Collapse,
   Divider,
   Drawer,
   IconButton,
@@ -20,23 +18,13 @@ import {
   DashboardOutlined,
   DirectionsRunOutlined,
   EmojiEventsOutlined,
-  ExpandLess as ExpandLessIcon,
-  ExpandMore as ExpandMoreIcon,
   FitnessCenterOutlined,
   PeopleOutlined,
   PersonOutlined,
-  SportsGymnasticsOutlined,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  NAV_ITEMS,
-  isUnderPath,
-  site,
-  type NavGroup,
-  type NavIcon,
-  type NavLink,
-} from '@/config/site';
+import { NAV_ITEMS, isUnderPath, site, type NavIcon, type NavLink } from '@/config/site';
 import { SIDEBAR_WIDTH, type ShellUser } from './layout';
 
 const NAV_ICONS: Record<NavIcon, SvgIconComponent> = {
@@ -45,67 +33,28 @@ const NAV_ICONS: Record<NavIcon, SvgIconComponent> = {
   club: PeopleOutlined,
   challenges: EmojiEventsOutlined,
   profile: PersonOutlined,
-  workout: SportsGymnasticsOutlined,
   exercises: FitnessCenterOutlined,
 };
 
-const itemSx = { borderRadius: '16px', mx: 1 } as const;
-
-function NavLinkItem({
-  item,
-  pathname,
-  nested,
-}: {
-  item: NavLink;
-  pathname: string;
-  nested?: boolean;
-}) {
+function NavLinkItem({ item, pathname }: { item: NavLink; pathname: string }) {
   const Icon = NAV_ICONS[item.icon];
   return (
     <ListItemButton
       component={Link}
       href={item.href}
       selected={isUnderPath(pathname, item.href)}
-      sx={nested ? { ...itemSx, ml: 3 } : itemSx}
+      sx={{ borderRadius: '16px', mx: 1 }}
     >
-      <ListItemIcon sx={{ minWidth: nested ? 40 : 45, color: 'inherit' }}>
+      <ListItemIcon sx={{ minWidth: 45, color: 'inherit' }}>
         <Icon />
       </ListItemIcon>
-      <ListItemText
-        primary={item.label}
-        slotProps={nested ? { primary: { sx: { fontSize: '0.9rem' } } } : undefined}
-      />
+      <ListItemText primary={item.label} />
     </ListItemButton>
-  );
-}
-
-function NavGroupItem({ group, pathname }: { group: NavGroup; pathname: string }) {
-  const active = group.children.some((child) => isUnderPath(pathname, child.href));
-  const [expanded, setExpanded] = useState(active);
-  const Icon = NAV_ICONS[group.icon];
-  return (
-    <>
-      <ListItemButton onClick={() => setExpanded(!expanded)} selected={active} sx={itemSx}>
-        <ListItemIcon sx={{ minWidth: 45, color: 'inherit' }}>
-          <Icon />
-        </ListItemIcon>
-        <ListItemText primary={group.label} />
-        {expanded ? <ExpandLessIcon /> : <ExpandMoreIcon />}
-      </ListItemButton>
-      <Collapse in={expanded} timeout="auto" unmountOnExit>
-        <List disablePadding>
-          {group.children.map((child) => (
-            <NavLinkItem key={child.href} item={child} pathname={pathname} nested />
-          ))}
-        </List>
-      </Collapse>
-    </>
   );
 }
 
 interface SidebarProps {
   user: ShellUser | null;
-  /** Persistent column (desktop) vs. modal drawer (mobile). */
   persistent: boolean;
   open: boolean;
   onClose: () => void;
@@ -158,13 +107,9 @@ export default function Sidebar({ user, persistent, open, onClose }: SidebarProp
       <Divider />
 
       <List component="nav" sx={{ flexGrow: 1, pt: 1 }}>
-        {NAV_ITEMS.map((item) =>
-          'children' in item ? (
-            <NavGroupItem key={item.label} group={item} pathname={pathname} />
-          ) : (
-            <NavLinkItem key={item.href} item={item} pathname={pathname} />
-          ),
-        )}
+        {NAV_ITEMS.map((item) => (
+          <NavLinkItem key={item.href} item={item} pathname={pathname} />
+        ))}
       </List>
     </Box>
   );

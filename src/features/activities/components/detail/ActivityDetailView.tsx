@@ -1,10 +1,7 @@
-'use client';
-
-import dynamic from 'next/dynamic';
 import { Box, Card, CardContent, Grid, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { Notes as NotesIcon, Place as PlaceIcon } from '@mui/icons-material';
-import { LoadingState } from '@/ui/DataState';
+import { RouteMapClient } from '@/ui/RouteMapClient';
 import { activityTypeDef } from '@/features/activities/vocabulary';
 import type { ActivityDetail } from '@/features/activities/model';
 import { ActivityHero } from '@/features/activities/components/detail/ActivityHero';
@@ -12,10 +9,6 @@ import { ActivityMetrics } from '@/features/activities/components/detail/Activit
 import { ActivityStats } from '@/features/activities/components/detail/ActivityStats';
 import { ActivitySegments } from '@/features/activities/components/detail/ActivitySegments';
 
-// Leaflet needs `window`.
-const RouteMap = dynamic(() => import('@/ui/RouteMap'), { ssr: false, loading: LoadingState });
-
-/** The activity detail page body. */
 export function ActivityDetailView({ activity }: { activity: ActivityDetail }) {
   const { color } = activityTypeDef(activity.type);
   const notes = activity.description || activity.notes;
@@ -36,7 +29,7 @@ export function ActivityDetailView({ activity }: { activity: ActivityDetail }) {
                 Activity Route
               </Typography>
               <Box sx={{ height: 400 }}>
-                <RouteMap
+                <RouteMapClient
                   polyline={activity.mapPolyline}
                   startPosition={activity.startLatlng}
                   endPosition={activity.endLatlng}

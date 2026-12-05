@@ -14,7 +14,6 @@ interface ExerciseRow {
   equipment_required: string[];
   description: string | null;
   instructions: string[];
-  benefits: string[] | null;
   tips: string[] | null;
   common_mistakes: string[] | null;
   variations: string[] | null;
@@ -28,7 +27,7 @@ interface ExerciseRow {
 }
 
 const COLUMNS = sql.raw(`id, name, slug, type, category, difficulty, muscle_groups,
-  equipment_required, description, instructions, benefits, tips, common_mistakes, variations,
+  equipment_required, description, instructions, tips, common_mistakes, variations,
   image_url, youtube_url, default_sets, default_reps, default_duration, calories_per_minute,
   is_featured`);
 
@@ -46,7 +45,6 @@ function toExercise(row: ExerciseRow): Exercise {
     equipmentRequired: row.equipment_required,
     description: row.description,
     instructions: row.instructions,
-    benefits: row.benefits ?? [],
     tips: row.tips ?? [],
     commonMistakes: row.common_mistakes ?? [],
     variations: row.variations ?? [],
@@ -62,14 +60,13 @@ function toExercise(row: ExerciseRow): Exercise {
 
 const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
 
+/** The library shows at most this many matches. */
+const MAX_RESULTS = 100;
+
 export async function listExercises(filters: ExerciseFilters): Promise<ExerciseList> {
   const where: Sql[] = [sql`is_published`];
   if (filters.type) where.push(sql`type = ${filters.type}`);
   if (filters.difficulty) where.push(sql`difficulty = ${filters.difficulty}`);
-  if (filters.category) where.push(sql`category = ${filters.category}`);
-  if (filters.featured !== undefined) {
-    where.push(sql`coalesce(is_featured, false) = ${filters.featured}`);
-  }
   if (filters.muscle?.length) {
     where.push(sql`muscle_groups && ${musclesInGroups(filters.muscle)}::text[]`);
   }
@@ -83,20 +80,13 @@ export async function listExercises(filters: ExerciseFilters): Promise<ExerciseL
     FROM exercises
     WHERE ${sql.join(where, sql` AND `)}
     ORDER BY name
-    LIMIT ${filters.limit} OFFSET ${filters.offset}`);
+    LIMIT ${MAX_RESULTS}`);
   return { items: rows.map(toExercise), total: rows[0]?.total ?? 0 };
 }
 
-export async function getExercise(slug: string): Promise<Exercise | null> {
-  const row = await db.queryOne<ExerciseRow>(
-    sql`SELECT ${COLUMNS} FROM exercises WHERE slug = ${slug} AND is_published`,
-  );
-  return row && toExercise(row);
-}
-
 /**
- * Counts a page view and returns the exercise in one atomic statement.
- * Note: the `exercises_updated_at_trigger` also bumps `updated_at` on every view.
+ * Counts a page view and returns the exercise in one atomic statement. The updated_at trigger
+ * ignores view-count-only updates (migration 20261205000300), so views do not change `updatedAt`.
  */
 export async function recordExerciseView(slug: string): Promise<Exercise | null> {
   const row = await db.queryOne<ExerciseRow>(sql`

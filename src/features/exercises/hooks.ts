@@ -2,17 +2,12 @@
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { listExercises } from './client';
-import type { ExerciseListQuery } from './model';
-
-export const exerciseKeys = {
-  all: ['exercises'] as const,
-  list: (query: ExerciseListQuery) => [...exerciseKeys.all, 'list', query] as const,
-};
+import type { ExerciseFilters } from './model';
 
 /** Keeps showing the previous results while a new filter combination loads. */
-export function useExercises(query: ExerciseListQuery) {
+export function useExercises(query: ExerciseFilters) {
   return useQuery({
-    queryKey: exerciseKeys.list(query),
+    queryKey: ['exercises', 'list', query],
     queryFn: () => listExercises(query),
     placeholderData: keepPreviousData,
   });

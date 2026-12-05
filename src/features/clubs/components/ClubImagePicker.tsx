@@ -1,12 +1,11 @@
 'use client';
 
-import { useId, type ReactNode } from 'react';
 import { Box, CircularProgress, IconButton, Tooltip } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/ui/Snackbar';
-import { useImageUpload } from '@/features/uploads/hooks';
+import { useImageField } from '@/features/uploads/hooks';
 import type { UploadedImage } from '@/features/uploads/model';
+import { ImageInput } from '@/features/uploads/components/ImageInput';
 import { ClubCover } from '@/features/clubs/components/ClubCover';
 
 /**
@@ -16,27 +15,13 @@ import { ClubCover } from '@/features/clubs/components/ClubCover';
 export function ClubImagePicker({
   previewUrl,
   onUploaded,
-  disabled = false,
   height = 220,
-  hint,
 }: {
   previewUrl: string | null;
   onUploaded: (image: UploadedImage) => void;
-  disabled?: boolean;
   height?: number;
-  hint?: ReactNode;
 }) {
-  const inputId = useId();
-  const upload = useImageUpload();
-  const { showError } = useSnackbar();
-
-  const pick = (file: File | undefined) => {
-    if (!file) return;
-    upload.mutate(
-      { file, folder: 'clubs' },
-      { onSuccess: onUploaded, onError: (e) => showError(e.message) },
-    );
-  };
+  const upload = useImageField('clubs', onUploaded);
 
   return (
     <Box sx={{ position: 'relative', borderRadius: 2, overflow: 'hidden' }}>
@@ -57,36 +42,23 @@ export function ClubImagePicker({
           gap: 1,
         }}
       >
-        <input
-          id={inputId}
-          type="file"
-          accept="image/*"
-          hidden
-          disabled={disabled || upload.isPending}
-          onChange={(e) => {
-            pick(e.target.files?.[0]);
-            e.target.value = '';
-          }}
-        />
-        <label htmlFor={inputId}>
-          <Tooltip title="Upload cover image">
-            <span>
-              <IconButton
-                component="span"
-                disabled={disabled || upload.isPending}
-                sx={(t) => ({
-                  bgcolor: alpha(t.palette.background.paper, 0.9),
-                  color: 'primary.main',
-                  boxShadow: 2,
-                  '&:hover': { bgcolor: 'background.paper' },
-                })}
-              >
-                {upload.isPending ? <CircularProgress size={24} /> : <PhotoCameraIcon />}
-              </IconButton>
-            </span>
-          </Tooltip>
-        </label>
-        {hint}
+        <Tooltip title="Upload cover image">
+          <span>
+            <IconButton
+              component="label"
+              disabled={upload.isPending}
+              sx={(t) => ({
+                bgcolor: alpha(t.palette.background.paper, 0.9),
+                color: 'primary.main',
+                boxShadow: 2,
+                '&:hover': { bgcolor: 'background.paper' },
+              })}
+            >
+              {upload.isPending ? <CircularProgress size={24} /> : <PhotoCameraIcon />}
+              <ImageInput field={upload} />
+            </IconButton>
+          </span>
+        </Tooltip>
       </Box>
     </Box>
   );

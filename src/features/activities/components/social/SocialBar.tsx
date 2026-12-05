@@ -18,6 +18,7 @@ import {
 import { useShareActivity, useToggleReaction } from '@/features/activities/hooks';
 import { ReactionPicker } from '@/features/activities/components/social/ReactionPicker';
 import { CommentsDialog } from '@/features/activities/components/social/CommentsDialog';
+import { paths } from '@/config/site';
 
 const EMPTY: SocialSummary = {
   reactions: {},
@@ -58,9 +59,11 @@ export function SocialBar({
   };
 
   const copyLink = () => {
-    share.mutate('copy', {
+    share.mutate(undefined, {
       onSuccess: async () => {
-        await navigator.clipboard.writeText(`${window.location.origin}/activities/${activity.id}`);
+        await navigator.clipboard.writeText(
+          `${window.location.origin}${paths.activity(activity.id)}`,
+        );
         showSuccess('Link copied!');
       },
       onError: (e) => showError(e.message),

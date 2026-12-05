@@ -1,11 +1,5 @@
-import { POINTS_UNIT } from '@/features/points/scoring';
-import { daysUntil, formatDate, formatPoints, formatQuantity } from '@/ui/format';
-import type { Challenge } from '@/features/challenges/model';
-
-/** "12.5 km" or "340 pts". */
-export function formatAmount(value: number, unit: string): string {
-  return unit === POINTS_UNIT ? `${formatPoints(value)} pts` : formatQuantity(value, unit);
-}
+import { daysUntil, formatDate } from '@/ui/format';
+import { CHALLENGE_STATUS_LABELS, type Challenge } from '@/features/challenges/model';
 
 export function formatWindow(c: Pick<Challenge, 'startDate' | 'endDate'>): string {
   return `${formatDate(c.startDate)} – ${formatDate(c.endDate)}`;
@@ -19,5 +13,5 @@ export function timeLabel(c: Pick<Challenge, 'status' | 'startDate' | 'endDate'>
     const left = daysUntil(c.endDate);
     return left <= 0 ? 'Ends today' : `${plural(left)} left`;
   }
-  return { draft: 'Draft', ended: 'Ended', cancelled: 'Cancelled' }[c.status];
+  return CHALLENGE_STATUS_LABELS[c.status].label;
 }

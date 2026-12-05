@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Box, Button, Card, CardContent, CardHeader } from '@mui/material';
 import { Add as AddIcon } from '@mui/icons-material';
 import { DataState } from '@/ui/DataState';
+import { paths } from '@/config/site';
 import { useActivities } from '@/features/activities/hooks';
 import { ActivityList } from '@/features/activities/components/ActivityList';
 import { CreateActivityDialog } from '@/features/activities/components/ActivityFormDialog';
@@ -28,7 +29,7 @@ export function RecentActivitiesCard({ limit = 5 }: { limit?: number }) {
             >
               Log
             </Button>
-            <Button component={Link} href="/activities" size="small">
+            <Button component={Link} href={paths.activities} size="small">
               View All
             </Button>
           </Box>

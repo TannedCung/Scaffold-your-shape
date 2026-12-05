@@ -7,28 +7,29 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
+import { nextOffset } from '@/lib/queryClient';
 import * as api from '@/features/activities/client';
 import type {
   ActivityInput,
-  ActivityListQuery,
+  ActivityListParams,
   ActivityPatch,
   CommentInput,
   ReactionType,
-  SharePlatform,
 } from '@/features/activities/model';
 
-/** Query keys for activity data; other features may invalidate `activityKeys.all`. */
-export const activityKeys = {
+// Activity writes declare `domain: 'activities'`; views derived from activities elsewhere
+// (leaderboards, progress, stats) list 'activities' in their `meta.dependsOn`.
+const activityKeys = {
   all: ['activities'] as const,
-  list: (query: ActivityListQuery) => ['activities', 'list', query] as const,
-  feed: (query: ActivityListQuery) => ['activities', 'feed', query] as const,
-  detail: (id: string) => ['activities', 'detail', id] as const,
+  list: (query: ActivityListParams) => ['activities', 'list', query] as const,
+  feed: (query: ActivityListParams) => ['activities', 'feed', query] as const,
+  socialAll: ['activities', 'social'] as const,
   social: (ids: string[]) => ['activities', 'social', ids] as const,
   comments: (id: string) => ['activities', 'comments', id] as const,
 };
 
-/** One page of activities (defaults to the viewer's own, newest first). */
-export function useActivities(query: ActivityListQuery = {}) {
+/** One page of activities (the viewer's own, newest first). */
+export function useActivities(query: ActivityListParams = {}) {
   return useQuery({
     queryKey: activityKeys.list(query),
     queryFn: () => api.listActivities(query),
@@ -37,49 +38,35 @@ export function useActivities(query: ActivityListQuery = {}) {
 }
 
 /** Activities paged with "load more". */
-export function useActivityFeed(query: Omit<ActivityListQuery, 'offset'> = {}) {
-  const limit = query.limit ?? 20;
+export function useActivityFeed(query: Omit<ActivityListParams, 'offset'> = {}) {
   return useInfiniteQuery({
     queryKey: activityKeys.feed(query),
-    queryFn: ({ pageParam }) => api.listActivities({ ...query, limit, offset: pageParam }),
+    queryFn: ({ pageParam }) => api.listActivities({ ...query, offset: pageParam }),
     initialPageParam: 0,
-    getNextPageParam: (last, pages) => {
-      const loaded = pages.reduce((n, p) => n + p.items.length, 0);
-      return loaded < last.total && last.items.length > 0 ? loaded : undefined;
-    },
+    getNextPageParam: nextOffset,
     placeholderData: keepPreviousData,
   });
 }
 
-// Activity changes feed every derived view (club/challenge leaderboards and progress, stats),
-// whose keys live in other features, so a write invalidates all cached queries.
-function useInvalidateAll() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries();
-}
-
 export function useCreateActivity() {
-  const invalidate = useInvalidateAll();
   return useMutation({
     mutationFn: (input: ActivityInput) => api.createActivity(input),
-    onSuccess: invalidate,
+    meta: { domain: 'activities' },
   });
 }
 
 export function useUpdateActivity() {
-  const invalidate = useInvalidateAll();
   return useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: ActivityPatch }) =>
       api.updateActivity(id, patch),
-    onSuccess: invalidate,
+    meta: { domain: 'activities' },
   });
 }
 
 export function useDeleteActivity() {
-  const invalidate = useInvalidateAll();
   return useMutation({
     mutationFn: (id: string) => api.deleteActivity(id),
-    onSuccess: invalidate,
+    meta: { domain: 'activities' },
   });
 }
 
@@ -94,14 +81,17 @@ export function useSocialSummaries(activityIds: string[], enabled = true) {
   });
 }
 
-const invalidateSocial = (queryClient: ReturnType<typeof useQueryClient>) =>
-  queryClient.invalidateQueries({ queryKey: ['activities', 'social'] });
+// Reactions, comments and shares only change social data, so they refresh just that.
+function useInvalidateSocial() {
+  const queryClient = useQueryClient();
+  return () => queryClient.invalidateQueries({ queryKey: activityKeys.socialAll });
+}
 
 export function useToggleReaction(activityId: string) {
-  const queryClient = useQueryClient();
+  const invalidateSocial = useInvalidateSocial();
   return useMutation({
     mutationFn: (reactionType: ReactionType) => api.toggleReaction(activityId, reactionType),
-    onSuccess: () => invalidateSocial(queryClient),
+    onSuccess: invalidateSocial,
   });
 }
 
@@ -115,20 +105,21 @@ export function useComments(activityId: string, enabled: boolean) {
 
 export function useAddComment(activityId: string) {
   const queryClient = useQueryClient();
+  const invalidateSocial = useInvalidateSocial();
   return useMutation({
     mutationFn: (input: CommentInput) => api.addComment(activityId, input),
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: activityKeys.comments(activityId) }),
-        invalidateSocial(queryClient),
+        invalidateSocial(),
       ]),
   });
 }
 
 export function useShareActivity(activityId: string) {
-  const queryClient = useQueryClient();
+  const invalidateSocial = useInvalidateSocial();
   return useMutation({
-    mutationFn: (platform: SharePlatform) => api.recordShare(activityId, platform),
-    onSuccess: () => invalidateSocial(queryClient),
+    mutationFn: () => api.recordShare(activityId),
+    onSuccess: invalidateSocial,
   });
 }

@@ -1,10 +1,9 @@
 import 'server-only';
 import { z } from 'zod';
 import { notFound } from '@/lib/http';
-import { UNITS } from '@/lib/units';
-import { ACTIVITY_TYPES, ACTIVITY_TYPE_LIST } from '@/features/activities/vocabulary';
+import { ActivityInput } from '@/features/activities/model';
 import { createActivity, getActivity, listActivities } from '@/features/activities/server/ops';
-import { CHALLENGE_SCOPES, type ChallengeScope } from '@/features/challenges/model';
+import { ChallengeListQuery, MAX_CHALLENGE_PAGE } from '@/features/challenges/model';
 import { getChallenge, listChallenges } from '@/features/challenges/server/ops';
 import { getClub, listClubs } from '@/features/clubs/server/ops';
 import { getUserStats } from '@/features/stats/server/stats';
@@ -14,14 +13,6 @@ import { getUserStats } from '@/features/stats/server/stats';
 
 const MAX_RESULTS = 50;
 const LIST_RESOURCE_SIZE = 50;
-
-/** Every spelling `log_activity` accepts: our types plus the Strava sport types they map from. */
-const ACTIVITY_TYPE_NAMES = [
-  ...new Set(ACTIVITY_TYPE_LIST.flatMap((t) => [t, ...ACTIVITY_TYPES[t].strava])),
-] as [string, ...string[]];
-const UNIT_NAMES = (Object.entries(UNITS) as [string, { aliases: readonly string[] }][]).flatMap(
-  ([unit, def]) => [unit, ...def.aliases],
-) as [string, ...string[]];
 
 const isDate = (s: string) => !Number.isNaN(Date.parse(s));
 const isoDate = (example: string) =>
@@ -41,15 +32,11 @@ const searchQuery = (examples: string) =>
     .optional()
     .describe(`Search text (e.g. ${examples}). Leave empty to get all.`);
 
-/** Private clubs are only visible to the assistant for members (same rule as the member list). */
-const visibleClubs = async (userId: string) =>
-  (await listClubs(userId, 'all')).filter((c) => c.canViewMembers);
-
 const matches = (q: string | undefined, ...fields: (string | null)[]) =>
   !q || fields.some((f) => f?.toLowerCase().includes(q.toLowerCase()));
 
 /** A tool as the MCP server sees it: JSON Schema for `tools/list`, and a call that validates its args. */
-export interface McpTool {
+interface McpTool {
   description: string;
   inputSchema: Record<string, unknown>;
   call: (userId: string, args: unknown) => Promise<unknown>;
@@ -103,26 +90,7 @@ export const TOOLS: Record<string, McpTool> = {
   log_activity: tool({
     description:
       'Log a new activity for the user that has already happened. The value is converted to the standard unit for the activity type. Sample request: {"name": "Morning 5K Run", "type": "Run", "value": 5, "unit": "kilometers", "date": "2024-01-15T07:00:00Z", "location": "Central Park", "notes": "Great weather today!"}',
-    input: z.object({
-      name: z
-        .string()
-        .trim()
-        .max(200)
-        .describe('Descriptive name for the activity (e.g. "Morning 5K Run", "HIIT Workout")'),
-      type: z.enum(ACTIVITY_TYPE_NAMES).describe('Type of activity - one of the allowed values'),
-      value: z
-        .number()
-        .positive()
-        .describe('Numeric amount (distance, duration, repetitions, ...) in `unit`'),
-      unit: z
-        .enum(UNIT_NAMES)
-        .describe(
-          'Unit of `value`; must suit the activity type (e.g. running → distance or time, push-ups → reps)',
-        ),
-      date: isoDate('2024-01-15T07:00:00Z').describe('When the activity happened (ISO date-time)'),
-      location: z.string().trim().max(200).optional().describe('Where it took place'),
-      notes: z.string().trim().max(2000).optional().describe('Additional notes'),
-    }),
+    input: ActivityInput,
     run: (userId, input) => createActivity(userId, input),
   }),
 
@@ -136,13 +104,12 @@ export const TOOLS: Record<string, McpTool> = {
         .boolean()
         .optional()
         .describe('true: public challenges only; false: private only; omit for both'),
-      scope: z
-        .enum(Object.keys(CHALLENGE_SCOPES) as [ChallengeScope, ...ChallengeScope[]])
-        .default('discover')
-        .describe('discover (upcoming/active), mine (joined or created, not completed), completed'),
+      scope: ChallengeListQuery.shape.scope.describe(
+        'discover (upcoming/active), upcoming (not started), mine (joined or created, not completed), completed',
+      ),
     }),
     run: async (userId, { query, limit, isPublic, scope }) =>
-      (await listChallenges(userId, { scope, q: query || undefined, limit: 100 }))
+      (await listChallenges(userId, { scope, q: query || undefined, limit: MAX_CHALLENGE_PAGE }))
         .filter((c) => isPublic === undefined || c.isPublic === isPublic)
         .slice(0, limit),
   }),
@@ -158,7 +125,7 @@ export const TOOLS: Record<string, McpTool> = {
 
   search_clubs: tool({
     description:
-      'Search clubs by name or description. Returns name, description, member count, privacy and whether the user is a member. Private clubs are only included when the user is a member. Sample request: {"query": "running club", "limit": 10, "isPrivate": false}',
+      'Search clubs by name or description. Returns name, description, member count, privacy and whether the user is a member. Sample request: {"query": "running club", "limit": 10, "isPrivate": false}',
     input: z.object({
       query: searchQuery('"running club", "cycling"'),
       limit,
@@ -168,7 +135,7 @@ export const TOOLS: Record<string, McpTool> = {
         .describe('true: private clubs only; false: public only; omit for both'),
     }),
     run: async (userId, { query, limit, isPrivate }) =>
-      (await visibleClubs(userId))
+      (await listClubs(userId, 'all'))
         .filter(
           (c) =>
             matches(query, c.name, c.description) &&
@@ -181,11 +148,7 @@ export const TOOLS: Record<string, McpTool> = {
     description:
       'Get details about a specific club: metadata, member count, privacy and the user\'s membership. Sample request: {"clubId": "550e8400-e29b-41d4-a716-446655440002"}',
     input: z.object({ clubId: z.guid().describe('Unique identifier of the club to retrieve') }),
-    run: async (userId, { clubId }) => {
-      const club = await getClub(userId, clubId);
-      if (!club.canViewMembers) throw notFound('Club not found');
-      return club;
-    },
+    run: (userId, { clubId }) => getClub(userId, clubId),
   }),
 
   get_user_stats: tool({
@@ -215,6 +178,6 @@ export const RESOURCES: Record<
   'clubs://list': {
     name: 'Clubs List',
     description: 'Clubs the user can see',
-    read: async (userId: string) => (await visibleClubs(userId)).slice(0, LIST_RESOURCE_SIZE),
+    read: async (userId: string) => (await listClubs(userId, 'all')).slice(0, LIST_RESOURCE_SIZE),
   },
 };

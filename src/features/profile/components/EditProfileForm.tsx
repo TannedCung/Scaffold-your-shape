@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent } from 'react';
+import { useState } from 'react';
 import {
   Avatar,
   Button,
@@ -18,7 +18,8 @@ import CloseIcon from '@mui/icons-material/Close';
 import { useSnackbar } from '@/ui/Snackbar';
 import { useCurrentProfile, useUpdateProfile } from '@/features/profile/hooks';
 import type { ProfilePatch, ProfileView } from '@/features/profile/model';
-import { useImageUpload } from '@/features/uploads/hooks';
+import { useImageField } from '@/features/uploads/hooks';
+import { ImageInput } from '@/features/uploads/components/ImageInput';
 
 interface EditProfileFormProps {
   open: boolean;
@@ -61,8 +62,6 @@ export default function EditProfileForm({ open, onClose }: EditProfileFormProps)
 function ProfileFields({ profile, onClose }: { profile: ProfileView; onClose: () => void }) {
   const { showSuccess, showError } = useSnackbar();
   const updateProfile = useUpdateProfile();
-  const upload = useImageUpload();
-  const fileInput = useRef<HTMLInputElement>(null);
   const [name, setName] = useState(profile.name ?? '');
   const [bio, setBio] = useState(profile.bio ?? '');
   const [avatarText, setAvatarText] = useState(profile.avatarUrl ?? '');
@@ -76,22 +75,11 @@ function ProfileFields({ profile, onClose }: { profile: ProfileView; onClose: ()
     setAvatarRef(text.trim() || null);
   };
 
-  const onFile = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    upload.mutate(
-      { file, folder: 'avatars' },
-      {
-        onSuccess: ({ key, url }) => {
-          setAvatarRef(key);
-          setAvatarPreview(url);
-          setAvatarText('');
-        },
-        onError: (error) => showError(error.message),
-      },
-    );
-  };
+  const upload = useImageField('avatars', ({ key, url }) => {
+    setAvatarRef(key);
+    setAvatarPreview(url);
+    setAvatarText('');
+  });
 
   const save = () => {
     const patch: ProfilePatch = { name, bio: bio.trim() || null };
@@ -120,19 +108,19 @@ function ProfileFields({ profile, onClose }: { profile: ProfileView; onClose: ()
           <Stack direction="row" spacing={2} sx={{ alignItems: 'center' }}>
             <Avatar src={avatarPreview ?? undefined} sx={{ width: 64, height: 64 }} />
             <Button
+              component="label"
               variant="outlined"
-              onClick={() => fileInput.current?.click()}
               disabled={busy}
               startIcon={upload.isPending ? <CircularProgress size={18} /> : null}
             >
               Upload photo
+              <ImageInput field={upload} />
             </Button>
             {avatarPreview && (
               <Button color="inherit" onClick={() => onAvatarText('')} disabled={busy}>
                 Remove
               </Button>
             )}
-            <input ref={fileInput} type="file" accept="image/*" hidden onChange={onFile} />
           </Stack>
           <TextField
             label="Avatar URL"

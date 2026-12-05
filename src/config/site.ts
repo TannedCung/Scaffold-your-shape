@@ -1,21 +1,12 @@
 /** App-wide facts used by the shell, metadata, landing page and route guard. Client-safe, no React. */
 
-export type NavIcon =
-  'dashboard' | 'activities' | 'club' | 'challenges' | 'profile' | 'workout' | 'exercises';
+export type NavIcon = 'dashboard' | 'activities' | 'club' | 'challenges' | 'profile' | 'exercises';
 
 export interface NavLink {
   label: string;
   href: string;
   icon: NavIcon;
 }
-
-export interface NavGroup {
-  label: string;
-  icon: NavIcon;
-  children: NavLink[];
-}
-
-export type NavItem = NavLink | NavGroup;
 
 export const site = {
   name: 'Scaffold Your Shape',
@@ -96,17 +87,13 @@ export const PUBLIC_PAGES = [
   site.termsPath,
 ];
 
-export const NAV_ITEMS: NavItem[] = [
+export const NAV_ITEMS: NavLink[] = [
   { label: 'Dashboard', href: paths.dashboard, icon: 'dashboard' },
   { label: 'Activities', href: paths.activities, icon: 'activities' },
   { label: 'Club', href: paths.clubs, icon: 'club' },
   { label: 'Challenges', href: paths.challenges, icon: 'challenges' },
   { label: 'Profile', href: paths.profile, icon: 'profile' },
-  {
-    label: 'Workout',
-    icon: 'workout',
-    children: [{ label: 'Exercises', href: site.exercisesPath, icon: 'exercises' }],
-  },
+  { label: 'Exercises', href: paths.exercises, icon: 'exercises' },
 ];
 
 /**

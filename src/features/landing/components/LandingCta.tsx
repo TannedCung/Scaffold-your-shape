@@ -3,7 +3,6 @@ import { LinkButton } from '@/ui/LinkButton';
 import { site } from '@/config/site';
 import { mintButtonSx, outlinedOnDarkSx } from '@/features/landing/styles';
 
-/** Closing call to action. */
 export function LandingCta() {
   return (
     <Box component="section" sx={{ py: { xs: 8, md: 10 } }}>

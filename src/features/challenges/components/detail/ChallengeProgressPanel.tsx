@@ -4,7 +4,7 @@ import { Box, Chip, LinearProgress, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
 import type { Challenge, ChallengeProgress } from '@/features/challenges/model';
-import { formatAmount } from '@/features/challenges/components/format';
+import { formatScore } from '@/features/points/scoring';
 
 /** The viewer's progress inside the hero. */
 export function ChallengeProgressPanel({
@@ -24,8 +24,8 @@ export function ChallengeProgressPanel({
       })}
     >
       <Typography variant="h5" sx={{ fontWeight: 'bold', mb: 1 }}>
-        Your progress: {formatAmount(progress.value, challenge.unit)} /{' '}
-        {formatAmount(challenge.targetValue, challenge.unit)}
+        Your progress: {formatScore(progress.value, challenge.unit)} /{' '}
+        {formatScore(challenge.targetValue, challenge.unit)}
       </Typography>
       <LinearProgress
         variant="determinate"

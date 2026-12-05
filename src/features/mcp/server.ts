@@ -23,7 +23,7 @@ const JsonRpcRequest = z.object({
 });
 type JsonRpcId = string | number | null;
 
-export type JsonRpcResponse =
+type JsonRpcResponse =
   | { jsonrpc: '2.0'; id: JsonRpcId; result: unknown }
   | { jsonrpc: '2.0'; id: JsonRpcId; error: { code: number; message: string; data?: unknown } };
 

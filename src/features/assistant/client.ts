@@ -1,14 +1,5 @@
-import { ApiError } from '@/lib/fetcher';
-import type { AssistantMessageInput, AssistantStreamEvent } from '@/features/assistant/model';
-
-async function errorOf(response: Response): Promise<ApiError> {
-  const data: unknown = await response.json().catch(() => null);
-  const message =
-    data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
-      ? data.error
-      : `Request failed (${response.status})`;
-  return new ApiError(response.status, message);
-}
+import { apiErrorFrom } from '@/lib/fetcher';
+import { decodeStreamEvents, type AssistantMessageInput } from '@/features/assistant/model';
 
 /** Sends a message to the assistant; `onText` receives each piece of the reply as it streams in. */
 export async function streamAssistantReply(
@@ -23,7 +14,7 @@ export async function streamAssistantReply(
     body: JSON.stringify(body),
     signal,
   });
-  if (!response.ok || !response.body) throw await errorOf(response);
+  if (!response.ok || !response.body) throw await apiErrorFrom(response);
 
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = '';
@@ -31,12 +22,9 @@ export async function streamAssistantReply(
     while (true) {
       const { done, value } = await reader.read();
       if (done) throw new Error('The assistant reply ended unexpectedly');
-      buffer += value;
-      const events = buffer.split('\n\n');
-      buffer = events.pop() ?? '';
-      for (const event of events) {
-        if (!event.startsWith('data: ')) continue;
-        const data = JSON.parse(event.slice('data: '.length)) as AssistantStreamEvent;
+      const { events, rest } = decodeStreamEvents(buffer + value);
+      buffer = rest;
+      for (const data of events) {
         if ('text' in data) onText(data.text);
         else if ('error' in data) throw new Error(data.error);
         else return;

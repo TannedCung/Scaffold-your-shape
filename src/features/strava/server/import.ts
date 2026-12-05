@@ -1,13 +1,13 @@
 import 'server-only';
-import { z } from 'zod';
 import { badRequest } from '@/lib/http';
 import { dimensionOf } from '@/lib/units';
 import { activityTypeDef } from '@/features/activities/vocabulary';
 import type { ActivityImport } from '@/features/activities/model';
 import { importActivities } from '@/features/activities/server/ops';
 import type { StravaImportParams, StravaImportResult } from '@/features/strava/model';
-import { accessTokenFor, getConnection, stravaGet } from '@/features/strava/server/client';
-import { StravaActivity } from '@/features/strava/server/types';
+import { STRAVA_URL, accessTokenFor, listAthleteActivities } from '@/features/strava/server/client';
+import { getConnection } from '@/features/strava/server/repo';
+import type { StravaActivity } from '@/features/strava/server/types';
 
 const toUnixSeconds = (day: string | undefined) =>
   day === undefined ? undefined : Math.floor(Date.parse(`${day}T00:00:00Z`) / 1000);
@@ -25,7 +25,7 @@ function measure(a: StravaActivity): { value: number; unit: string } {
   return { value: (a.moving_time ?? a.elapsed_time ?? 0) / 60, unit: 'minutes' };
 }
 
-export function toActivityImport(a: StravaActivity): ActivityImport {
+function toActivityImport(a: StravaActivity): ActivityImport {
   const type = a.sport_type ?? a.type;
   return {
     stravaId: String(a.id),
@@ -35,7 +35,7 @@ export function toActivityImport(a: StravaActivity): ActivityImport {
     date: a.start_date,
     ...measure(a),
     source: 'Strava',
-    url: `https://www.strava.com/activities/${a.id}`,
+    url: `${STRAVA_URL}/activities/${a.id}`,
     notes: a.description ?? null,
     description: a.description ?? null,
     distance: a.distance ?? null,
@@ -53,15 +53,6 @@ export function toActivityImport(a: StravaActivity): ActivityImport {
     startLatlng: a.start_latlng?.length ? a.start_latlng : null,
     endLatlng: a.end_latlng?.length ? a.end_latlng : null,
     mapPolyline: a.map?.summary_polyline || null,
-    segments: (a.segment_efforts ?? []).map((s) => ({
-      id: s.id,
-      name: s.name,
-      distance: s.distance ?? null,
-      elapsedTime: s.elapsed_time ?? null,
-      movingTime: s.moving_time ?? null,
-      averageWatts: s.average_watts ?? null,
-      startDate: s.start_date ?? null,
-    })),
   };
 }
 
@@ -72,17 +63,12 @@ export async function importFromStrava(
 ): Promise<StravaImportResult> {
   const connection = await getConnection(userId);
   if (!connection) throw badRequest('Not connected to Strava');
-  const activities = await stravaGet(
-    await accessTokenFor(userId, connection),
-    '/athlete/activities',
-    {
-      page: input.page,
-      per_page: input.perPage,
-      after: toUnixSeconds(input.after),
-      before: toUnixSeconds(input.before),
-    },
-    z.array(StravaActivity),
-  );
+  const activities = await listAthleteActivities(await accessTokenFor(userId, connection), {
+    page: input.page,
+    per_page: input.perPage,
+    after: toUnixSeconds(input.after),
+    before: toUnixSeconds(input.before),
+  });
   const { created, updated } = await importActivities(userId, activities.map(toActivityImport));
   return { fetched: activities.length, created, updated };
 }

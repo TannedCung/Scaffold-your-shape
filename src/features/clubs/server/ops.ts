@@ -1,20 +1,25 @@
 import 'server-only';
+import type { z } from 'zod';
 import { db, transaction } from '@/lib/db';
 import { badRequest, conflict, notFound } from '@/lib/http';
+import type { ActivityType } from '@/features/activities/vocabulary';
 import type { ActivityPage } from '@/features/activities/model';
 import { listActivities } from '@/features/activities/server/ops';
-import type { LeaderboardEntry, PointRate } from '@/features/points/model';
+import type { LeaderboardEntry, PointRate, PointRateSettings } from '@/features/points/model';
+import { pointsFor } from '@/features/points/scoring';
 import { rankParticipants } from '@/features/points/server/leaderboard';
-import { getRateTables, getScopeRates, replaceRates } from '@/features/points/server/rates';
-import type {
-  Club,
-  ClubActivityQuery,
-  ClubInput,
-  ClubMember,
-  ClubMemberPage,
-  ClubPatch,
-  ClubRole,
-  ClubScope,
+import { getPointRateSettings, getRateTables, replaceRates } from '@/features/points/server/rates';
+import {
+  CREATOR_ROLE,
+  JOINED_ROLE,
+  type Club,
+  type ClubActivityQuery,
+  type ClubInput,
+  type ClubMember,
+  type ClubMemberPage,
+  type ClubPatch,
+  type ClubRole,
+  type ClubScope,
 } from '@/features/clubs/model';
 import {
   deleteClubRow,
@@ -35,7 +40,7 @@ import {
   assertCanManage,
   assertCanRemove,
   assertCanViewMembers,
-  assertKeepsAnAdmin,
+  assertKeepsAManager,
   assertMember,
   loadClub,
   toClubView,
@@ -54,7 +59,7 @@ export async function getClub(viewerId: string, clubId: string): Promise<Club> {
 export async function createClub(userId: string, input: ClubInput): Promise<Club> {
   const id = await transaction(async (tx) => {
     const clubId = await insertClub(tx, userId, input);
-    await insertMember(tx, clubId, userId, 'admin');
+    await insertMember(tx, clubId, userId, CREATOR_ROLE);
     return clubId;
   });
   return getClub(userId, id);
@@ -73,7 +78,7 @@ export async function deleteClub(userId: string, clubId: string): Promise<void> 
 
 export async function joinClub(userId: string, clubId: string): Promise<Club> {
   await loadClub(clubId, userId);
-  if (!(await insertMember(db, clubId, userId, 'member'))) {
+  if (!(await insertMember(db, clubId, userId, JOINED_ROLE))) {
     throw conflict('Already a member of this club');
   }
   return getClub(userId, clubId);
@@ -99,7 +104,7 @@ export async function removeMember(
         ? badRequest('Not a member of this club')
         : notFound('Member not found');
     }
-    await assertKeepsAnAdmin(tx, clubId, role);
+    await assertKeepsAManager(tx, clubId, role);
     await deleteMember(tx, clubId, targetId);
   });
 }
@@ -116,7 +121,7 @@ export async function setMemberRole(
     const current = await findRole(tx, clubId, targetId);
     if (!current) throw notFound('Member not found');
     if (current === role) return;
-    await assertKeepsAnAdmin(tx, clubId, current);
+    await assertKeepsAManager(tx, clubId, current);
     await updateMemberRole(tx, clubId, targetId, role);
   });
   const member = await findMember(clubId, targetId);
@@ -137,35 +142,42 @@ export async function listMembers(
 export async function listClubActivities(
   viewerId: string,
   clubId: string,
-  query: ClubActivityQuery,
+  query: z.output<typeof ClubActivityQuery>,
 ): Promise<ActivityPage> {
   await assertMember(clubId, viewerId);
   return listActivities(viewerId, { ...query, userIds: await memberIds(clubId) });
 }
 
-/** Members ranked by points under the club's rates; `activityType` 'overall' counts every type. */
+/** Members ranked by points under the club's rates; a null `activityType` counts every type. */
 export async function getClubLeaderboard(
   viewerId: string,
   clubId: string,
-  activityType: string,
+  activityType: ActivityType | null,
 ): Promise<LeaderboardEntry[]> {
   await assertMember(clubId, viewerId);
   const [userIds, rateTables] = await Promise.all([memberIds(clubId), getRateTables({ clubId })]);
-  return rankParticipants({ userIds, activityType, rateTables });
+  return rankParticipants({
+    viewerId,
+    userIds,
+    type: activityType,
+    score: (a) => pointsFor(a, rateTables),
+  });
 }
 
-/** The club's own rate overrides (empty when it uses the defaults). */
-export async function getClubPointRates(viewerId: string, clubId: string): Promise<PointRate[]> {
+export async function getClubPointRates(
+  viewerId: string,
+  clubId: string,
+): Promise<PointRateSettings> {
   await assertCanViewMembers(clubId, viewerId);
-  return getScopeRates('club', clubId);
+  const { canManage } = await getClub(viewerId, clubId);
+  return getPointRateSettings('club', clubId, canManage);
 }
 
 export async function setClubPointRates(
   viewerId: string,
   clubId: string,
   rates: PointRate[],
-): Promise<PointRate[]> {
+): Promise<PointRateSettings> {
   await assertCanManage(clubId, viewerId);
-  await replaceRates('club', clubId, rates);
-  return getScopeRates('club', clubId);
+  return replaceRates('club', clubId, rates);
 }

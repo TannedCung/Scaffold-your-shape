@@ -1,6 +1,6 @@
 import 'server-only';
 import { forbidden, notFound } from '@/lib/http';
-import { challengeStatus } from '@/features/challenges/model';
+import { challengeStatus, isOpenForJoining } from '@/features/challenges/model';
 import type { ChallengeRecord } from '@/features/challenges/server/repo';
 
 // Product rules:
@@ -8,17 +8,17 @@ import type { ChallengeRecord } from '@/features/challenges/server/repo';
 // - Otherwise a challenge is visible when it is public, when the viewer participates (they keep
 //   access if it becomes private), or when it belongs to a club the viewer is a member of.
 // - Only the creator may edit or delete a challenge or change its point rates.
-// - Anyone who can see a challenge may join while it is upcoming or active and not full, and may
-//   leave at any time. Routes enforce "signed in" with `auth: 'user'`.
+// - Anyone who can see a challenge may join while it is open for joining (`isOpenForJoining`) and
+//   not full, and may leave at any time. Routes enforce "signed in" with `auth: 'user'`.
 
 export function canViewChallenge(viewerId: string, c: ChallengeRecord): boolean {
-  if (c.creatorId === viewerId) return true;
+  if (c.creator?.id === viewerId) return true;
   if (c.state === 'draft') return false;
   return c.isPublic || c.isParticipant || c.inClub;
 }
 
 export function canEditChallenge(viewerId: string, c: ChallengeRecord): boolean {
-  return c.creatorId === viewerId;
+  return c.creator?.id === viewerId;
 }
 
 export function isFull(c: ChallengeRecord): boolean {
@@ -26,11 +26,10 @@ export function isFull(c: ChallengeRecord): boolean {
 }
 
 export function canJoinChallenge(viewerId: string, c: ChallengeRecord, now = new Date()): boolean {
-  const status = challengeStatus(c, now);
   return (
     canViewChallenge(viewerId, c) &&
     !c.isParticipant &&
-    (status === 'upcoming' || status === 'active') &&
+    isOpenForJoining(challengeStatus(c, now)) &&
     !isFull(c)
   );
 }

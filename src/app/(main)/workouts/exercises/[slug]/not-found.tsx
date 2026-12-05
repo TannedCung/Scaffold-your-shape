@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Alert, Button, Container } from '@mui/material';
+import { paths } from '@/config/site';
 
 export default function ExerciseNotFound() {
   return (
@@ -7,7 +8,7 @@ export default function ExerciseNotFound() {
       <Alert
         severity="error"
         action={
-          <Button component={Link} href="/workouts/exercises" color="inherit" size="small">
+          <Button component={Link} href={paths.exercises} color="inherit" size="small">
             All exercises
           </Button>
         }

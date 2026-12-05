@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Box, Skeleton } from '@mui/material';
 import { StatCard, type StatCardTone } from '@/features/stats/components/StatCard';
 
-export interface StatCardItem {
+interface StatCardItem {
   title: string;
   value: ReactNode;
   subtitle?: string;
@@ -28,10 +28,10 @@ export function StatCardGrid({ cards }: { cards: StatCardItem[] }) {
   );
 }
 
-export function StatCardGridSkeleton({ count = 4 }: { count?: number }) {
+export function StatCardGridSkeleton() {
   return (
     <Box sx={GRID}>
-      {Array.from({ length: count }, (_, i) => (
+      {Array.from({ length: 4 }, (_, i) => (
         <Skeleton key={i} variant="rectangular" height={140} sx={{ borderRadius: 3 }} />
       ))}
     </Box>

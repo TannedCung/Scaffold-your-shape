@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Card, CardContent, Grid, Paper, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';

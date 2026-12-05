@@ -7,22 +7,14 @@ import { Lock as LockIcon, Public as PublicIcon } from '@mui/icons-material';
 export function ClubPrivacySwitch({
   checked,
   onChange,
-  disabled,
 }: {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  disabled?: boolean;
 }) {
   return (
     <FormControlLabel
       sx={{ m: 0, width: '100%', alignItems: 'center', gap: 1 }}
-      control={
-        <Switch
-          checked={checked}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.checked)}
-        />
-      }
+      control={<Switch checked={checked} onChange={(e) => onChange(e.target.checked)} />}
       label={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           {checked ? <LockIcon fontSize="small" /> : <PublicIcon fontSize="small" />}

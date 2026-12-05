@@ -12,19 +12,13 @@ export class HttpError extends Error {
   }
 }
 export const badRequest = (message = 'Bad request') => new HttpError(400, message);
-export const unauthorized = (message = 'Unauthorized') => new HttpError(401, message);
+const unauthorized = () => new HttpError(401, 'Unauthorized');
 export const forbidden = (message = 'Forbidden') => new HttpError(403, message);
 export const notFound = (message = 'Not found') => new HttpError(404, message);
 export const conflict = (message = 'Conflict') => new HttpError(409, message);
 
-/** Return from a handler to choose the status code; plain values are sent as 200 JSON. */
-export class Reply {
-  constructor(
-    readonly body: unknown,
-    readonly status: number,
-  ) {}
-}
-export const created = (body: unknown) => new Reply(body, 201);
+/** Return from a handler for a 201; plain values are sent as 200 JSON. */
+export const created = (body: unknown) => NextResponse.json(body, { status: 201 });
 
 /**
  * - `user`: requires a signed-in session.
@@ -96,7 +90,6 @@ export function route<A extends AuthMode, P = undefined, Q = undefined, B = unde
       const body = spec.body ? spec.body.parse(await readBody(request)) : (undefined as B);
       const result = await handler({ user, params, query, body, request } as Context<A, P, Q, B>);
       if (result instanceof Response) return result;
-      if (result instanceof Reply) return NextResponse.json(result.body, { status: result.status });
       return NextResponse.json(result ?? null);
     } catch (error) {
       if (error instanceof HttpError) {

@@ -1,5 +1,3 @@
-'use client';
-
 import { Box, Card, CardContent, Chip, Divider, Stack, Typography } from '@mui/material';
 import { FitnessCenterOutlined as EquipmentIcon } from '@mui/icons-material';
 import type { Exercise } from '../model';

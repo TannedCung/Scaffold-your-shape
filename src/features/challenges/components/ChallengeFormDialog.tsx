@@ -21,6 +21,7 @@ import {
   toChallengeInput,
   type ChallengeFormValues,
 } from '@/features/challenges/components/challengeForm';
+import { paths } from '@/config/site';
 
 function FormDialog({
   open,
@@ -114,7 +115,7 @@ export function CreateChallengeDialog({ open, onClose }: { open: boolean; onClos
             onSuccess: (challenge) => {
               showSuccess('Challenge created');
               onClose();
-              router.push(`/challenges/${challenge.id}`);
+              router.push(paths.challenge(challenge.id));
             },
             onError: (e) => showError(e.message),
           },

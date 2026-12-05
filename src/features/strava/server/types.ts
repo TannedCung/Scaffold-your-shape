@@ -12,16 +12,6 @@ export type StravaToken = z.infer<typeof StravaToken>;
 
 const num = z.number().nullish();
 
-export const StravaSegmentEffort = z.object({
-  id: z.number(),
-  name: z.string(),
-  distance: num,
-  elapsed_time: num,
-  moving_time: num,
-  average_watts: num,
-  start_date: z.string().nullish(),
-});
-
 /** The fields we use from a Strava activity (GET /athlete/activities returns the summary form). */
 export const StravaActivity = z.object({
   id: z.number(),
@@ -45,7 +35,5 @@ export const StravaActivity = z.object({
   start_latlng: z.array(z.number()).nullish(),
   end_latlng: z.array(z.number()).nullish(),
   map: z.object({ summary_polyline: z.string().nullish() }).nullish(),
-  // Only the detailed activity (GET /activities/{id}) carries segment efforts.
-  segment_efforts: z.array(StravaSegmentEffort).nullish(),
 });
 export type StravaActivity = z.infer<typeof StravaActivity>;

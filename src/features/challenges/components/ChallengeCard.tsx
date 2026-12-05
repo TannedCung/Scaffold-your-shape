@@ -17,14 +17,16 @@ import { alpha } from '@mui/material/styles';
 import { DateRange as DateRangeIcon, People as PeopleIcon } from '@mui/icons-material';
 import { ActivityTypeChip } from '@/features/activities/components/ActivityTypeChip';
 import { CHALLENGE_STATUS_LABELS, type Challenge } from '@/features/challenges/model';
-import { formatAmount, formatWindow, timeLabel } from '@/features/challenges/components/format';
+import { formatScore } from '@/features/points/scoring';
+import { formatWindow, timeLabel } from '@/features/challenges/components/format';
+import { paths } from '@/config/site';
 
 const FALLBACK_IMAGE = '/images/fitness.jpg';
 
 export function ChallengeCard({ challenge }: { challenge: Challenge }) {
   const router = useRouter();
   const { progress } = challenge;
-  const open = () => router.push(`/challenges/${challenge.id}`);
+  const open = () => router.push(paths.challenge(challenge.id));
 
   return (
     <Card sx={{ height: '100%', borderRadius: 2 }}>
@@ -101,8 +103,8 @@ export function ChallengeCard({ challenge }: { challenge: Challenge }) {
               </Typography>
               <Typography variant="body2" sx={{ fontWeight: 600 }}>
                 {progress
-                  ? `${formatAmount(progress.value, challenge.unit)} / ${formatAmount(challenge.targetValue, challenge.unit)}`
-                  : formatAmount(challenge.targetValue, challenge.unit)}
+                  ? `${formatScore(progress.value, challenge.unit)} / ${formatScore(challenge.targetValue, challenge.unit)}`
+                  : formatScore(challenge.targetValue, challenge.unit)}
               </Typography>
             </Box>
             {progress && (

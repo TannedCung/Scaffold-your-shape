@@ -227,7 +227,6 @@ export const ACTIVITY_TYPE_LIST = Object.keys(ACTIVITY_TYPES) as ActivityType[];
 /** Activity type a challenge or leaderboard uses to mean "any type". */
 export const ANY_ACTIVITY_TYPE = 'overall';
 
-/** Fallback for types we cannot recognise. */
 const FALLBACK_TYPE: ActivityType = 'workout';
 
 const BY_NAME: Record<string, ActivityType> = Object.fromEntries(

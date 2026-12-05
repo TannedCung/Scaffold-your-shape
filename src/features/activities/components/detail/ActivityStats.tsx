@@ -1,5 +1,3 @@
-'use client';
-
 import type { ReactNode } from 'react';
 import { Avatar, Box, Button, Card, CardContent, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';

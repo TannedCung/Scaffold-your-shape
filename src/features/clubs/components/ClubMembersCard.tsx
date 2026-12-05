@@ -19,7 +19,6 @@ import { ClubRoleChip } from '@/features/clubs/components/ClubRoleChip';
 
 const SHOWN = 10;
 
-/** The first members of the club with their roles. */
 export function ClubMembersCard({ clubId }: { clubId: string }) {
   const members = useClubMembers(clubId);
 

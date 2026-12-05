@@ -11,7 +11,7 @@ export const GET = route(
     params,
     query: z.object({ limit: z.coerce.number().int().min(1).max(100).default(50) }),
   },
-  ({ params, query }) => listComments(params.id, query.limit),
+  ({ user, params, query }) => listComments(user.id, params.id, query.limit),
 );
 
 export const POST = route(

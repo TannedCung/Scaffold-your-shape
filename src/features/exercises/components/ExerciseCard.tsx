@@ -23,6 +23,7 @@ import { muscleLabel } from '../muscles';
 import { DifficultyChip, ExerciseTypeChip } from './ExerciseChips';
 import { exerciseImage } from '@/features/exercises/images';
 import { MuscleDiagram3D } from './MuscleDiagram3D';
+import { paths } from '@/config/site';
 
 const VISIBLE_MUSCLES = 3;
 
@@ -72,7 +73,7 @@ export function ExerciseCard({ exercise }: { exercise: Exercise }) {
         }}
       >
         <Box>
-          <Link href={`/workouts/exercises/${exercise.slug}`} style={{ textDecoration: 'none' }}>
+          <Link href={paths.exercise(exercise.slug)} style={{ textDecoration: 'none' }}>
             <Card
               sx={{
                 borderRadius: '16px',

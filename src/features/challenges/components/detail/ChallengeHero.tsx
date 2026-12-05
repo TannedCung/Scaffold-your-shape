@@ -19,7 +19,8 @@ import {
   DIFFICULTY_LEVELS,
   type Challenge,
 } from '@/features/challenges/model';
-import { formatAmount, timeLabel } from '@/features/challenges/components/format';
+import { formatScore } from '@/features/points/scoring';
+import { timeLabel } from '@/features/challenges/components/format';
 import { ChallengeProgressPanel } from '@/features/challenges/components/detail/ChallengeProgressPanel';
 import { ChallengeActions } from '@/features/challenges/components/detail/ChallengeActions';
 
@@ -88,7 +89,7 @@ export function ChallengeHero({ challenge: c }: { challenge: Challenge }) {
             </Stack>
 
             <Stack direction="row" spacing={4} sx={{ flexWrap: 'wrap', rowGap: 1 }}>
-              <Fact icon={<FlagIcon />} text={`Goal: ${formatAmount(c.targetValue, c.unit)}`} />
+              <Fact icon={<FlagIcon />} text={`Goal: ${formatScore(c.targetValue, c.unit)}`} />
               <Fact
                 icon={<GroupIcon />}
                 text={

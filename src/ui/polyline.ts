@@ -1,6 +1,6 @@
 /** Decodes an encoded polyline (Google/Strava format) into [lat, lng] pairs. */
-export function decodePolyline(encoded: string, precision = 5): [number, number][] {
-  const factor = 10 ** precision;
+export function decodePolyline(encoded: string): [number, number][] {
+  const factor = 1e5;
   const points: [number, number][] = [];
   let index = 0;
   let lat = 0;

@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
+import { paths } from '@/config/site';
 import type { Challenge } from '@/features/challenges/model';
-import { formatAmount, timeLabel } from '@/features/challenges/components/format';
+import { formatScore } from '@/features/points/scoring';
+import { timeLabel } from '@/features/challenges/components/format';
 
 /** Progress bars for the viewer's running challenges. */
 export function ChallengeProgressList({ challenges }: { challenges: Challenge[] }) {
@@ -23,7 +25,7 @@ export function ChallengeProgressList({ challenges }: { challenges: Challenge[] 
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1, gap: 1 }}>
               <Typography
                 component={Link}
-                href={`/challenges/${c.id}`}
+                href={paths.challenge(c.id)}
                 sx={{ fontWeight: 500, color: 'text.primary', textDecoration: 'none' }}
               >
                 {c.title}
@@ -39,8 +41,7 @@ export function ChallengeProgressList({ challenges }: { challenges: Challenge[] 
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                {formatAmount(c.progress?.value ?? 0, c.unit)} /{' '}
-                {formatAmount(c.targetValue, c.unit)}
+                {formatScore(c.progress?.value ?? 0, c.unit)} / {formatScore(c.targetValue, c.unit)}
               </Typography>
               <Typography variant="body2" sx={{ color: 'text.secondary' }}>
                 {timeLabel(c)}

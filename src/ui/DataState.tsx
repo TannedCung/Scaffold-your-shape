@@ -4,7 +4,6 @@ import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material'
 import type { ReactNode } from 'react';
 
 interface DataStateProps<T> {
-  /** Result of a query hook (TanStack Query). */
   query: { data: T | undefined; isPending: boolean; error: Error | null; refetch?: () => unknown };
   /** When true for the loaded data, `empty` is shown instead of children. */
   isEmpty?: (data: T) => boolean;
@@ -21,7 +20,7 @@ export function LoadingState() {
   );
 }
 
-export function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => unknown }) {
+function ErrorState({ message, onRetry }: { message?: string; onRetry?: () => unknown }) {
   return (
     <Alert
       severity="error"

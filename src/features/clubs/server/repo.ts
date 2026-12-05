@@ -2,15 +2,20 @@ import 'server-only';
 import { db, sql, type Db, type Sql } from '@/lib/db';
 import { resolveImageUrl } from '@/features/uploads/server/storage';
 import { toUserSummaries } from '@/features/profile/server/summary';
-import type { Club, ClubInput, ClubMember, ClubPatch, ClubRole } from '@/features/clubs/model';
+import {
+  MANAGER_ROLES,
+  type Club,
+  type ClubInput,
+  type ClubMember,
+  type ClubPatch,
+  type ClubRole,
+} from '@/features/clubs/model';
 
-/** A club without viewer-specific flags. */
 export type ClubRecord = Omit<
   Club,
   'isMember' | 'role' | 'joinedAt' | 'canManage' | 'canViewMembers'
 >;
 
-/** A club plus the viewer's membership in it. */
 export interface ClubWithRole {
   club: ClubRecord;
   role: ClubRole | null;
@@ -34,7 +39,8 @@ interface ClubRow {
 
 const selectClubs = (viewerId: string) => sql`
   SELECT c.id, c.name, c.description, c.creator_id, c.image_url, c.background_image_url,
-         (SELECT count(*)::int FROM club_members m WHERE m.club_id = c.id) AS member_count, c.is_private, c.created_at, c.updated_at, cm.role AS viewer_role,
+         (SELECT count(*)::int FROM club_members m WHERE m.club_id = c.id) AS member_count,
+         c.is_private, c.created_at, c.updated_at, cm.role AS viewer_role,
          cm.joined_at AS viewer_joined_at
   FROM clubs c
   LEFT JOIN club_members cm ON cm.club_id = c.id AND cm.user_id = ${viewerId}`;
@@ -78,12 +84,11 @@ export async function findClub(id: string, viewerId: string): Promise<ClubWithRo
 }
 
 export async function insertClub(tx: Db, creatorId: string, input: ClubInput): Promise<string> {
-  const row = await tx.queryOne<{ id: string }>(sql`
+  const row = await tx.one<{ id: string }>(sql`
     INSERT INTO clubs (name, description, creator_id, is_private, image_url, background_image_url)
     VALUES (${input.name}, ${input.description}, ${creatorId}, ${input.isPrivate ?? false},
             ${input.image ?? null}, ${input.backgroundImage ?? null})
     RETURNING id`);
-  if (!row) throw new Error('Club insert returned no row');
   return row.id;
 }
 
@@ -113,6 +118,14 @@ export async function lockClub(tx: Db, clubId: string): Promise<void> {
   await tx.query(sql`SELECT id FROM clubs WHERE id = ${clubId} FOR UPDATE`);
 }
 
+/** SQL boolean: `userId` is a member of the club whose id is the expression `clubId`. */
+export const isClubMemberSql = (clubId: Sql, userId: string): Sql => sql`
+  EXISTS (SELECT 1 FROM club_members m WHERE m.club_id = ${clubId} AND m.user_id = ${userId})`;
+
+export async function isClubMember(clubId: string, userId: string): Promise<boolean> {
+  return (await findRole(db, clubId, userId)) !== null;
+}
+
 export async function findRole(q: Db, clubId: string, userId: string): Promise<ClubRole | null> {
   const row = await q.queryOne<{ role: ClubRole }>(
     sql`SELECT role FROM club_members WHERE club_id = ${clubId} AND user_id = ${userId}`,
@@ -120,10 +133,10 @@ export async function findRole(q: Db, clubId: string, userId: string): Promise<C
   return row?.role ?? null;
 }
 
-export async function countAdmins(q: Db, clubId: string): Promise<number> {
-  const row = await q.queryOne<{ n: number }>(
-    sql`SELECT count(*)::int AS n FROM club_members WHERE club_id = ${clubId} AND role = 'admin'`,
-  );
+export async function countManagers(q: Db, clubId: string): Promise<number> {
+  const row = await q.queryOne<{ n: number }>(sql`
+    SELECT count(*)::int AS n FROM club_members
+    WHERE club_id = ${clubId} AND role = ANY(${MANAGER_ROLES})`);
   return row?.n ?? 0;
 }
 

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { site } from '@/config/site';
+import { paths, site } from '@/config/site';
 import { siteUrl } from '@/lib/siteUrl';
 import { listExerciseSlugs } from '@/features/exercises/server/repo';
 
@@ -38,7 +38,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.3,
     },
     ...exercises.map(({ slug, updatedAt }) => ({
-      url: `${base}${site.exercisesPath}/${slug}`,
+      url: `${base}${paths.exercise(slug)}`,
       lastModified: updatedAt ? new Date(updatedAt) : now,
       changeFrequency: 'monthly' as const,
       priority: 0.7,

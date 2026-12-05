@@ -2,22 +2,18 @@ import { apiFetch } from '@/lib/fetcher';
 import type {
   Activity,
   ActivityComment,
-  ActivityDetail,
   ActivityInput,
-  ActivityListQuery,
+  ActivityListParams,
   ActivityPage,
   ActivityPatch,
   CommentInput,
   ReactionResult,
   ReactionType,
-  SharePlatform,
   SocialSummary,
 } from '@/features/activities/model';
 
-export const listActivities = (query: ActivityListQuery = {}) =>
+export const listActivities = (query: ActivityListParams = {}) =>
   apiFetch<ActivityPage>('/api/activities', { query });
-
-export const getActivity = (id: string) => apiFetch<ActivityDetail>(`/api/activities/${id}`);
 
 export const createActivity = (input: ActivityInput) =>
   apiFetch<Activity>('/api/activities', { method: 'POST', body: input });
@@ -49,5 +45,5 @@ export const addComment = (activityId: string, input: CommentInput) =>
     body: input,
   });
 
-export const recordShare = (activityId: string, platform: SharePlatform) =>
-  apiFetch<null>(`/api/activities/${activityId}/share`, { method: 'POST', body: { platform } });
+export const recordShare = (activityId: string) =>
+  apiFetch<null>(`/api/activities/${activityId}/share`, { method: 'POST' });

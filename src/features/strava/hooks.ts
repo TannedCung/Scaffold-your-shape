@@ -2,27 +2,21 @@
 
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useSnackbar } from '@/ui/Snackbar';
-import { profileKeys } from '@/features/profile/hooks';
 import * as api from '@/features/strava/client';
 import { parseConnectResult, withoutConnectResult } from '@/features/strava/model';
 
-/** Imports a page of Strava activities; imported activities feed every derived view, so all queries refresh. */
+/** Imports a page of Strava activities (writes activities, not just Strava state). */
 export function useStravaImport() {
-  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: api.importFromStrava,
-    onSuccess: () => queryClient.invalidateQueries(),
+    meta: { domain: ['strava', 'activities'] },
   });
 }
 
 export function useDisconnectStrava() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: api.disconnectStrava,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: profileKeys.current }),
-  });
+  return useMutation({ mutationFn: api.disconnectStrava, meta: { domain: 'strava' } });
 }
 
 /** Shows the OAuth callback's result (see `connectResultQuery`) once, then removes it from the URL. */

@@ -84,15 +84,7 @@ function FormDialog({
 }
 
 /** "Add activity" dialog; lists, leaderboards and stats refresh through query invalidation. */
-export function CreateActivityDialog({
-  open,
-  onClose,
-  onSuccess,
-}: {
-  open: boolean;
-  onClose: () => void;
-  onSuccess?: () => void;
-}) {
+export function CreateActivityDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { showSuccess, showError } = useSnackbar();
   const create = useCreateActivity();
   return (
@@ -109,7 +101,6 @@ export function CreateActivityDialog({
         create.mutate(input, {
           onSuccess: () => {
             showSuccess('Activity added successfully!');
-            onSuccess?.();
             onClose();
           },
           onError: (e) => showError(e.message),

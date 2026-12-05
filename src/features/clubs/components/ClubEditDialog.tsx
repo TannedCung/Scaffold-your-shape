@@ -7,7 +7,6 @@ import type { Club } from '@/features/clubs/model';
 import { ClubSettingsForm } from '@/features/clubs/components/ClubSettingsForm';
 import { ClubMembersManager } from '@/features/clubs/components/ClubMembersManager';
 
-/** "Manage Club" dialog for managers: settings and member roles. */
 export function ClubEditDialog({
   club,
   open,

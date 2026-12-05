@@ -1,8 +1,9 @@
-/** Activity API contract: DTOs returned by /api/activities* and the zod schemas for their inputs. */
 import { z } from 'zod';
 import { parseUnit } from '@/lib/units';
 import {
-  parseActivityType,
+  ACTIVITY_TYPE_LIST,
+  ActivityTypeFilter,
+  ActivityTypeSchema,
   unitsForActivityType,
   type ActivityType,
 } from '@/features/activities/vocabulary';
@@ -44,7 +45,6 @@ export interface Activity {
   canEdit: boolean;
 }
 
-/** A Strava segment effort within an activity. */
 export interface ActivitySegment {
   id: string;
   name: string;
@@ -59,61 +59,85 @@ export interface ActivityDetail extends Activity {
   points: number;
 }
 
-/** A page of activities. */
 export interface ActivityPage {
   items: Activity[];
   total: number;
 }
 
+/** The fields scoring and challenge progress read from an activity. */
+export type ScoringActivity = Pick<
+  Activity,
+  'userId' | 'type' | 'value' | 'unit' | 'date' | 'distance' | 'movingTime' | 'elapsedTime'
+>;
+
 const isDate = (s: string) => !Number.isNaN(Date.parse(s));
 
 /** True when `unit` is a unit the activity type can be measured in. */
-export function isUnitForActivityType(type: string, unit: string): boolean {
+function isUnitForActivityType(type: string, unit: string): boolean {
   const parsed = parseUnit(unit);
   return parsed !== null && unitsForActivityType(type).includes(parsed);
 }
 
+// The descriptions double as the MCP `log_activity` tool documentation.
 const activityFields = z.object({
-  type: z
+  name: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .describe('Descriptive name (e.g. "Morning 5K Run"); defaults to the type\'s label'),
+  type: ActivityTypeSchema.describe(
+    `Activity type: one of ${ACTIVITY_TYPE_LIST.join(', ')} (common spellings and Strava sport types are accepted)`,
+  ),
+  value: z
+    .number()
+    .finite()
+    .positive()
+    .describe('Numeric amount (distance, duration, repetitions, ...) in `unit`'),
+  unit: z
     .string()
     .trim()
     .min(1)
-    .max(50)
-    .refine((t) => parseActivityType(t) !== null, 'Unknown activity type'),
-  name: z.string().trim().max(200).optional(),
-  date: z.string().refine(isDate, 'Invalid date'),
-  value: z.number().finite().positive(),
-  unit: z.string().trim().min(1).max(30),
-  location: z.string().trim().max(200).nullish(),
-  notes: z.string().trim().max(2000).nullish(),
+    .max(30)
+    .describe('Unit of `value`; must suit the type (e.g. run: distance or time, push-ups: reps)'),
+  date: z
+    .string()
+    .refine(isDate, 'Invalid date')
+    .describe('When the activity happened, ISO date-time (e.g. "2024-01-15T07:00:00Z")'),
+  location: z.string().trim().max(200).nullish().describe('Where it took place'),
+  notes: z.string().trim().max(2000).nullish().describe('Additional notes'),
 });
 
-const unitMatchesType = (a: { type?: string; unit?: string }, ctx: z.RefinementCtx) => {
+const unitMatchesType = (a: { type?: ActivityType; unit?: string }, ctx: z.RefinementCtx) => {
   if (a.type !== undefined && a.unit !== undefined && !isUnitForActivityType(a.type, a.unit)) {
-    ctx.addIssue({ code: 'custom', path: ['unit'], message: `Invalid unit for ${a.type}` });
+    ctx.addIssue({
+      code: 'custom',
+      path: ['unit'],
+      message: `Invalid unit '${a.unit}' for ${a.type}`,
+    });
   }
 };
 
-/** Body of POST /api/activities (and MCP `log_activity`). */
+/** Body of POST /api/activities and the MCP `log_activity` input. */
 export const ActivityInput = activityFields.superRefine(unitMatchesType);
-export type ActivityInput = z.infer<typeof ActivityInput>;
+export type ActivityInput = z.output<typeof ActivityInput>;
 
 /** Body of PATCH /api/activities/[id]: any subset of the create fields. */
 export const ActivityPatch = activityFields.partial().superRefine(unitMatchesType);
-export type ActivityPatch = z.infer<typeof ActivityPatch>;
+export type ActivityPatch = z.output<typeof ActivityPatch>;
 
-/** Query of GET /api/activities. Defaults to the viewer's own activities. */
+export const ACTIVITY_PAGE_SIZE = 20;
+export const MAX_ACTIVITY_PAGE = 100;
+
+/** Query of GET /api/activities (always the viewer's own activities). */
 export const ActivityListQuery = z.object({
-  userId: z.string().min(1).optional(),
-  type: z.string().trim().min(1).max(50).optional(),
+  type: ActivityTypeFilter,
   q: z.string().trim().min(1).max(100).optional(),
-  from: z.string().refine(isDate, 'Invalid date').optional(),
-  to: z.string().refine(isDate, 'Invalid date').optional(),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
+  limit: z.coerce.number().int().min(1).max(MAX_ACTIVITY_PAGE).default(ACTIVITY_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),
   order: z.enum(['newest', 'oldest']).default('newest'),
 });
-export type ActivityListQuery = Partial<z.output<typeof ActivityListQuery>>;
+export type ActivityListParams = Partial<z.output<typeof ActivityListQuery>>;
 
 /** A Strava activity mapped to our fields, for `importActivities` (upserted by `stravaId`). */
 export interface ActivityImport {
@@ -123,7 +147,7 @@ export interface ActivityImport {
   date: string;
   value: number;
   unit: string;
-  source?: string;
+  source: string;
   url?: string | null;
   location?: string | null;
   notes?: string | null;
@@ -144,18 +168,9 @@ export interface ActivityImport {
   startLatlng?: number[] | null;
   endLatlng?: number[] | null;
   mapPolyline?: string | null;
-  segments?: {
-    id: number;
-    name: string;
-    distance: number | null;
-    elapsedTime: number | null;
-    movingTime: number | null;
-    averageWatts: number | null;
-    startDate: string | null;
-  }[];
 }
 
-/** Reactions a user can leave; one per user per activity. The DB CHECK on activity_reactions mirrors the keys. */
+/** Reactions a user can leave; one per user per activity. Mirrors the CHECK on activity_reactions (20250817080207_add_social_features.sql). */
 export const REACTIONS = {
   like: { emoji: '👍', label: 'Like', color: 'info.main' },
   love: { emoji: '❤️', label: 'Love', color: 'error.main' },
@@ -198,29 +213,12 @@ export interface ActivityComment {
   replies: ActivityComment[];
 }
 
+/** Mirrors the length CHECK on activity_comments.content (20250817080207_add_social_features.sql). */
+export const COMMENT_MAX_LENGTH = 500;
+
 /** Body of POST /api/activities/[id]/comments. */
 export const CommentInput = z.object({
-  content: z.string().trim().min(1, 'Comment cannot be empty').max(500),
+  content: z.string().trim().min(1, 'Comment cannot be empty').max(COMMENT_MAX_LENGTH),
   parentCommentId: z.guid().nullish(),
 });
 export type CommentInput = z.infer<typeof CommentInput>;
-
-/** Where an activity can be shared; `copy` copies the link (an internal share). */
-export const SHARE_PLATFORMS = [
-  'copy',
-  'twitter',
-  'facebook',
-  'linkedin',
-  'whatsapp',
-  'telegram',
-] as const;
-export type SharePlatform = (typeof SHARE_PLATFORMS)[number];
-
-/** Body of POST /api/activities/[id]/share (records the share; the link is built client-side). */
-export const ShareInput = z.object({
-  platform: z
-    .enum(SHARE_PLATFORMS)
-    .nullish()
-    .transform((p) => p ?? 'copy'),
-});
-export type ShareInput = z.input<typeof ShareInput>;

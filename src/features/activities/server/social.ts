@@ -6,13 +6,13 @@ import type {
   CommentInput,
   ReactionResult,
   ReactionType,
-  SharePlatform,
   SocialSummary,
 } from '@/features/activities/model';
 import { toUserSummaries } from '@/features/profile/server/summary';
-import { assertCanViewActivity } from '@/features/activities/server/policy';
+import { activityVisibleTo } from '@/features/activities/server/policy';
+import { assertCanViewActivity } from '@/features/activities/server/ops';
 
-/** Reactions, comment and share counts for each requested activity (missing ids get empty summaries). */
+/** Reactions, comment and share counts for each requested activity (missing or hidden ids get empty summaries). */
 export async function getSocialSummaries(
   viewerId: string,
   activityIds: string[],
@@ -26,14 +26,16 @@ export async function getSocialSummaries(
       avatar_url: string | null;
     }>(sql`
       SELECT r.activity_id, r.reaction_type, r.user_id, p.name, p.avatar_url
-      FROM activity_reactions r JOIN profiles p ON p.id = r.user_id
-      WHERE r.activity_id = ANY(${activityIds})
+      FROM activity_reactions r
+      JOIN activities a ON a.id = r.activity_id
+      JOIN profiles p ON p.id = r.user_id
+      WHERE r.activity_id = ANY(${activityIds}) AND ${activityVisibleTo(viewerId)}
       ORDER BY r.created_at DESC`),
     db.query<{ activity_id: string; comments: number; shares: number }>(sql`
       SELECT a.id AS activity_id,
              (SELECT count(*)::int FROM activity_comments c WHERE c.activity_id = a.id) AS comments,
              (SELECT count(*)::int FROM activity_shares s WHERE s.activity_id = a.id) AS shares
-      FROM activities a WHERE a.id = ANY(${activityIds})`),
+      FROM activities a WHERE a.id = ANY(${activityIds}) AND ${activityVisibleTo(viewerId)}`),
   ]);
   const users = await toUserSummaries(
     reactions.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
@@ -68,7 +70,7 @@ export async function toggleReaction(
   activityId: string,
   reactionType: ReactionType,
 ): Promise<ReactionResult> {
-  await assertCanViewActivity(activityId);
+  await assertCanViewActivity(userId, activityId);
   const row = await db.queryOne<{ reaction_type: ReactionType }>(sql`
     WITH removed AS (
       DELETE FROM activity_reactions
@@ -113,8 +115,12 @@ async function toComments(rows: CommentRow[]): Promise<ActivityComment[]> {
 }
 
 /** Newest top-level comments (up to `limit`), each with its replies oldest first. */
-export async function listComments(activityId: string, limit: number): Promise<ActivityComment[]> {
-  await assertCanViewActivity(activityId);
+export async function listComments(
+  viewerId: string,
+  activityId: string,
+  limit: number,
+): Promise<ActivityComment[]> {
+  await assertCanViewActivity(viewerId, activityId);
   const rows = await db.query<CommentRow>(sql`
     WITH top AS (
       SELECT id FROM activity_comments
@@ -137,7 +143,7 @@ export async function addComment(
   activityId: string,
   input: CommentInput,
 ): Promise<ActivityComment> {
-  await assertCanViewActivity(activityId);
+  await assertCanViewActivity(userId, activityId);
   if (input.parentCommentId) {
     const parent = await db.queryOne<{ parent_comment_id: string | null }>(sql`
       SELECT parent_comment_id FROM activity_comments
@@ -156,16 +162,11 @@ export async function addComment(
   return (await toComments(rows))[0];
 }
 
-/** Records that the viewer shared an activity (`copy` = internal link copy). */
-export async function recordShare(
-  userId: string,
-  activityId: string,
-  platform: SharePlatform,
-): Promise<void> {
-  await assertCanViewActivity(activityId);
-  const internal = platform === 'copy';
+/** Records that the viewer copied the activity's link (the only share the app offers). */
+export async function recordShare(userId: string, activityId: string): Promise<void> {
+  await assertCanViewActivity(userId, activityId);
+  // share_type is CHECKed to 'internal' | 'external' (20250817080207_add_social_features.sql).
   await db.query(sql`
-    INSERT INTO activity_shares (activity_id, user_id, share_type, platform)
-    VALUES (${activityId}, ${userId}, ${internal ? 'internal' : 'external'},
-            ${internal ? null : platform})`);
+    INSERT INTO activity_shares (activity_id, user_id, share_type)
+    VALUES (${activityId}, ${userId}, 'internal')`);
 }
