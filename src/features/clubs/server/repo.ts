@@ -24,7 +24,7 @@ interface ClubRow {
   creator_id: string | null;
   image_url: string | null;
   background_image_url: string | null;
-  member_count: number | null;
+  member_count: number;
   is_private: boolean | null;
   created_at: string;
   updated_at: string | null;
@@ -34,7 +34,7 @@ interface ClubRow {
 
 const selectClubs = (viewerId: string) => sql`
   SELECT c.id, c.name, c.description, c.creator_id, c.image_url, c.background_image_url,
-         c.member_count, c.is_private, c.created_at, c.updated_at, cm.role AS viewer_role,
+         (SELECT count(*)::int FROM club_members m WHERE m.club_id = c.id) AS member_count, c.is_private, c.created_at, c.updated_at, cm.role AS viewer_role,
          cm.joined_at AS viewer_joined_at
   FROM clubs c
   LEFT JOIN club_members cm ON cm.club_id = c.id AND cm.user_id = ${viewerId}`;
@@ -52,7 +52,7 @@ async function toClub(r: ClubRow): Promise<ClubWithRole> {
       creatorId: r.creator_id,
       imageUrl,
       backgroundImageUrl,
-      memberCount: r.member_count ?? 0,
+      memberCount: r.member_count,
       isPrivate: r.is_private ?? false,
       createdAt: r.created_at,
       updatedAt: r.updated_at ?? r.created_at,
@@ -77,7 +77,6 @@ export async function findClub(id: string, viewerId: string): Promise<ClubWithRo
   return row ? toClub(row) : null;
 }
 
-/** Inserts a club; member_count starts at 0 and the trigger counts the creator's membership. */
 export async function insertClub(tx: Db, creatorId: string, input: ClubInput): Promise<string> {
   const row = await tx.queryOne<{ id: string }>(sql`
     INSERT INTO clubs (name, description, creator_id, is_private, image_url, background_image_url)

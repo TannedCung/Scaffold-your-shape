@@ -178,12 +178,13 @@ export const theme = createTheme({
       styleOverrides: { root: { boxShadow: CARD_SHADOW_HOVER } },
     },
     MuiChip: {
-      // `filled`/`outlined` are applied after `root` and `colorX`, so colour cases live inside them.
+      // `filled`/`outlined` are applied after `root` and `colorX`, so per-colour styles live inside them;
+      // only default chips get the tonal fill, other colours keep the palette's main/contrastText.
       styleOverrides: {
         root: { fontWeight: 600, borderRadius: 999 },
         filled: {
-          backgroundColor: NEUTRAL.tonal,
           variants: [
+            { props: { color: 'default' }, style: { backgroundColor: NEUTRAL.tonal } },
             {
               props: { color: 'primary' },
               style: { backgroundColor: PINE[600], color: NEUTRAL.onDark },

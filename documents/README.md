@@ -10,11 +10,11 @@ Welcome to the comprehensive documentation for Scaffold Your Shape, a modern fit
 - **[Tech Stack](./TECH_STACK.md)** - Technologies and frameworks used
 
 ### 🔧 API Documentation
-- **[API Integration Guide](./API_INTEGRATION_GUIDE.md)** - Complete API integration documentation with examples
-- **[OpenAPI Specification](./openapi.yaml)** - Machine-readable API specification (OpenAPI 3.0)
-- **[API Contracts](./API_CONTRACTS.md)** - Quick reference for API endpoints
+- **[API Contracts](./API_CONTRACTS.md)** - Route table: every endpoint, its auth and its input/output types in `src/features/*/model.ts`
+- **[API Integration Guide](./API_INTEGRATION_GUIDE.md)** - Conventions, authentication, and the Pili assistant / MCP contract
 
 ### 🏗️ Architecture & Design
+- **[Project rules & architecture](../CLAUDE.md)** - Code layout (`src/features/<domain>`), data flow and conventions
 - **[Database Schema](./DB_SCHEMA.md)** - Database structure and relationships
 - **[Product Requirements](./PRD.md)** - Product requirements and specifications
 - **[Wireframes](./WIREFRAMES.md)** - UI/UX design specifications

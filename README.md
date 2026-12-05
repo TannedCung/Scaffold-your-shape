@@ -15,11 +15,12 @@ A comprehensive fitness tracking application that allows users to track various 
 
 ## Tech Stack
 
-- **ReactJS**: Using Next.js 15+ for frontend framework
-- **Material UI**: For modern, responsive UI components
-- **Auth.js**: For secure user authentication
-- **Neon Postgres**: Serverless PostgreSQL database (`@neondatabase/serverless`)
-- **Upstash Redis & Cloudflare R2**: Leaderboard caching and image storage
+- **Next.js 16 + React 19**: App Router, Turbopack, TypeScript (strict)
+- **Material UI v9**: UI components and theme; **TanStack Query** for client data
+- **NextAuth (Auth.js v4)**: Google sign-in with JWT sessions
+- **Neon Postgres**: Serverless PostgreSQL (`@neondatabase/serverless`), plain SQL in `src/lib/db.ts`
+- **Cloudflare R2**: Image storage
+- **zod**: Validation of every API input
 
 ## Getting Started
 
@@ -27,7 +28,7 @@ A comprehensive fitness tracking application that allows users to track various 
 
 - Node.js 24 (`nvm use` reads `.nvmrc`)
 - npm
-- [Neon CLI (`neonctl`)](https://neon.com/docs/reference/neon-cli) or `psql` for database migrations
+- A [Neon](https://neon.com) Postgres database (the app connects with the Neon serverless driver) and `psql` for migrations
 
 ### Installation
 
@@ -39,13 +40,13 @@ cd Scaffold-your-shape
 npm install
 ```
 
-2. Configure environment variables — copy the template and fill in what you need:
+2. Configure environment variables — copy the template and fill in the values (`.env.example` lists every variable: NextAuth + Google, `DATABASE_URL`, Strava, Cloudflare R2, `PILI_API_ENDPOINT`):
 
 ```bash
 cp .env.example .env.local
 ```
 
-3. Apply the database schema:
+3. Apply the database schema (all migrations, in order):
 
 ```bash
 for f in db/migrations/*.sql; do psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"; done
@@ -75,18 +76,18 @@ See [CLAUDE.md](CLAUDE.md) for project conventions and [CONTRIBUTING](documents/
 scaffold-your-shape/
 ├── public/                 # Static files
 ├── src/
-│   ├── app/                # Next.js App Router
-│   │   ├── (auth)/         # Authentication routes
-│   │   ├── (main)/         # Main application routes
+│   ├── app/                # Next.js App Router: thin pages and API routes
+│   │   ├── (auth)/         # Sign-in
+│   │   ├── (main)/         # Main application pages
+│   │   ├── api/            # Route handlers (route() → feature server ops)
 │   │   └── layout.tsx      # Root layout
-│   ├── components/         # UI components, grouped by feature
-│   ├── contexts/           # React contexts / providers
-│   ├── hooks/              # Client data hooks
-│   ├── lib/                # Infrastructure clients & server logic
-│   ├── services/           # API client wrappers
-│   ├── types/              # TypeScript types
-│   └── utils/              # Helper functions
-├── db/migrations/          # PostgreSQL schema migrations (Neon)
+│   ├── features/<domain>/  # model.ts, server/{repo,policy,ops}.ts, client.ts, hooks.ts, components/
+│   ├── lib/                # Infrastructure: db, http, auth, env, fetcher, units, query client
+│   ├── ui/                 # Domain-free UI: shell, theme, DataState, Snackbar, format
+│   ├── config/site.ts      # App facts, navigation, protected routes
+│   └── proxy.ts            # Redirects signed-out users away from protected pages
+├── db/migrations/          # PostgreSQL schema migrations
+├── documents/              # Project documentation
 ├── .env.example            # Environment variable template
 └── ...
 ```

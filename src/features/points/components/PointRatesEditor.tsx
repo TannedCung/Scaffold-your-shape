@@ -14,7 +14,13 @@ import {
 } from '@mui/material';
 import { unitLabel } from '@/lib/units';
 import { ACTIVITY_TYPES, isActivityType } from '@/features/activities/vocabulary';
-import { withDefaultRates, type PointRate } from '@/features/points/model';
+import { parseUnit } from '@/lib/units';
+import { DEFAULT_POINT_RATES, withDefaultRates, type PointRate } from '@/features/points/model';
+
+// Only rates that differ from the built-in default are stored, so defaults stay live.
+const DEFAULTS = new Map(DEFAULT_POINT_RATES.map((r) => [`${r.activityType}:${r.unit}`, r.rate]));
+const defaultRate = (r: PointRate) =>
+  DEFAULTS.get(`${r.activityType}:${parseUnit(r.unit) ?? r.unit}`);
 
 /**
  * Editable points-per-unit table for a club or challenge. `rates` are the scope's overrides
@@ -82,11 +88,9 @@ export function PointRatesEditor({
           startIcon={saving ? <CircularProgress size={18} /> : null}
           onClick={() =>
             onSave(
-              rows.map(({ activityType, unit, text }) => ({
-                activityType,
-                unit,
-                rate: Number(text),
-              })),
+              rows
+                .map(({ activityType, unit, text }) => ({ activityType, unit, rate: Number(text) }))
+                .filter((r) => r.rate !== defaultRate(r)),
             )
           }
         >
