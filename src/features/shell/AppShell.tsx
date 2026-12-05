@@ -6,7 +6,7 @@ import type { Theme } from '@mui/material/styles';
 import { Add as AddIcon } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
 import { CreateActivityDialog } from '@/features/activities/components/ActivityFormDialog';
-import ChatPopup from '@/components/common/ChatPopup';
+import AssistantChat from '@/features/assistant/components/AssistantChat';
 import Footer from '@/ui/shell/Footer';
 import Header from '@/ui/shell/Header';
 import Sidebar from '@/ui/shell/Sidebar';
@@ -65,7 +65,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </Tooltip>
       )}
       <CreateActivityDialog open={logActivityOpen} onClose={() => setLogActivityOpen(false)} />
-      <ChatPopup />
+      <AssistantChat />
     </Box>
   );
 }
