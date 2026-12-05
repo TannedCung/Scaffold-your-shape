@@ -6,7 +6,7 @@ import { Environment, OrbitControls, PerspectiveCamera, useGLTF } from '@react-t
 import * as THREE from 'three';
 import { Box } from '@mui/material';
 import { darken } from '@mui/material/styles';
-import { NEUTRAL, PINE } from '@/constants/colors';
+import { NEUTRAL, PINE } from '@/ui/theme/tokens';
 import { MODEL_REGIONS, modelRegionsFor, type ModelRegion } from '../muscles';
 
 const MODEL_PATH = '/models/human-anatomy.glb';

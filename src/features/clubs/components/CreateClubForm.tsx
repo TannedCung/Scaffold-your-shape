@@ -10,7 +10,7 @@ import {
   TextField,
   Typography,
 } from '@mui/material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import type { UploadedImage } from '@/features/uploads/model';
 import type { Club } from '@/features/clubs/model';
 import { useCreateClub } from '@/features/clubs/hooks';

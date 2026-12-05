@@ -7,7 +7,7 @@ import {
   ShareOutlined as ShareIcon,
   ThumbUpOutlined as LikeIcon,
 } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import {
   REACTIONS,
   REACTION_TYPES,

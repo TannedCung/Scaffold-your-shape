@@ -16,8 +16,8 @@ import {
 } from '@mui/material';
 import { alpha, darken } from '@mui/material/styles';
 import { CloudDownload as ImportIcon } from '@mui/icons-material';
-import { STRAVA_ORANGE } from '@/constants/colors';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { STRAVA_ORANGE } from '@/ui/theme/tokens';
+import { useSnackbar } from '@/ui/Snackbar';
 import { useStravaImport } from '@/features/strava/hooks';
 import type { StravaImportResult } from '@/features/strava/model';
 

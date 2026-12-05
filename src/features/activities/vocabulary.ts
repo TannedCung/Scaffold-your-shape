@@ -2,7 +2,7 @@
  * The activity taxonomy. Every list of activity types, label, colour, icon, unit choice,
  * Strava mapping and default point rate derives from this table.
  */
-import { CATEGORY_COLORS } from '@/constants/colors';
+import { CATEGORY_COLORS } from '@/ui/theme/tokens';
 import { convert, dimensionOf, parseUnit, unitsOfDimension, type Unit } from '@/lib/units';
 
 export type ActivityIconName =

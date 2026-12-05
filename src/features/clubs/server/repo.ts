@@ -137,10 +137,8 @@ export async function insertMember(
 ): Promise<boolean> {
   const rows = await q.query(sql`
     INSERT INTO club_members (club_id, user_id, role)
-    SELECT ${clubId}, ${userId}, ${role}
-    WHERE NOT EXISTS (
-      SELECT 1 FROM club_members WHERE club_id = ${clubId} AND user_id = ${userId}
-    )
+    VALUES (${clubId}, ${userId}, ${role})
+    ON CONFLICT (club_id, user_id) DO NOTHING
     RETURNING id`);
   return rows.length > 0;
 }

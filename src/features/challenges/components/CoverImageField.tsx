@@ -3,7 +3,7 @@
 import { useRef, type ChangeEvent } from 'react';
 import { Box, Button, CircularProgress, Stack, Typography } from '@mui/material';
 import { Image as ImageIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { useImageUpload } from '@/features/uploads/hooks';
 
 /** Cover picker: uploads to R2 and reports the key to store plus a preview URL. */

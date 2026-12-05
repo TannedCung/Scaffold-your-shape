@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Inter, Space_Grotesk } from 'next/font/google';
-import { NextAuthProvider } from '@/contexts/AuthProvider';
+import { NextAuthProvider } from '@/lib/SessionProvider';
 import ThemeRegistry from '@/ui/theme/ThemeRegistry';
-import { SnackbarProvider } from '@/contexts/SnackbarProvider';
+import { SnackbarProvider } from '@/ui/Snackbar';
 import { QueryProvider } from '@/lib/queryClient';
 import { site } from '@/config/site';
 import { siteUrl } from '@/lib/siteUrl';

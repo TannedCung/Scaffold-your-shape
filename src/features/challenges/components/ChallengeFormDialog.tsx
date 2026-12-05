@@ -11,7 +11,7 @@ import {
   DialogContent,
   DialogTitle,
 } from '@mui/material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import type { Challenge } from '@/features/challenges/model';
 import { useCreateChallenge, useUpdateChallenge } from '@/features/challenges/hooks';
 import { ChallengeFormFields } from '@/features/challenges/components/ChallengeFormFields';

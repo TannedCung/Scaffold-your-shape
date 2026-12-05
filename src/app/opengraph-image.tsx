@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 import { alpha } from '@mui/material/styles';
-import { LEAF, NEUTRAL, PINE } from '@/constants/colors';
+import { LEAF, NEUTRAL, PINE } from '@/ui/theme/tokens';
 import { site } from '@/config/site';
 import { siteUrl } from '@/lib/siteUrl';
 

@@ -11,7 +11,7 @@ import {
   IconButton,
 } from '@mui/material';
 import { Close as CloseIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import type { Activity } from '@/features/activities/model';
 import { useCreateActivity, useUpdateActivity } from '@/features/activities/hooks';
 import {

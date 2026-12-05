@@ -13,7 +13,7 @@ import {
   Typography,
 } from '@mui/material';
 import { ExitToApp as LeaveIcon, PersonAdd as JoinIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import type { Club } from '@/features/clubs/model';
 import { useJoinClub, useLeaveClub } from '@/features/clubs/hooks';
 

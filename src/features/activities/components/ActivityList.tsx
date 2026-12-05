@@ -21,7 +21,7 @@ import {
   Edit as EditIcon,
   Visibility as ViewIcon,
 } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import type { Activity } from '@/features/activities/model';
 import { useDeleteActivity, useSocialSummaries } from '@/features/activities/hooks';
 import { ActivityListItem } from '@/features/activities/components/ActivityListItem';

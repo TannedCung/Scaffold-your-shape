@@ -1,5 +1,6 @@
 'use client';
 
+import { statsKeys } from '@/features/stats/hooks';
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -67,7 +68,11 @@ export function useChallengePointRates(id: string) {
 
 function useInvalidateChallenges() {
   const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: challengeKeys.all });
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: challengeKeys.all }),
+      queryClient.invalidateQueries({ queryKey: statsKeys.all }),
+    ]);
 }
 
 export function useCreateChallenge() {
@@ -92,7 +97,10 @@ export function useDeleteChallenge() {
     mutationFn: (id: string) => api.deleteChallenge(id),
     onSuccess: (_, id) => {
       queryClient.removeQueries({ queryKey: challengeKeys.detail(id) });
-      return queryClient.invalidateQueries({ queryKey: challengeKeys.all });
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: challengeKeys.all }),
+        queryClient.invalidateQueries({ queryKey: statsKeys.all }),
+      ]);
     },
   });
 }

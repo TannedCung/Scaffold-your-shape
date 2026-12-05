@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { Avatar, Box, Chip, IconButton, Typography } from '@mui/material';
 import { alpha, type Theme } from '@mui/material/styles';
 import { ArrowBack as BackIcon, EmojiEvents as TrophyIcon } from '@mui/icons-material';
-import { STRAVA_ORANGE } from '@/constants/colors';
+import { STRAVA_ORANGE } from '@/ui/theme/tokens';
 import { activityTypeDef } from '@/features/activities/vocabulary';
 import type { ActivityDetail } from '@/features/activities/model';
 import { ActivityIcon, activityImage } from '@/features/activities/components/ActivityIcon';

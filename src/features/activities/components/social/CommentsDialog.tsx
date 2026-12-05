@@ -12,7 +12,7 @@ import {
   Typography,
 } from '@mui/material';
 import { Close as CloseIcon, Send as SendIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { DataState } from '@/ui/DataState';
 import type { Activity, ActivityComment } from '@/features/activities/model';
 import { useAddComment, useComments } from '@/features/activities/hooks';

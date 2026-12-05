@@ -2,7 +2,7 @@
 
 import { Alert } from '@mui/material';
 import { unitLabel } from '@/lib/units';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { DataState } from '@/ui/DataState';
 import { POINTS_UNIT } from '@/features/points/scoring';
 import { PointRatesEditor } from '@/features/points/components/PointRatesEditor';

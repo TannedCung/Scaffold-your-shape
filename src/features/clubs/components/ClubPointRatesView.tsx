@@ -1,7 +1,7 @@
 'use client';
 
 import { Alert } from '@mui/material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { DataState } from '@/ui/DataState';
 import { PointRatesEditor } from '@/features/points/components/PointRatesEditor';
 import { PointRatesPanel } from '@/features/points/components/PointRatesPanel';

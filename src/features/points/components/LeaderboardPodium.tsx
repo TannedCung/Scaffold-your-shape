@@ -2,7 +2,7 @@
 
 import { Avatar, Badge, Box, Paper, Typography } from '@mui/material';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
-import { MEDAL } from '@/constants/colors';
+import { MEDAL } from '@/ui/theme/tokens';
 import type { LeaderboardEntry } from '@/features/points/model';
 
 /** Medal colour for ranks 1–3, else null. */

@@ -13,7 +13,7 @@ import {
   Speed as SpeedIcon,
   Thermostat as TempIcon,
 } from '@mui/icons-material';
-import { STRAVA_ORANGE } from '@/constants/colors';
+import { STRAVA_ORANGE } from '@/ui/theme/tokens';
 import { activityTypeDef } from '@/features/activities/vocabulary';
 import type { Activity } from '@/features/activities/model';
 import { formatDuration, formatNumber, formatSpeed } from '@/ui/format';

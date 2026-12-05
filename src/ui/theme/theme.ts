@@ -8,7 +8,7 @@ import {
   CARD_SHADOW,
   CARD_SHADOW_HOVER,
   OVERLAY_SHADOW,
-} from '@/constants/colors';
+} from '@/ui/theme/tokens';
 
 declare module '@mui/material/styles' {
   interface Palette {

@@ -4,7 +4,7 @@ import { useId, type ReactNode } from 'react';
 import { Box, CircularProgress, IconButton, Tooltip } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { PhotoCamera as PhotoCameraIcon } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { useImageUpload } from '@/features/uploads/hooks';
 import type { UploadedImage } from '@/features/uploads/model';
 import { ClubCover } from '@/features/clubs/components/ClubCover';

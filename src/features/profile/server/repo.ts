@@ -1,5 +1,6 @@
 import 'server-only';
-import { db, sql, type Sql } from '@/lib/db';
+import { db, isUniqueViolation, sql, type Sql } from '@/lib/db';
+import { conflict } from '@/lib/http';
 import { resolveImageUrl } from '@/features/uploads/server/storage';
 import type { ProfilePatch, ProfileView } from '@/features/profile/model';
 
@@ -110,12 +111,17 @@ export async function updateProfile(id: string, patch: ProfilePatch): Promise<Pr
   return row && toView(toRecord(row));
 }
 
-/** Stores (or, with null, clears) the user's Strava athlete id and tokens. Returns false if the profile does not exist. */
+/**
+ * Stores (or, with null, clears) the user's Strava athlete id and tokens. Returns false if the
+ * profile does not exist; throws `conflict()` if the athlete is already linked to another profile.
+ */
 export async function setStravaConnection(
   id: string,
   connection: StravaConnection | null,
 ): Promise<boolean> {
-  const row = await db.queryOne<{ id: string }>(sql`
+  const row = await db
+    .queryOne<{ id: string }>(
+      sql`
     UPDATE profiles SET
       strava_id = ${connection?.athleteId ?? null},
       strava_access_token = ${connection?.accessToken ?? null},
@@ -124,6 +130,13 @@ export async function setStravaConnection(
       updated_at = now()
     WHERE id = ${id}
     RETURNING id
-  `);
+  `,
+    )
+    .catch((error: unknown) => {
+      if (isUniqueViolation(error, 'profiles_strava_id_key')) {
+        throw conflict('This Strava account is already linked to another profile');
+      }
+      throw error;
+    });
   return row !== null;
 }

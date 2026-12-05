@@ -3,8 +3,9 @@
 import { useQuery } from '@tanstack/react-query';
 import * as api from '@/features/stats/client';
 
-// Stats derive from activities; activity and Strava-import mutations invalidate every query.
+// Stats derive from activities, challenges and clubs; writes in those features invalidate `statsKeys.all`.
 export const statsKeys = {
+  all: ['stats'] as const,
   dashboard: ['stats', 'dashboard'] as const,
   profile: ['stats', 'profile'] as const,
 };

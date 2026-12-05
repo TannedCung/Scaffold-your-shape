@@ -1,5 +1,6 @@
 'use client';
 
+import { statsKeys } from '@/features/stats/hooks';
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -76,6 +77,7 @@ function useInvalidateClubs() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: clubKeys.all }),
       queryClient.invalidateQueries({ queryKey: [...activityKeys.all, 'club'] }),
+      queryClient.invalidateQueries({ queryKey: statsKeys.all }),
     ]);
 }
 

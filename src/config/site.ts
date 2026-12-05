@@ -37,7 +37,6 @@ export const site = {
   ],
   /** Public origin used when `NEXT_PUBLIC_BASE_URL` is not set. */
   productionUrl: 'https://tannedandmiked.tannedcung.com',
-  supportEmail: 'support@scaffoldyourshape.com',
   repoUrl: 'https://github.com/TannedCung/Scaffold-your-shape',
   signInPath: '/sign-in',
   exercisesPath: '/workouts/exercises',

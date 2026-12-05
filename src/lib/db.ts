@@ -107,3 +107,13 @@ export async function transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
     client.release();
   }
 }
+
+/** True if `error` is Postgres' unique violation (23505) on `constraint`. */
+export function isUniqueViolation(error: unknown, constraint: string): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    (error as { code?: unknown }).code === '23505' &&
+    (error as { constraint?: unknown }).constraint === constraint
+  );
+}

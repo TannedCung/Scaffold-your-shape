@@ -20,7 +20,7 @@ import {
   MoreVert as MoreVertIcon,
   Person as PersonIcon,
 } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { DataState } from '@/ui/DataState';
 import { formatDate } from '@/ui/format';
 import type { ClubMember } from '@/features/clubs/model';

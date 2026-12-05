@@ -27,6 +27,7 @@ export const STRAVA_RETURN_PATH = '/profile';
 export const STRAVA_CONNECT_ERRORS = {
   access_denied: 'Strava access was not granted.',
   invalid_request: 'The Strava connection request was invalid or expired. Please try again.',
+  already_linked: 'This Strava account is already linked to another profile.',
   failed: 'Could not connect to Strava. Please try again.',
 } as const;
 export type StravaConnectError = keyof typeof STRAVA_CONNECT_ERRORS;

@@ -15,7 +15,7 @@ import {
   Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { useCurrentProfile, useUpdateProfile } from '@/features/profile/hooks';
 import type { ProfilePatch, ProfileView } from '@/features/profile/model';
 import { useImageUpload } from '@/features/uploads/hooks';

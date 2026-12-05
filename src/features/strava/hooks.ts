@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { profileKeys } from '@/features/profile/hooks';
 import * as api from '@/features/strava/client';
 import { parseConnectResult, withoutConnectResult } from '@/features/strava/model';

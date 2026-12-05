@@ -1,5 +1,5 @@
 import { alpha } from '@mui/material/styles';
-import { NEUTRAL, PINE } from '@/constants/colors';
+import { NEUTRAL, PINE } from '@/ui/theme/tokens';
 
 // The landing page is all server components, which cannot pass theme callbacks in `sx`,
 // so its translucent overlays are precomputed from the colour tokens.

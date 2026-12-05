@@ -20,7 +20,7 @@ import {
   ExitToApp as LeaveIcon,
   Tune as RatesIcon,
 } from '@mui/icons-material';
-import { useSnackbar } from '@/contexts/SnackbarProvider';
+import { useSnackbar } from '@/ui/Snackbar';
 import { POINTS_UNIT } from '@/features/points/scoring';
 import type { Challenge } from '@/features/challenges/model';
 import {
