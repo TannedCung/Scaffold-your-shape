@@ -2,8 +2,9 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Monthly batches keep PR volume low; security updates are still opened immediately.
     schedule:
-      interval: weekly
+      interval: monthly
     open-pull-requests-limit: 5
     groups:
       # MUI packages peer-depend on each other's major version; bump them together.
@@ -12,11 +13,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # eslint-config-next 15 only supports ESLint <= 9. Revisit with the Next.js 16 upgrade.
-      - dependency-name: eslint
-        update-types: [version-update:semver-major]
-      # MUI 9 needs a coordinated migration (material, icons, x-charts). Do it as its own PR.
-      - dependency-name: '@mui/*'
+      # eslint-config-next 16 supports TypeScript < 6.1. Revisit when it adds TS 7.
+      - dependency-name: typescript
         update-types: [version-update:semver-major]
       # Types must match the Node runtime (.nvmrc). Bump together with the runtime.
       - dependency-name: '@types/node'
