@@ -337,10 +337,22 @@ function ProfileContent() {
             </Box>
             <Box>
               <Box sx={{ mt: { xs: 2, md: 10 }, display: 'flex', flexDirection: 'column' }}>
-                <Typography variant="h4" component="h1" fontWeight="bold">
+                <Typography
+                  variant="h4"
+                  component="h1"
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   {profile?.name || session?.user?.name || 'Your Profile'}
                 </Typography>
-                <Typography variant="body1" color="text.secondary" gutterBottom>
+                <Typography
+                  variant="body1"
+                  gutterBottom
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {profile?.email || session?.user?.email || 'User'} • Joined{' '}
                   {new Date(profile?.created_at || Date.now()).toLocaleDateString('en-US', {
                     month: 'long',
@@ -380,11 +392,22 @@ function ProfileContent() {
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" color="primary">
+                <Typography
+                  variant="h4"
+                  color="primary"
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   {stats.totalActivities}
                 </Typography>
               )}
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Activities
               </Typography>
             </Box>
@@ -399,11 +422,22 @@ function ProfileContent() {
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" color="secondary">
+                <Typography
+                  variant="h4"
+                  color="secondary"
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   {formatDistance(stats.totalDistance)}
                 </Typography>
               )}
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Distance
               </Typography>
             </Box>
@@ -418,11 +452,22 @@ function ProfileContent() {
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" sx={{ color: 'success.main' }}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontWeight: 'bold',
+                    color: 'success.main',
+                  }}
+                >
                   {stats.totalChallenges}
                 </Typography>
               )}
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Challenges
               </Typography>
             </Box>
@@ -437,11 +482,22 @@ function ProfileContent() {
               {statsLoading ? (
                 <CircularProgress size={24} sx={{ mb: 1 }} />
               ) : (
-                <Typography variant="h4" fontWeight="bold" sx={{ color: 'warning.main' }}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontWeight: 'bold',
+                    color: 'warning.main',
+                  }}
+                >
                   {stats.totalClubs}
                 </Typography>
               )}
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Clubs
               </Typography>
             </Box>
@@ -479,7 +535,12 @@ function ProfileContent() {
                     borderColor: 'divider',
                   }}
                 >
-                  <Typography variant="body1" color="text.secondary">
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     You need to be logged in to view your activities.
                   </Typography>
                 </Box>
@@ -491,7 +552,13 @@ function ProfileContent() {
               {/* Current Challenges */}
               <Card sx={{ mb: 4 }}>
                 <CardContent>
-                  <Typography variant="h6" fontWeight="bold" gutterBottom>
+                  <Typography
+                    variant="h6"
+                    gutterBottom
+                    sx={{
+                      fontWeight: 'bold',
+                    }}
+                  >
                     Current Challenges
                   </Typography>
 
@@ -504,7 +571,12 @@ function ProfileContent() {
                       {stats.activeChallenges.map((challenge) => (
                         <Box key={challenge.id} sx={{ mb: 3, '&:last-child': { mb: 2 } }}>
                           <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                            <Typography variant="body1" fontWeight={500}>
+                            <Typography
+                              variant="body1"
+                              sx={{
+                                fontWeight: 500,
+                              }}
+                            >
                               {challenge.name}
                             </Typography>
                             <Typography variant="body2" color="primary">
@@ -516,7 +588,12 @@ function ProfileContent() {
                             value={challenge.progress}
                             sx={{ height: 8, borderRadius: 4, mb: 1 }}
                           />
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: 'text.secondary',
+                            }}
+                          >
                             {challenge.progress}% complete • {getDaysRemaining(challenge.endDate)}{' '}
                             days left
                           </Typography>
@@ -525,7 +602,13 @@ function ProfileContent() {
                     </>
                   ) : (
                     <Box sx={{ textAlign: 'center', py: 2 }}>
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                      <Typography
+                        variant="body2"
+                        sx={{
+                          color: 'text.secondary',
+                          mb: 2,
+                        }}
+                      >
                         No active challenges
                       </Typography>
                     </Box>
@@ -608,13 +691,22 @@ function ProfileContent() {
                       </Box>
                     </Box>
                     <CardContent>
-                      <Typography variant="h6" fontWeight="bold" gutterBottom>
+                      <Typography
+                        variant="h6"
+                        gutterBottom
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
+                      >
                         {membership.club?.name || 'Unknown Club'}
                       </Typography>
                       <Typography
                         variant="body2"
-                        color="text.secondary"
-                        sx={{ mb: 2, minHeight: 40 }}
+                        sx={{
+                          color: 'text.secondary',
+                          mb: 2,
+                          minHeight: 40,
+                        }}
                       >
                         {membership.club?.description || 'No description available'}
                       </Typography>
@@ -627,11 +719,21 @@ function ProfileContent() {
                       >
                         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <ClubsIcon fontSize="small" color="action" />
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: 'text.secondary',
+                            }}
+                          >
                             {membership.club?.memberCount || 0} members
                           </Typography>
                         </Box>
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: 'text.secondary',
+                          }}
+                        >
                           Joined {new Date(membership.joinedAt).toLocaleDateString()}
                         </Typography>
                       </Box>
@@ -646,7 +748,13 @@ function ProfileContent() {
                   <Typography variant="h6" gutterBottom>
                     No Clubs Joined Yet
                   </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                      mb: 3,
+                    }}
+                  >
                     Join clubs to connect with other fitness enthusiasts and participate in group
                     challenges.
                   </Typography>
@@ -696,9 +804,13 @@ function ProfileContent() {
                       <Box>
                         <Typography
                           variant="h6"
-                          fontWeight="bold"
                           gutterBottom
-                          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                          sx={{
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1,
+                          }}
                         >
                           <WorkoutIcon />
                           Activities Statistics
@@ -721,10 +833,21 @@ function ProfileContent() {
                                     borderBottomColor: 'divider',
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Total Activities
                                   </Typography>
-                                  <Typography variant="h6" fontWeight="bold" color="primary">
+                                  <Typography
+                                    variant="h6"
+                                    color="primary"
+                                    sx={{
+                                      fontWeight: 'bold',
+                                    }}
+                                  >
                                     {stats.totalActivities}
                                   </Typography>
                                 </Box>
@@ -738,10 +861,21 @@ function ProfileContent() {
                                     borderBottomColor: 'divider',
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Total Distance
                                   </Typography>
-                                  <Typography variant="h6" fontWeight="bold" color="secondary">
+                                  <Typography
+                                    variant="h6"
+                                    color="secondary"
+                                    sx={{
+                                      fontWeight: 'bold',
+                                    }}
+                                  >
                                     {formatDistance(stats.totalDistance)}
                                   </Typography>
                                 </Box>
@@ -755,13 +889,20 @@ function ProfileContent() {
                                     borderBottomColor: 'divider',
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Average Distance
                                   </Typography>
                                   <Typography
                                     variant="h6"
-                                    fontWeight="bold"
-                                    sx={{ color: 'success.main' }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                      color: 'success.main',
+                                    }}
                                   >
                                     {stats.totalActivities > 0
                                       ? formatDistance(stats.totalDistance / stats.totalActivities)
@@ -776,13 +917,20 @@ function ProfileContent() {
                                     p: 2,
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Challenges Participated
                                   </Typography>
                                   <Typography
                                     variant="h6"
-                                    fontWeight="bold"
-                                    sx={{ color: 'warning.main' }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                      color: 'warning.main',
+                                    }}
                                   >
                                     {stats.totalChallenges}
                                   </Typography>
@@ -797,9 +945,13 @@ function ProfileContent() {
                       <Box>
                         <Typography
                           variant="h6"
-                          fontWeight="bold"
                           gutterBottom
-                          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                          sx={{
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1,
+                          }}
                         >
                           <ClubsIcon />
                           Clubs Joined
@@ -822,10 +974,21 @@ function ProfileContent() {
                                     borderBottomColor: 'divider',
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Total Clubs
                                   </Typography>
-                                  <Typography variant="h6" fontWeight="bold" color="primary">
+                                  <Typography
+                                    variant="h6"
+                                    color="primary"
+                                    sx={{
+                                      fontWeight: 'bold',
+                                    }}
+                                  >
                                     {userClubs.length}
                                   </Typography>
                                 </Box>
@@ -839,10 +1002,21 @@ function ProfileContent() {
                                     borderBottomColor: 'divider',
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Admin Roles
                                   </Typography>
-                                  <Typography variant="h6" fontWeight="bold" color="secondary">
+                                  <Typography
+                                    variant="h6"
+                                    color="secondary"
+                                    sx={{
+                                      fontWeight: 'bold',
+                                    }}
+                                  >
                                     {
                                       userClubs.filter((membership) => membership.role === 'admin')
                                         .length
@@ -859,13 +1033,20 @@ function ProfileContent() {
                                     borderBottomColor: 'divider',
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Member Roles
                                   </Typography>
                                   <Typography
                                     variant="h6"
-                                    fontWeight="bold"
-                                    sx={{ color: 'success.main' }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                      color: 'success.main',
+                                    }}
                                   >
                                     {
                                       userClubs.filter((membership) => membership.role === 'member')
@@ -881,13 +1062,20 @@ function ProfileContent() {
                                     p: 2,
                                   }}
                                 >
-                                  <Typography variant="body1" fontWeight={500}>
+                                  <Typography
+                                    variant="body1"
+                                    sx={{
+                                      fontWeight: 500,
+                                    }}
+                                  >
                                     Total Network Size
                                   </Typography>
                                   <Typography
                                     variant="h6"
-                                    fontWeight="bold"
-                                    sx={{ color: 'warning.main' }}
+                                    sx={{
+                                      fontWeight: 'bold',
+                                      color: 'warning.main',
+                                    }}
                                   >
                                     {userClubs.reduce(
                                       (total, membership) =>
@@ -908,9 +1096,13 @@ function ProfileContent() {
                       <Box>
                         <Typography
                           variant="h6"
-                          fontWeight="bold"
                           gutterBottom
-                          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                          sx={{
+                            fontWeight: 'bold',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 1,
+                          }}
                         >
                           <CalendarIcon />
                           Current Challenge Progress
@@ -936,10 +1128,21 @@ function ProfileContent() {
                                       mb: 1,
                                     }}
                                   >
-                                    <Typography variant="body1" fontWeight={500}>
+                                    <Typography
+                                      variant="body1"
+                                      sx={{
+                                        fontWeight: 500,
+                                      }}
+                                    >
                                       {challenge.name}
                                     </Typography>
-                                    <Typography variant="body2" color="primary" fontWeight="bold">
+                                    <Typography
+                                      variant="body2"
+                                      color="primary"
+                                      sx={{
+                                        fontWeight: 'bold',
+                                      }}
+                                    >
                                       {challenge.progress}%
                                     </Typography>
                                   </Box>
@@ -955,11 +1158,21 @@ function ProfileContent() {
                                       alignItems: 'center',
                                     }}
                                   >
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography
+                                      variant="body2"
+                                      sx={{
+                                        color: 'text.secondary',
+                                      }}
+                                    >
                                       {challenge.currentValue} / {challenge.targetValue}{' '}
                                       {challenge.unit}
                                     </Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                                    <Typography
+                                      variant="body2"
+                                      sx={{
+                                        color: 'text.secondary',
+                                      }}
+                                    >
                                       {getDaysRemaining(challenge.endDate)} days left
                                     </Typography>
                                   </Box>
@@ -978,14 +1191,24 @@ function ProfileContent() {
                   <Box>
                     <Typography
                       variant="h6"
-                      fontWeight="bold"
                       gutterBottom
-                      sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                      sx={{
+                        fontWeight: 'bold',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
                     >
                       <ChartIcon />
                       Monthly Activity Trend
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                        mb: 3,
+                      }}
+                    >
                       Track your activity count and distance over the last 12 months
                     </Typography>
                     <MonthlyActivityChart data={stats.monthlyActivityData} loading={statsLoading} />
@@ -997,14 +1220,24 @@ function ProfileContent() {
                   <Box>
                     <Typography
                       variant="h6"
-                      fontWeight="bold"
                       gutterBottom
-                      sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                      sx={{
+                        fontWeight: 'bold',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
                     >
                       <WorkoutIcon />
                       Activity Type Distribution
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                        mb: 3,
+                      }}
+                    >
                       See the breakdown of your different activity types
                     </Typography>
                     <ActivityTypeChart
@@ -1019,14 +1252,24 @@ function ProfileContent() {
                   <Box>
                     <Typography
                       variant="h6"
-                      fontWeight="bold"
                       gutterBottom
-                      sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                      sx={{
+                        fontWeight: 'bold',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
                     >
                       <CalendarIcon />
                       Weekly Activity Pattern
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                        mb: 3,
+                      }}
+                    >
                       Discover which days of the week you&apos;re most active
                     </Typography>
                     <WeeklyActivityChart data={stats.weeklyActivityData} loading={statsLoading} />
@@ -1038,14 +1281,24 @@ function ProfileContent() {
                   <Box>
                     <Typography
                       variant="h6"
-                      fontWeight="bold"
                       gutterBottom
-                      sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+                      sx={{
+                        fontWeight: 'bold',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1,
+                      }}
                     >
                       <StatsIcon />
                       Distance Over Time (Last 30 Days)
                     </Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                        mb: 3,
+                      }}
+                    >
                       Monitor your daily distance and cumulative progress
                     </Typography>
                     <DistanceOverTimeChart data={stats.distanceOverTime} loading={statsLoading} />

@@ -15,7 +15,7 @@ interface WeeklyActivityChartProps {
 
 const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading }) => {
   const theme = useTheme();
-  
+
   if (loading) {
     return (
       <Box sx={{ p: 4, height: 450 }}>
@@ -29,22 +29,35 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              mr: 2
+              mr: 2,
             }}
           >
             <CalendarTodayIcon sx={{ color: 'white', fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography variant="h5" component="h3" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
+            <Typography
+              variant="h5"
+              component="h3"
+              sx={{ fontWeight: 700, color: theme.palette.text.primary }}
+            >
               Weekly Activity Pattern
             </Typography>
-            <Typography variant="body2" sx={{ color: theme.palette.text.secondary, fontWeight: 500 }}>
+            <Typography
+              variant="body2"
+              sx={{ color: theme.palette.text.secondary, fontWeight: 500 }}
+            >
               Your activity distribution throughout the week
             </Typography>
           </Box>
         </Box>
         <Box sx={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: 'text.secondary',
+              fontWeight: 500,
+            }}
+          >
             Loading chart data...
           </Typography>
         </Box>
@@ -65,22 +78,35 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              mr: 2
+              mr: 2,
             }}
           >
             <CalendarTodayIcon sx={{ color: 'white', fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography variant="h5" component="h3" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
+            <Typography
+              variant="h5"
+              component="h3"
+              sx={{ fontWeight: 700, color: theme.palette.text.primary }}
+            >
               Weekly Activity Pattern
             </Typography>
-            <Typography variant="body2" sx={{ color: theme.palette.text.secondary, fontWeight: 500 }}>
+            <Typography
+              variant="body2"
+              sx={{ color: theme.palette.text.secondary, fontWeight: 500 }}
+            >
               Your activity distribution throughout the week
             </Typography>
           </Box>
         </Box>
         <Box sx={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: 'text.secondary',
+              fontWeight: 500,
+            }}
+          >
             No weekly activity data available
           </Typography>
         </Box>
@@ -89,14 +115,14 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
   }
 
   // Process data for MUI X Charts
-  const days = data.map(item => item.day);
-  const counts = data.map(item => item.count);
-  
+  const days = data.map((item) => item.day);
+  const counts = data.map((item) => item.count);
+
   const maxCount = Math.max(...counts, 1);
   const totalCount = data.reduce((sum, d) => sum + d.count, 0);
   const avgDaily = Math.round((totalCount / 7) * 10) / 10;
-  const peakDay = data.find(d => d.count === maxCount)?.day || 'N/A';
-  
+  const peakDay = data.find((d) => d.count === maxCount)?.day || 'N/A';
+
   console.log('WeeklyActivityChart - MUI X Chart debugging:', {
     days,
     counts,
@@ -104,7 +130,7 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
     totalCount,
     avgDaily,
     peakDay,
-    dataLength: data.length
+    dataLength: data.length,
   });
 
   return (
@@ -119,13 +145,17 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            mr: 2
+            mr: 2,
           }}
         >
           <CalendarTodayIcon sx={{ color: 'white', fontSize: 24 }} />
         </Box>
         <Box>
-          <Typography variant="h5" component="h3" sx={{ fontWeight: 700, color: theme.palette.text.primary }}>
+          <Typography
+            variant="h5"
+            component="h3"
+            sx={{ fontWeight: 700, color: theme.palette.text.primary }}
+          >
             Weekly Activity Pattern
           </Typography>
           <Typography variant="body2" sx={{ color: theme.palette.text.secondary, fontWeight: 500 }}>
@@ -133,7 +163,7 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
           </Typography>
         </Box>
       </Box>
-      
+
       <Box sx={{ width: '100%', height: 350 }}>
         <BarChart
           xAxis={[
@@ -143,9 +173,9 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
               tickLabelStyle: {
                 fontSize: 12,
                 fontWeight: 600,
-                fill: theme.palette.text.secondary
-              }
-            }
+                fill: theme.palette.text.secondary,
+              },
+            },
           ]}
           yAxis={[
             {
@@ -153,25 +183,25 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
               tickLabelStyle: {
                 fontSize: 12,
                 fontWeight: 600,
-                fill: theme.palette.text.primary
+                fill: theme.palette.text.primary,
               },
               label: 'Activities',
               labelStyle: {
                 fontSize: 12,
                 fontWeight: 700,
-                fill: theme.palette.primary.main
+                fill: theme.palette.primary.main,
               },
               tickNumber: 6,
               min: 0,
-              max: Math.ceil(maxCount * 1.3)
-            }
+              max: Math.ceil(maxCount * 1.3),
+            },
           ]}
           series={[
             {
               data: counts,
               label: 'Activities',
-              color: theme.palette.primary.main
-            }
+              color: theme.palette.primary.main,
+            },
           ]}
           width={800}
           height={300}
@@ -179,38 +209,41 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
             top: 30,
             right: 40,
             bottom: 60,
-            left: 80
+            left: 80,
           }}
           grid={{ horizontal: true, vertical: false }}
           sx={{
             '& .MuiBarElement-root': {
               rx: 4,
-              ry: 4
+              ry: 4,
             },
             '& .MuiChartsGrid-line': {
               stroke: theme.palette.divider,
               strokeDasharray: '2 4',
-              opacity: 0.4
+              opacity: 0.4,
             },
             '& .MuiChartsAxis-line': {
               stroke: theme.palette.divider,
-              strokeWidth: 2
+              strokeWidth: 2,
             },
             '& .MuiChartsAxis-tick': {
               stroke: theme.palette.divider,
-              strokeWidth: 2
-            }
+              strokeWidth: 2,
+            },
           }}
         />
       </Box>
-      
+
       {/* Week summary stats */}
       <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box sx={{ textAlign: 'center' }}>
           <Typography variant="h6" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>
             {totalCount}
           </Typography>
-          <Typography variant="caption" sx={{ fontWeight: 600, color: theme.palette.text.secondary }}>
+          <Typography
+            variant="caption"
+            sx={{ fontWeight: 600, color: theme.palette.text.secondary }}
+          >
             TOTAL
           </Typography>
         </Box>
@@ -218,7 +251,10 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
           <Typography variant="h6" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>
             {avgDaily}
           </Typography>
-          <Typography variant="caption" sx={{ fontWeight: 600, color: theme.palette.text.secondary }}>
+          <Typography
+            variant="caption"
+            sx={{ fontWeight: 600, color: theme.palette.text.secondary }}
+          >
             AVG/DAY
           </Typography>
         </Box>
@@ -226,7 +262,10 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
           <Typography variant="h6" sx={{ fontWeight: 800, color: theme.palette.primary.main }}>
             {peakDay}
           </Typography>
-          <Typography variant="caption" sx={{ fontWeight: 600, color: theme.palette.text.secondary }}>
+          <Typography
+            variant="caption"
+            sx={{ fontWeight: 600, color: theme.palette.text.secondary }}
+          >
             PEAK DAY
           </Typography>
         </Box>
@@ -235,4 +274,4 @@ const WeeklyActivityChart: React.FC<WeeklyActivityChartProps> = ({ data, loading
   );
 };
 
-export default WeeklyActivityChart; 
+export default WeeklyActivityChart;

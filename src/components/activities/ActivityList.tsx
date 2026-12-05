@@ -207,7 +207,11 @@ export default function ActivityList({
           <Typography variant="h6" sx={{ mb: 1, color: 'text.secondary' }}>
             No activities found
           </Typography>
-          <Typography color="text.secondary">
+          <Typography
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Start tracking your fitness journey by adding your first activity.
           </Typography>
         </Paper>
@@ -269,8 +273,12 @@ export default function ActivityList({
                             />
                             <Typography
                               variant="body2"
-                              color="text.secondary"
-                              sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                              sx={{
+                                color: 'text.secondary',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 0.5,
+                              }}
                             >
                               <CalendarTodayIcon fontSize="small" />
                               {formatDate(activity.date)}
@@ -299,11 +307,19 @@ export default function ActivityList({
                     >
                       <Typography
                         variant="h5"
-                        fontWeight="bold"
                         color={getActivityColor(activity.type)}
+                        sx={{
+                          fontWeight: 'bold',
+                        }}
                       >
                         {activity.value}{' '}
-                        <Typography component="span" variant="body2" color="text.secondary">
+                        <Typography
+                          component="span"
+                          variant="body2"
+                          sx={{
+                            color: 'text.secondary',
+                          }}
+                        >
                           {activity.unit}
                         </Typography>
                       </Typography>
@@ -351,7 +367,12 @@ export default function ActivityList({
           <ListItemIcon>
             <DeleteIcon fontSize="small" sx={{ color: 'error.main' }} />
           </ListItemIcon>
-          <ListItemText primary="Delete" primaryTypographyProps={{ sx: { color: 'error.main' } }} />
+          <ListItemText
+            primary="Delete"
+            slotProps={{
+              primary: { sx: { color: 'error.main' } },
+            }}
+          />
         </MenuItem>
       </Menu>
 

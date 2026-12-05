@@ -159,8 +159,8 @@ export default function ChallengeCard({
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.3 }}
           variant="body2"
-          color="text.secondary"
           sx={{
+            color: 'text.secondary',
             mb: 2,
             display: '-webkit-box',
             WebkitLineClamp: 2,
@@ -192,10 +192,20 @@ export default function ChallengeCard({
           <Box
             sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 0.5 }}
           >
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {isParticipant ? 'Your progress' : 'Challenge goal'}
             </Typography>
-            <Typography variant="body2" fontWeight="500">
+            <Typography
+              variant="body2"
+              sx={{
+                fontWeight: '500',
+              }}
+            >
               {isParticipant
                 ? `${currentProgress}/${challenge.targetValue}`
                 : `${challenge.targetValue}`}{' '}

@@ -53,7 +53,13 @@ const ActivityTypeChart: React.FC<ActivityTypeChartProps> = ({ data, loading }) 
           </Box>
         </Box>
         <Box sx={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: 'text.secondary',
+              fontWeight: 500,
+            }}
+          >
             Loading chart data...
           </Typography>
         </Box>
@@ -96,7 +102,13 @@ const ActivityTypeChart: React.FC<ActivityTypeChartProps> = ({ data, loading }) 
           </Box>
         </Box>
         <Box sx={{ height: 350, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <Typography variant="body1" color="text.secondary" sx={{ fontWeight: 500 }}>
+          <Typography
+            variant="body1"
+            sx={{
+              color: 'text.secondary',
+              fontWeight: 500,
+            }}
+          >
             No activity type data available
           </Typography>
         </Box>

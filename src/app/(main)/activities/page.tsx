@@ -76,7 +76,13 @@ export default function ActivitiesPage() {
     <MainLayout>
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-          <Typography variant="h4" component="h1" fontWeight="bold">
+          <Typography
+            variant="h4"
+            component="h1"
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             My Activities
           </Typography>
           <Button
@@ -112,21 +118,29 @@ export default function ActivitiesPage() {
           <>
             <Card sx={{ mb: 3 }}>
               <CardContent>
-                <Grid container spacing={2} alignItems="center">
+                <Grid
+                  container
+                  spacing={2}
+                  sx={{
+                    alignItems: 'center',
+                  }}
+                >
                   <Grid size={{ xs: 12, md: 6 }}>
                     <TextField
                       fullWidth
                       placeholder="Search activities..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <SearchIcon />
-                          </InputAdornment>
-                        ),
-                      }}
                       size="small"
+                      slotProps={{
+                        input: {
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <SearchIcon />
+                            </InputAdornment>
+                          ),
+                        },
+                      }}
                     />
                   </Grid>
                   <Grid size={{ xs: 6, md: 3 }}>
@@ -146,12 +160,14 @@ export default function ActivitiesPage() {
                       value={sortOrder}
                       onChange={(e) => setSortOrder(e.target.value)}
                       size="small"
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <SortIcon />
-                          </InputAdornment>
-                        ),
+                      slotProps={{
+                        input: {
+                          startAdornment: (
+                            <InputAdornment position="start">
+                              <SortIcon />
+                            </InputAdornment>
+                          ),
+                        },
                       }}
                     >
                       <MenuItem value="newest">Newest First</MenuItem>

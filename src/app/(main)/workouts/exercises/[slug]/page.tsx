@@ -19,7 +19,7 @@ import {
   Grid,
 } from '@mui/material';
 import {
-  CheckCircleOutline as CheckIcon,
+  CheckCircleOutlined as CheckIcon,
   WarningAmberOutlined as WarningIcon,
   TipsAndUpdatesOutlined as TipIcon,
   FitnessCenterOutlined as EquipmentIcon,
@@ -108,13 +108,21 @@ export default function ExerciseDetailPage() {
           <Link href="/workouts/exercises" style={{ textDecoration: 'none' }}>
             <Typography
               variant="body2"
-              color="text.secondary"
-              sx={{ '&:hover': { color: 'primary.main' } }}
+              sx={{
+                color: 'text.secondary',
+                '&:hover': { color: 'primary.main' },
+              }}
             >
               Exercises
             </Typography>
           </Link>
-          <Typography variant="body2" color="text.primary" fontWeight={500}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.primary',
+              fontWeight: 500,
+            }}
+          >
             {exercise.name}
           </Typography>
         </Breadcrumbs>
@@ -149,7 +157,14 @@ export default function ExerciseDetailPage() {
                     justifyContent: 'center',
                   }}
                 >
-                  <Typography variant="h4" fontWeight={600} gutterBottom color="text.primary">
+                  <Typography
+                    variant="h4"
+                    gutterBottom
+                    sx={{
+                      fontWeight: 600,
+                      color: 'text.primary',
+                    }}
+                  >
                     {exercise.name}
                   </Typography>
 
@@ -167,17 +182,39 @@ export default function ExerciseDetailPage() {
                       sx={getExerciseDifficultyChipStyles(exercise.difficulty)}
                     />
                     {exercise.defaultDuration && (
-                      <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        sx={{
+                          alignItems: 'center',
+                        }}
+                      >
                         <TimerIcon sx={{ fontSize: 18, color: 'primary.main' }} />
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: 'text.secondary',
+                          }}
+                        >
                           {Math.floor(exercise.defaultDuration / 60)} min
                         </Typography>
                       </Stack>
                     )}
                     {exercise.defaultSets && exercise.defaultReps && (
-                      <Stack direction="row" spacing={0.5} alignItems="center">
+                      <Stack
+                        direction="row"
+                        spacing={0.5}
+                        sx={{
+                          alignItems: 'center',
+                        }}
+                      >
                         <RepsIcon sx={{ fontSize: 18, color: 'primary.main' }} />
-                        <Typography variant="body2" color="text.secondary">
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            color: 'text.secondary',
+                          }}
+                        >
                           {exercise.defaultSets} × {exercise.defaultReps}
                         </Typography>
                       </Stack>
@@ -185,7 +222,13 @@ export default function ExerciseDetailPage() {
                   </Stack>
 
                   {exercise.description && (
-                    <Typography variant="body1" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        color: 'text.secondary',
+                        lineHeight: 1.6,
+                      }}
+                    >
                       {exercise.description}
                     </Typography>
                   )}
@@ -207,7 +250,14 @@ export default function ExerciseDetailPage() {
                         exercise.equipmentRequired && exercise.equipmentRequired.length > 0 ? 3 : 0,
                     }}
                   >
-                    <Typography variant="h5" fontWeight={600} color="text.primary" sx={{ mb: 2 }}>
+                    <Typography
+                      variant="h5"
+                      sx={{
+                        fontWeight: 600,
+                        color: 'text.primary',
+                        mb: 2,
+                      }}
+                    >
                       Target Muscles
                     </Typography>
                     <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
@@ -251,9 +301,22 @@ export default function ExerciseDetailPage() {
                 {/* Equipment */}
                 {exercise.equipmentRequired && exercise.equipmentRequired.length > 0 && (
                   <Box>
-                    <Stack direction="row" alignItems="center" spacing={0.75} sx={{ mb: 2 }}>
+                    <Stack
+                      direction="row"
+                      spacing={0.75}
+                      sx={{
+                        alignItems: 'center',
+                        mb: 2,
+                      }}
+                    >
                       <EquipmentIcon sx={{ fontSize: 20, color: 'primary.main' }} />
-                      <Typography variant="h6" fontWeight={600} color="text.primary">
+                      <Typography
+                        variant="h6"
+                        sx={{
+                          fontWeight: 600,
+                          color: 'text.primary',
+                        }}
+                      >
                         Equipment
                       </Typography>
                     </Stack>
@@ -292,7 +355,14 @@ export default function ExerciseDetailPage() {
               {/* Video Tutorial */}
               {exercise.youtubeUrl && (
                 <Box sx={{ mb: 3 }}>
-                  <Typography variant="h5" fontWeight={600} color="text.primary" sx={{ mb: 2 }}>
+                  <Typography
+                    variant="h5"
+                    sx={{
+                      fontWeight: 600,
+                      color: 'text.primary',
+                      mb: 2,
+                    }}
+                  >
                     Video Tutorial
                   </Typography>
                   <Box
@@ -326,7 +396,14 @@ export default function ExerciseDetailPage() {
 
               {/* Instructions */}
               <Box sx={{ mb: 3 }}>
-                <Typography variant="h5" fontWeight={600} color="text.primary" sx={{ mb: 2 }}>
+                <Typography
+                  variant="h5"
+                  sx={{
+                    fontWeight: 600,
+                    color: 'text.primary',
+                    mb: 2,
+                  }}
+                >
                   Instructions
                 </Typography>
                 <List disablePadding>
@@ -353,10 +430,12 @@ export default function ExerciseDetailPage() {
                       </ListItemIcon>
                       <ListItemText
                         primary={instruction}
-                        primaryTypographyProps={{
-                          variant: 'body2',
-                          color: 'text.secondary',
-                          lineHeight: 1.5,
+                        slotProps={{
+                          primary: {
+                            variant: 'body2',
+                            color: 'text.secondary',
+                            sx: { lineHeight: 1.5 },
+                          },
                         }}
                       />
                     </ListItem>
@@ -368,7 +447,14 @@ export default function ExerciseDetailPage() {
               {/* Tips */}
               {exercise.tips && exercise.tips.length > 0 && (
                 <Box sx={{ mb: 3 }}>
-                  <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ mb: 1.5 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      color: 'text.primary',
+                      mb: 1.5,
+                    }}
+                  >
                     Tips
                   </Typography>
                   <List disablePadding>
@@ -379,10 +465,12 @@ export default function ExerciseDetailPage() {
                         </ListItemIcon>
                         <ListItemText
                           primary={tip}
-                          primaryTypographyProps={{
-                            variant: 'body2',
-                            color: 'text.secondary',
-                            lineHeight: 1.5,
+                          slotProps={{
+                            primary: {
+                              variant: 'body2',
+                              color: 'text.secondary',
+                              sx: { lineHeight: 1.5 },
+                            },
                           }}
                         />
                       </ListItem>
@@ -395,7 +483,14 @@ export default function ExerciseDetailPage() {
               {/* Common Mistakes */}
               {exercise.commonMistakes && exercise.commonMistakes.length > 0 && (
                 <Box sx={{ mb: exercise.variations && exercise.variations.length > 0 ? 3 : 0 }}>
-                  <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ mb: 1.5 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      color: 'text.primary',
+                      mb: 1.5,
+                    }}
+                  >
                     Common Mistakes
                   </Typography>
                   <List disablePadding>
@@ -406,10 +501,12 @@ export default function ExerciseDetailPage() {
                         </ListItemIcon>
                         <ListItemText
                           primary={mistake}
-                          primaryTypographyProps={{
-                            variant: 'body2',
-                            color: 'text.secondary',
-                            lineHeight: 1.5,
+                          slotProps={{
+                            primary: {
+                              variant: 'body2',
+                              color: 'text.secondary',
+                              sx: { lineHeight: 1.5 },
+                            },
                           }}
                         />
                       </ListItem>
@@ -424,7 +521,14 @@ export default function ExerciseDetailPage() {
               {/* Variations */}
               {exercise.variations && exercise.variations.length > 0 && (
                 <Box>
-                  <Typography variant="h6" fontWeight={600} color="text.primary" sx={{ mb: 1.5 }}>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 600,
+                      color: 'text.primary',
+                      mb: 1.5,
+                    }}
+                  >
                     Variations
                   </Typography>
                   <List disablePadding>
@@ -435,10 +539,12 @@ export default function ExerciseDetailPage() {
                         </ListItemIcon>
                         <ListItemText
                           primary={variation}
-                          primaryTypographyProps={{
-                            variant: 'body2',
-                            color: 'text.secondary',
-                            lineHeight: 1.5,
+                          slotProps={{
+                            primary: {
+                              variant: 'body2',
+                              color: 'text.secondary',
+                              sx: { lineHeight: 1.5 },
+                            },
                           }}
                         />
                       </ListItem>

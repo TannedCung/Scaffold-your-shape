@@ -43,7 +43,9 @@ export default function SignInPage() {
                 component={motion.div}
                 variants={fadeInUp}
                 variant="body1"
-                color="text.secondary"
+                sx={{
+                  color: 'text.secondary',
+                }}
               >
                 Sign in to continue to Scaffold Your Shape
               </Typography>

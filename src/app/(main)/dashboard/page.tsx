@@ -62,7 +62,13 @@ export default function DashboardPage() {
           <Typography variant="h2" component="h1" sx={{ mb: 1 }}>
             Dashboard
           </Typography>
-          <Typography variant="body1" color="text.secondary" gutterBottom>
+          <Typography
+            variant="body1"
+            gutterBottom
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Welcome back! Here&apos;s an overview of your fitness journey.
           </Typography>
         </Box>
@@ -190,7 +196,12 @@ export default function DashboardPage() {
                           alignItems: 'center',
                         }}
                       >
-                        <Typography variant="caption" color="text.secondary">
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: 'text.secondary',
+                          }}
+                        >
                           {getTimeUntilStart(challenge.startDate)}
                         </Typography>
                         <Button
@@ -206,7 +217,13 @@ export default function DashboardPage() {
                   ))
                 ) : (
                   <Box sx={{ p: 2, textAlign: 'center' }}>
-                    <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                        mb: 2,
+                      }}
+                    >
                       No upcoming challenges
                     </Typography>
                     <Button

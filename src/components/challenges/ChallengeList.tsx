@@ -72,7 +72,13 @@ export default function ChallengeList() {
   if (challenges.length === 0) {
     return (
       <Box sx={{ p: 3, textAlign: 'center' }}>
-        <Typography color="text.secondary">No challenges found</Typography>
+        <Typography
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
+          No challenges found
+        </Typography>
       </Box>
     );
   }
@@ -102,7 +108,12 @@ export default function ChallengeList() {
               <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
                 {challenge.title}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {challenge.description}
               </Typography>
             </Box>

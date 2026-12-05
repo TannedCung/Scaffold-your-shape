@@ -211,11 +211,25 @@ export function CardHeader({
           ))}
 
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography variant="h6" fontWeight="bold" noWrap sx={{ lineHeight: 1.2 }}>
+          <Typography
+            variant="h6"
+            noWrap
+            sx={{
+              fontWeight: 'bold',
+              lineHeight: 1.2,
+            }}
+          >
             {title}
           </Typography>
           {subtitle && (
-            <Typography variant="body2" color="text.secondary" noWrap sx={{ mt: 0.5 }}>
+            <Typography
+              variant="body2"
+              noWrap
+              sx={{
+                color: 'text.secondary',
+                mt: 0.5,
+              }}
+            >
               {subtitle}
             </Typography>
           )}
@@ -306,17 +320,20 @@ export function CardMetrics({ metrics, layout = 'horizontal', loading = false }:
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
               variant="caption"
-              color="text.secondary"
-              fontWeight="medium"
-              sx={{ display: 'block', lineHeight: 1 }}
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 'medium',
+                display: 'block',
+                lineHeight: 1,
+              }}
             >
               {metric.label}
             </Typography>
             <Typography
               variant="body1"
-              fontWeight="bold"
               noWrap
               sx={{
+                fontWeight: 'bold',
                 mt: 0.5,
                 fontSize: '1.1rem',
                 color: metric.color || 'text.primary',
@@ -327,8 +344,11 @@ export function CardMetrics({ metrics, layout = 'horizontal', loading = false }:
                 <Typography
                   component="span"
                   variant="body2"
-                  color="text.secondary"
-                  sx={{ ml: 0.5, fontWeight: 'normal' }}
+                  sx={{
+                    color: 'text.secondary',
+                    ml: 0.5,
+                    fontWeight: 'normal',
+                  }}
                 >
                   {metric.unit}
                 </Typography>
