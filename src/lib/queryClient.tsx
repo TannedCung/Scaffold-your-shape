@@ -2,6 +2,7 @@
 
 import { MutationCache, QueryClient, QueryClientProvider, type Query } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import type { QueryDomain } from '@/config/queryDomains';
 
 /**
  * Cache invalidation is declared by the data that goes stale, not by the code that writes:
@@ -12,14 +13,15 @@ import { useState, type ReactNode } from 'react';
  */
 declare module '@tanstack/react-query' {
   interface Register {
-    queryMeta: { dependsOn?: readonly string[] };
-    mutationMeta: { domain?: string | readonly string[] };
+    queryKey: readonly [QueryDomain, ...ReadonlyArray<unknown>];
+    queryMeta: { dependsOn?: readonly QueryDomain[] };
+    mutationMeta: { domain?: QueryDomain | readonly QueryDomain[] };
   }
 }
 
-function affectedBy(domains: readonly string[]) {
+function affectedBy(domains: readonly QueryDomain[]) {
   return (query: Query) =>
-    domains.includes(String(query.queryKey[0])) ||
+    domains.includes(query.queryKey[0] as QueryDomain) ||
     (query.meta?.dependsOn ?? []).some((d) => domains.includes(d));
 }
 
