@@ -64,55 +64,238 @@ interface EmojiCategory {
 const EMOJI_CATEGORIES: EmojiCategory[] = [
   {
     name: 'Smileys',
-    emojis: ['😀', '😃', '😄', '😁', '😆', '😅', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰', '😘', '😗', '😙', '😚', '😋', '😛', '😝', '😜', '🤪', '🤨', '🧐', '🤓', '😎', '🤩', '🥳']
+    emojis: [
+      '😀',
+      '😃',
+      '😄',
+      '😁',
+      '😆',
+      '😅',
+      '😂',
+      '🤣',
+      '😊',
+      '😇',
+      '🙂',
+      '🙃',
+      '😉',
+      '😌',
+      '😍',
+      '🥰',
+      '😘',
+      '😗',
+      '😙',
+      '😚',
+      '😋',
+      '😛',
+      '😝',
+      '😜',
+      '🤪',
+      '🤨',
+      '🧐',
+      '🤓',
+      '😎',
+      '🤩',
+      '🥳',
+    ],
   },
   {
     name: 'Fitness',
-    emojis: ['💪', '🏃‍♂️', '🏃‍♀️', '🚴‍♂️', '🚴‍♀️', '🏋️‍♂️', '🏋️‍♀️', '🤸‍♂️', '🤸‍♀️', '🧘‍♂️', '🧘‍♀️', '🏊‍♂️', '🏊‍♀️', '⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🏓', '🥊', '🏆', '🥇', '🥈', '🥉', '🎯', '⛹️‍♂️', '⛹️‍♀️']
+    emojis: [
+      '💪',
+      '🏃‍♂️',
+      '🏃‍♀️',
+      '🚴‍♂️',
+      '🚴‍♀️',
+      '🏋️‍♂️',
+      '🏋️‍♀️',
+      '🤸‍♂️',
+      '🤸‍♀️',
+      '🧘‍♂️',
+      '🧘‍♀️',
+      '🏊‍♂️',
+      '🏊‍♀️',
+      '⚽',
+      '🏀',
+      '🏈',
+      '⚾',
+      '🎾',
+      '🏐',
+      '🏓',
+      '🥊',
+      '🏆',
+      '🥇',
+      '🥈',
+      '🥉',
+      '🎯',
+      '⛹️‍♂️',
+      '⛹️‍♀️',
+    ],
   },
   {
     name: 'Health',
-    emojis: ['❤️', '💚', '💙', '💜', '🧡', '💛', '🤍', '🖤', '🤎', '💔', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝', '🩺', '💊', '🏥', '🧬', '🔬', '⚗️', '🦠', '💉', '🩹', '🌡️']
+    emojis: [
+      '❤️',
+      '💚',
+      '💙',
+      '💜',
+      '🧡',
+      '💛',
+      '🤍',
+      '🖤',
+      '🤎',
+      '💔',
+      '❣️',
+      '💕',
+      '💞',
+      '💓',
+      '💗',
+      '💖',
+      '💘',
+      '💝',
+      '🩺',
+      '💊',
+      '🏥',
+      '🧬',
+      '🔬',
+      '⚗️',
+      '🦠',
+      '💉',
+      '🩹',
+      '🌡️',
+    ],
   },
   {
     name: 'Food',
-    emojis: ['🍎', '🍌', '🍊', '🍇', '🫐', '🍓', '🥝', '🍑', '🥭', '🍍', '🥥', '🥑', '🍆', '🥒', '🥬', '🌶️', '🫑', '🌽', '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🍞', '🥖', '🥨', '🧀', '🥚', '🍳']
+    emojis: [
+      '🍎',
+      '🍌',
+      '🍊',
+      '🍇',
+      '🫐',
+      '🍓',
+      '🥝',
+      '🍑',
+      '🥭',
+      '🍍',
+      '🥥',
+      '🥑',
+      '🍆',
+      '🥒',
+      '🥬',
+      '🌶️',
+      '🫑',
+      '🌽',
+      '🥕',
+      '🧄',
+      '🧅',
+      '🥔',
+      '🍠',
+      '🥐',
+      '🍞',
+      '🥖',
+      '🥨',
+      '🧀',
+      '🥚',
+      '🍳',
+    ],
   },
   {
     name: 'Gestures',
-    emojis: ['👍', '👎', '👏', '🙌', '👐', '🤲', '🤝', '🙏', '✍️', '💅', '🤳', '💪', '🦾', '🦿', '🦵', '🦶', '👂', '🦻', '👃', '👶', '👧', '🧒', '👦', '👩', '🧑', '👨', '👱‍♀️', '👱', '👱‍♂️', '🧔']
+    emojis: [
+      '👍',
+      '👎',
+      '👏',
+      '🙌',
+      '👐',
+      '🤲',
+      '🤝',
+      '🙏',
+      '✍️',
+      '💅',
+      '🤳',
+      '💪',
+      '🦾',
+      '🦿',
+      '🦵',
+      '🦶',
+      '👂',
+      '🦻',
+      '👃',
+      '👶',
+      '👧',
+      '🧒',
+      '👦',
+      '👩',
+      '🧑',
+      '👨',
+      '👱‍♀️',
+      '👱',
+      '👱‍♂️',
+      '🧔',
+    ],
   },
   {
     name: 'Nature',
-    emojis: ['🌱', '🌿', '☘️', '🍀', '🎍', '🎋', '🍃', '🍂', '🍁', '🍄', '🌾', '💐', '🌷', '🌹', '🥀', '🌺', '🌸', '🌼', '🌻', '🌞', '🌝', '🌛', '🌜', '🌚', '🌕', '🌖', '🌗', '🌘', '🌑', '🌒']
+    emojis: [
+      '🌱',
+      '🌿',
+      '☘️',
+      '🍀',
+      '🎍',
+      '🎋',
+      '🍃',
+      '🍂',
+      '🍁',
+      '🍄',
+      '🌾',
+      '💐',
+      '🌷',
+      '🌹',
+      '🥀',
+      '🌺',
+      '🌸',
+      '🌼',
+      '🌻',
+      '🌞',
+      '🌝',
+      '🌛',
+      '🌜',
+      '🌚',
+      '🌕',
+      '🌖',
+      '🌗',
+      '🌘',
+      '🌑',
+      '🌒',
+    ],
   },
 ];
 
 // Enhanced escape sequence processor
 const processEscapeSequences = (text: string): string => {
   if (!text) return '';
-  
+
   let processed = text;
-  
+
   // Standard escape sequences
   const escapeMap: Record<string, string> = {
-    '\\n': '\n',        // Newline
-    '\\t': '\t',        // Tab
-    '\\r': '\r',        // Carriage return
-    '\\b': '\b',        // Backspace
-    '\\f': '\f',        // Form feed
-    '\\v': '\v',        // Vertical tab
-    '\\"': '"',         // Double quote
-    "\\'": "'",         // Single quote
-    '\\\\': '\\',       // Backslash
-    '\\0': '\0',        // Null character
+    '\\n': '\n', // Newline
+    '\\t': '\t', // Tab
+    '\\r': '\r', // Carriage return
+    '\\b': '\b', // Backspace
+    '\\f': '\f', // Form feed
+    '\\v': '\v', // Vertical tab
+    '\\"': '"', // Double quote
+    "\\'": "'", // Single quote
+    '\\\\': '\\', // Backslash
+    '\\0': '\0', // Null character
   };
-  
+
   // Process standard escape sequences
   Object.entries(escapeMap).forEach(([escaped, actual]) => {
     processed = processed.replace(new RegExp(escaped.replace(/[\\]/g, '\\\\'), 'g'), actual);
   });
-  
+
   // Process Unicode escape sequences (\uXXXX)
   processed = processed.replace(/\\u([0-9A-Fa-f]{4})/g, (match, hex) => {
     try {
@@ -122,12 +305,12 @@ const processEscapeSequences = (text: string): string => {
       return match;
     }
   });
-  
+
   // Process extended Unicode escape sequences (\u{XXXXX})
   processed = processed.replace(/\\u\{([0-9A-Fa-f]+)\}/g, (match, hex) => {
     try {
       const codePoint = parseInt(hex, 16);
-      if (codePoint > 0x10FFFF) {
+      if (codePoint > 0x10ffff) {
         console.warn('Invalid Unicode code point:', match);
         return match;
       }
@@ -137,7 +320,7 @@ const processEscapeSequences = (text: string): string => {
       return match;
     }
   });
-  
+
   // Process hexadecimal escape sequences (\xXX)
   processed = processed.replace(/\\x([0-9A-Fa-f]{2})/g, (match, hex) => {
     try {
@@ -147,7 +330,7 @@ const processEscapeSequences = (text: string): string => {
       return match;
     }
   });
-  
+
   // Process octal escape sequences (\ooo)
   processed = processed.replace(/\\([0-7]{1,3})/g, (match, octal) => {
     try {
@@ -162,7 +345,7 @@ const processEscapeSequences = (text: string): string => {
       return match;
     }
   });
-  
+
   return processed;
 };
 
@@ -173,15 +356,15 @@ const ChatPopup: React.FC = () => {
   const [chatMessages, setChatMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null);
-  
+
   // Message history for keyboard navigation
   const [messageHistory, setMessageHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
-  
+
   // Emoji picker state
   const [emojiPickerAnchor, setEmojiPickerAnchor] = useState<HTMLElement | null>(null);
   const [selectedEmojiCategory, setSelectedEmojiCategory] = useState<number>(0);
-  
+
   const textFieldRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
@@ -201,38 +384,38 @@ const ChatPopup: React.FC = () => {
   // Enhanced utility function to clean streaming content while preserving unicode and emojis
   const cleanStreamingContent = (rawContent: string): string => {
     if (!rawContent) return '';
-    
+
     // Don't process single characters or very short content - likely actual content
     if (rawContent.length <= 2) {
       return processEscapeSequences(rawContent);
     }
-    
+
     // Don't process if it's clearly actual content (no JSON structure indicators)
     if (!rawContent.includes('"') && !rawContent.includes('{') && !rawContent.includes('}')) {
       return processEscapeSequences(rawContent);
     }
-    
+
     let cleaned = rawContent;
-    
+
     // Only remove very specific OpenAI streaming JSON patterns
     // These patterns are only applied if they match exactly
-    
+
     // Remove complete OpenAI streaming wrapper (only if it's the complete pattern)
     if (cleaned.match(/^\{"choices":\[\{"delta":\{"content":".*"\}\}\]\}$/)) {
       cleaned = cleaned.replace(/^\{"choices":\[\{"delta":\{"content":"/, '');
       cleaned = cleaned.replace(/"\}\}\]\}$/, '');
     }
-    
+
     // Remove finish_reason patterns (only complete patterns)
     cleaned = cleaned.replace(/^\{"choices":\[\{"delta":\{\},"finish_reason":"stop"\}\]\}$/, '');
     cleaned = cleaned.replace(/^\{"finish_reason":"stop"\}$/, '');
     cleaned = cleaned.replace(/^"finish_reason":"stop"$/, '');
-    
+
     // Only remove if it's EXACTLY a technical term (nothing else)
     if (/^(null|undefined|stop|\[DONE\]|\{\}|\[\])$/.test(cleaned.trim())) {
       return '';
     }
-    
+
     // Remove wrapping quotes ONLY if the entire string is wrapped and contains no internal quotes
     if (cleaned.length > 2 && cleaned.startsWith('"') && cleaned.endsWith('"')) {
       const inner = cleaned.slice(1, -1);
@@ -240,7 +423,7 @@ const ChatPopup: React.FC = () => {
         cleaned = inner;
       }
     }
-    
+
     // Process all escape sequences and unicode
     return processEscapeSequences(cleaned);
   };
@@ -261,9 +444,9 @@ const ChatPopup: React.FC = () => {
       const beforeCursor = message.substring(0, cursorPosition);
       const afterCursor = message.substring(cursorPosition);
       const newMessage = beforeCursor + emoji + afterCursor;
-      
+
       setMessage(newMessage);
-      
+
       // Set cursor position after the inserted emoji
       setTimeout(() => {
         const newCursorPosition = cursorPosition + emoji.length;
@@ -272,10 +455,10 @@ const ChatPopup: React.FC = () => {
       }, 0);
     } else {
       // Fallback: append to end
-      setMessage(prev => prev + emoji);
+      setMessage((prev) => prev + emoji);
       setTimeout(() => textFieldRef.current?.focus(), 0);
     }
-    
+
     handleEmojiPickerClose();
   };
 
@@ -286,9 +469,9 @@ const ChatPopup: React.FC = () => {
     if (message.trim() === '' || isLoading) return;
 
     const userMessage = message.trim();
-    
+
     // Add to message history for keyboard navigation
-    setMessageHistory(prev => {
+    setMessageHistory((prev) => {
       const newHistory = [userMessage, ...prev.slice(0, 49)]; // Keep last 50 messages
       return newHistory;
     });
@@ -319,62 +502,62 @@ const ChatPopup: React.FC = () => {
       // Use proxy API route to communicate with Pili chatbot
       const response = await fetch('/api/assistant/pili', {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
-          'Accept': 'text/event-stream',
+          Accept: 'text/event-stream',
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           message: userMessage,
-          stream: true // Request streaming response
+          stream: true, // Request streaming response
         }),
         credentials: 'include', // Important for session auth
       });
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
 
       // Check if response is streaming
       const contentType = response.headers.get('content-type');
-      
+
       if (contentType?.includes('text/event-stream') || contentType?.includes('text/plain')) {
         // Handle OpenAI streaming response format
-        
+
         const reader = response.body?.getReader();
         const decoder = new TextDecoder('utf-8'); // Explicitly specify UTF-8 for unicode support
         let accumulatedText = '';
-        
+
         if (reader) {
           try {
             while (true) {
               const { done, value } = await reader.read();
-              
+
               if (done) {
                 console.log('Streaming completed');
                 break;
               }
-              
+
               const chunk = decoder.decode(value, { stream: true }); // Enable streaming mode for proper unicode handling
               const lines = chunk.split('\n');
-              
+
               for (const line of lines) {
                 const trimmedLine = line.trim();
-                
+
                 if (trimmedLine === 'data: [DONE]') {
                   console.log('Streaming finished with [DONE] marker');
                   break;
                 }
-                
+
                 if (trimmedLine.startsWith('data: ')) {
                   try {
                     const jsonData = trimmedLine.substring(6).trim();
                     if (jsonData === '[DONE]') break;
-                    
+
                     const data = JSON.parse(jsonData);
-                    
+
                     // Handle different OpenAI response formats
                     let content = '';
-                    
+
                     if (data.choices && data.choices[0]) {
                       const choice = data.choices[0];
                       if (choice.delta && choice.delta.content) {
@@ -387,22 +570,20 @@ const ChatPopup: React.FC = () => {
                     } else if (typeof data === 'string') {
                       content = data;
                     }
-                    
+
                     if (content) {
                       // NEVER clean individual streaming chunks - just accumulate them raw
                       // This preserves all spaces, characters, and content as-is during streaming
                       accumulatedText += content;
-                      
+
                       // Process escape sequences for real-time display while preserving streaming integrity
                       const displayText = processEscapeSequences(accumulatedText);
-                      
+
                       // Update the bot message with processed text for display
-                      setChatMessages((prevMessages) => 
-                        prevMessages.map((msg) => 
-                          msg.id === botMessageId 
-                            ? { ...msg, text: displayText }
-                            : msg
-                        )
+                      setChatMessages((prevMessages) =>
+                        prevMessages.map((msg) =>
+                          msg.id === botMessageId ? { ...msg, text: displayText } : msg,
+                        ),
                       );
                     }
                   } catch (parseError) {
@@ -415,45 +596,44 @@ const ChatPopup: React.FC = () => {
             reader.releaseLock();
           }
         }
-        
+
         // After streaming is complete, clean the final accumulated text if it contains JSON artifacts
-        if (accumulatedText && (accumulatedText.includes('{"') || accumulatedText.includes('"finish_reason"'))) {
+        if (
+          accumulatedText &&
+          (accumulatedText.includes('{"') || accumulatedText.includes('"finish_reason"'))
+        ) {
           const finalCleanedText = cleanStreamingContent(accumulatedText);
           if (finalCleanedText !== accumulatedText) {
             // Update with final cleaned text
-            setChatMessages((prevMessages) => 
-              prevMessages.map((msg) => 
-                msg.id === botMessageId 
-                  ? { ...msg, text: finalCleanedText }
-                  : msg
-              )
+            setChatMessages((prevMessages) =>
+              prevMessages.map((msg) =>
+                msg.id === botMessageId ? { ...msg, text: finalCleanedText } : msg,
+              ),
             );
           }
         }
-        
+
         // If no text was accumulated, show an error
         if (!accumulatedText.trim()) {
-          setChatMessages((prevMessages) => 
-            prevMessages.map((msg) => 
-              msg.id === botMessageId 
-                ? { ...msg, text: 'I\'m having trouble generating a response. Please try again. 🤔' }
-                : msg
-            )
+          setChatMessages((prevMessages) =>
+            prevMessages.map((msg) =>
+              msg.id === botMessageId
+                ? { ...msg, text: "I'm having trouble generating a response. Please try again. 🤔" }
+                : msg,
+            ),
           );
         }
       } else {
         // Handle regular JSON response (fallback)
         const responseData = await response.json();
         console.log('Pili proxy JSON response:', responseData);
-        
+
         if (responseData.reply) {
           // Update the placeholder bot message with the response
-          setChatMessages((prevMessages) => 
-            prevMessages.map((msg) => 
-              msg.id === botMessageId 
-                ? { ...msg, text: responseData.reply }
-                : msg
-            )
+          setChatMessages((prevMessages) =>
+            prevMessages.map((msg) =>
+              msg.id === botMessageId ? { ...msg, text: responseData.reply } : msg,
+            ),
           );
         } else if (responseData.error) {
           throw new Error(responseData.error);
@@ -463,17 +643,17 @@ const ChatPopup: React.FC = () => {
       }
     } catch (error) {
       console.error('Failed to send message to Pili:', error);
-      
+
       // Update the placeholder bot message with error text
-      setChatMessages((prevMessages) => 
-        prevMessages.map((msg) => 
-          msg.id === botMessageId 
-            ? { 
-                ...msg, 
-                text: 'Sorry, I\'m having trouble connecting to my brain right now. Please try again in a moment or contact our support team if the issue persists. 😅' 
+      setChatMessages((prevMessages) =>
+        prevMessages.map((msg) =>
+          msg.id === botMessageId
+            ? {
+                ...msg,
+                text: "Sorry, I'm having trouble connecting to my brain right now. Please try again in a moment or contact our support team if the issue persists. 😅",
               }
-            : msg
-        )
+            : msg,
+        ),
       );
     } finally {
       setIsLoading(false);
@@ -485,37 +665,40 @@ const ChatPopup: React.FC = () => {
     }
   }, [message, isLoading]);
 
-  const handleKeyDown = useCallback((event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (messageHistory.length > 0) {
-        const newIndex = historyIndex + 1;
-        if (newIndex < messageHistory.length) {
+  const handleKeyDown = useCallback(
+    (event: React.KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (messageHistory.length > 0) {
+          const newIndex = historyIndex + 1;
+          if (newIndex < messageHistory.length) {
+            setHistoryIndex(newIndex);
+            setMessage(messageHistory[messageHistory.length - 1 - newIndex]);
+          }
+        }
+      } else if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        if (historyIndex > 0) {
+          const newIndex = historyIndex - 1;
           setHistoryIndex(newIndex);
           setMessage(messageHistory[messageHistory.length - 1 - newIndex]);
+        } else if (historyIndex === 0) {
+          setHistoryIndex(-1);
+          setMessage('');
+        }
+      } else if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        handleSendMessage();
+      } else if (event.key === 'Escape') {
+        if (isEmojiPickerOpen) {
+          handleEmojiPickerClose();
+        } else {
+          setHistoryIndex(-1);
         }
       }
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      if (historyIndex > 0) {
-        const newIndex = historyIndex - 1;
-        setHistoryIndex(newIndex);
-        setMessage(messageHistory[messageHistory.length - 1 - newIndex]);
-      } else if (historyIndex === 0) {
-        setHistoryIndex(-1);
-        setMessage('');
-      }
-    } else if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      handleSendMessage();
-    } else if (event.key === 'Escape') {
-      if (isEmojiPickerOpen) {
-        handleEmojiPickerClose();
-      } else {
-        setHistoryIndex(-1);
-      }
-    }
-  }, [messageHistory, historyIndex, handleSendMessage, isEmojiPickerOpen, handleEmojiPickerClose]);
+    },
+    [messageHistory, historyIndex, handleSendMessage, isEmojiPickerOpen, handleEmojiPickerClose],
+  );
 
   const handleToggle = () => {
     setOpen(!open);
@@ -525,7 +708,7 @@ const ChatPopup: React.FC = () => {
         setChatMessages([
           {
             id: 'welcome',
-            text: 'Hello! I\'m Pili, your AI fitness assistant 🏋️‍♀️ How can I help you with your fitness journey today? 💪',
+            text: "Hello! I'm Pili, your AI fitness assistant 🏋️‍♀️ How can I help you with your fitness journey today? 💪",
             sender: 'bot',
             timestamp: new Date(),
           },
@@ -540,27 +723,27 @@ const ChatPopup: React.FC = () => {
 
   // Placeholder services - replace with actual application services
   const services: Service[] = [
-    { 
+    {
       icon: <FitnessCenterIcon sx={{ color: theme.palette.primary.main }} />,
       name: 'Personalized Workout Plans',
-      description: 'Get AI-generated workout plans tailored to your fitness goals.'
+      description: 'Get AI-generated workout plans tailored to your fitness goals.',
     },
-    { 
+    {
       icon: <GroupIcon sx={{ color: theme.palette.primary.main }} />,
       name: 'Community Clubs',
-      description: 'Join or create fitness clubs to connect with like-minded individuals.'
+      description: 'Join or create fitness clubs to connect with like-minded individuals.',
     },
-    { 
+    {
       icon: <EmojiEventsIcon sx={{ color: theme.palette.primary.main }} />,
       name: 'Fitness Challenges',
-      description: 'Participate in challenges and compete with others to stay motivated.'
+      description: 'Participate in challenges and compete with others to stay motivated.',
     },
   ];
 
   const contactInfo = {
     email: 'tannedcung@scaffoldyourshape.com',
     phone: '+1 (555) 123-4567',
-    faqUrl: '/faq' // Example FAQ link
+    faqUrl: '/faq', // Example FAQ link
   };
 
   return (
@@ -596,7 +779,7 @@ const ChatPopup: React.FC = () => {
               },
             }}
           >
-            <Fab 
+            <Fab
               color="primary"
               aria-label="chat with AI assistant"
               onClick={handleToggle}
@@ -646,28 +829,43 @@ const ChatPopup: React.FC = () => {
         open={open}
         onClose={handleToggle}
         fullScreen={isMobile}
-        PaperProps={{
-          sx: {
-            width: isMobile ? '100%' : 400,
-            height: isMobile ? '100%' : '80vh',
-            maxHeight: isMobile ? '100%' : 700,
-            position: 'fixed',
-            bottom: isMobile ? 0 : 30,
-            right: isMobile ? 0 : 30,
-            m: 0, // Reset margin for fixed positioning
-            borderTopLeftRadius: isMobile ? 0 : theme.shape.borderRadius,
-            borderTopRightRadius: isMobile ? 0 : theme.shape.borderRadius,
-            borderBottomLeftRadius: 0,
-            borderBottomRightRadius: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            bgcolor: theme.palette.background.default, // Use theme background
-          }
+        slotProps={{
+          transition: {
+            onEnter: () => {
+              /* Optional: focus input */
+            },
+          },
+
+          paper: {
+            sx: {
+              width: isMobile ? '100%' : 400,
+              height: isMobile ? '100%' : '80vh',
+              maxHeight: isMobile ? '100%' : 700,
+              position: 'fixed',
+              bottom: isMobile ? 0 : 30,
+              right: isMobile ? 0 : 30,
+              m: 0, // Reset margin for fixed positioning
+              borderTopLeftRadius: isMobile ? 0 : theme.shape.borderRadius,
+              borderTopRightRadius: isMobile ? 0 : theme.shape.borderRadius,
+              borderBottomLeftRadius: 0,
+              borderBottomRightRadius: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              bgcolor: theme.palette.background.default, // Use theme background
+            },
+          },
         }}
-        TransitionProps={{ onEnter: () => { /* Optional: focus input */ } }}
       >
-        <DialogTitle sx={{ bgcolor: theme.palette.primary.main, color: '#fff', p: 2, display: 'flex', alignItems: 'center' }}>
-          <Avatar sx={{ bgcolor: '#fff', color: theme.palette.primary.main, mr: 1.5}}>
+        <DialogTitle
+          sx={{
+            bgcolor: theme.palette.primary.main,
+            color: '#fff',
+            p: 2,
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          <Avatar sx={{ bgcolor: '#fff', color: theme.palette.primary.main, mr: 1.5 }}>
             <SmartToyIcon />
           </Avatar>
           <Typography variant="h6" component="div" sx={{ flexGrow: 1, fontWeight: 600 }}>
@@ -677,25 +875,32 @@ const ChatPopup: React.FC = () => {
             <CloseIcon />
           </IconButton>
         </DialogTitle>
-        
-        <DialogContent dividers sx={{ flexGrow: 1, p: 0, display: 'flex', flexDirection: 'column' }}>
+
+        <DialogContent
+          dividers
+          sx={{ flexGrow: 1, p: 0, display: 'flex', flexDirection: 'column' }}
+        >
           <Box sx={{ flexGrow: 1, overflowY: 'auto', p: 2 }}>
             {chatMessages.map((msg) => (
-              <Box 
-                key={msg.id} 
+              <Box
+                key={msg.id}
                 sx={{
                   display: 'flex',
                   justifyContent: msg.sender === 'user' ? 'flex-end' : 'flex-start',
                   mb: 1.5,
                 }}
               >
-                <Paper 
+                <Paper
                   elevation={0}
                   sx={{
                     p: 1.5,
-                    bgcolor: msg.sender === 'user' ? theme.palette.primary.main : `${theme.palette.primary.main}10`,
+                    bgcolor:
+                      msg.sender === 'user'
+                        ? theme.palette.primary.main
+                        : `${theme.palette.primary.main}10`,
                     color: msg.sender === 'user' ? '#fff' : theme.palette.text.primary,
-                    borderRadius: msg.sender === 'user' ? '15px 15px 5px 15px' : '15px 15px 15px 5px',
+                    borderRadius:
+                      msg.sender === 'user' ? '15px 15px 5px 15px' : '15px 15px 15px 5px',
                     maxWidth: '80%',
                     boxShadow: '0 1px 2px rgba(0,0,0,0.07)',
                     position: 'relative',
@@ -705,9 +910,9 @@ const ChatPopup: React.FC = () => {
                     <ReactMarkdown
                       components={{
                         p: ({ children }) => (
-                          <Typography 
-                            variant="body2" 
-                            sx={{ 
+                          <Typography
+                            variant="body2"
+                            sx={{
                               whiteSpace: 'pre-wrap',
                               wordBreak: 'break-word',
                               fontFamily: 'inherit',
@@ -733,9 +938,9 @@ const ChatPopup: React.FC = () => {
                           </Box>
                         ),
                         code: ({ children }) => (
-                          <Box 
-                            component="code" 
-                            sx={{ 
+                          <Box
+                            component="code"
+                            sx={{
                               bgcolor: 'rgba(0,0,0,0.05)',
                               padding: '2px 4px',
                               borderRadius: '3px',
@@ -758,9 +963,9 @@ const ChatPopup: React.FC = () => {
                           </Box>
                         ),
                         li: ({ children }) => (
-                          <Box 
-                            component="li" 
-                            sx={{ 
+                          <Box
+                            component="li"
+                            sx={{
                               fontSize: '0.875rem',
                               lineHeight: 1.4,
                               marginBottom: '4px',
@@ -770,9 +975,9 @@ const ChatPopup: React.FC = () => {
                           </Box>
                         ),
                         blockquote: ({ children }) => (
-                          <Box 
-                            component="blockquote" 
-                            sx={{ 
+                          <Box
+                            component="blockquote"
+                            sx={{
                               borderLeft: `3px solid ${theme.palette.primary.main}`,
                               paddingLeft: '12px',
                               margin: '8px 0',
@@ -784,17 +989,26 @@ const ChatPopup: React.FC = () => {
                           </Box>
                         ),
                         h1: ({ children }) => (
-                          <Typography variant="h6" sx={{ fontWeight: 'bold', margin: '8px 0 4px 0', fontSize: '1rem' }}>
+                          <Typography
+                            variant="h6"
+                            sx={{ fontWeight: 'bold', margin: '8px 0 4px 0', fontSize: '1rem' }}
+                          >
                             {children}
                           </Typography>
                         ),
                         h2: ({ children }) => (
-                          <Typography variant="subtitle1" sx={{ fontWeight: 'bold', margin: '6px 0 3px 0', fontSize: '0.9rem' }}>
+                          <Typography
+                            variant="subtitle1"
+                            sx={{ fontWeight: 'bold', margin: '6px 0 3px 0', fontSize: '0.9rem' }}
+                          >
                             {children}
                           </Typography>
                         ),
                         h3: ({ children }) => (
-                          <Typography variant="subtitle2" sx={{ fontWeight: 'bold', margin: '4px 0 2px 0', fontSize: '0.85rem' }}>
+                          <Typography
+                            variant="subtitle2"
+                            sx={{ fontWeight: 'bold', margin: '4px 0 2px 0', fontSize: '0.85rem' }}
+                          >
                             {children}
                           </Typography>
                         ),
@@ -803,9 +1017,9 @@ const ChatPopup: React.FC = () => {
                       {msg.text}
                     </ReactMarkdown>
                   ) : (
-                    <Typography 
-                      variant="body2" 
-                      sx={{ 
+                    <Typography
+                      variant="body2"
+                      sx={{
                         whiteSpace: 'pre-wrap', // Preserve newlines and wrap text
                         wordBreak: 'break-word', // Handle long words
                         fontFamily: 'inherit', // Use system font that supports unicode
@@ -816,11 +1030,11 @@ const ChatPopup: React.FC = () => {
                       {msg.text}
                     </Typography>
                   )}
-                  
+
                   {/* Streaming indicator for bot messages */}
                   {msg.sender === 'bot' && streamingMessageId === msg.id && (
-                    <Box 
-                      sx={{ 
+                    <Box
+                      sx={{
                         position: 'absolute',
                         top: 8,
                         right: 8,
@@ -832,13 +1046,22 @@ const ChatPopup: React.FC = () => {
                         '@keyframes streamingPulse': {
                           '0%': { opacity: 0.3, transform: 'scale(1)' },
                           '50%': { opacity: 1, transform: 'scale(1.2)' },
-                          '100%': { opacity: 0.3, transform: 'scale(1)' }
-                        }
+                          '100%': { opacity: 0.3, transform: 'scale(1)' },
+                        },
                       }}
                     />
                   )}
-                  
-                  <Typography variant="caption" sx={{ display: 'block', textAlign: msg.sender === 'user' ? 'right' : 'left', fontSize: '0.65rem', opacity: 0.7, mt: 0.5 }}>
+
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'block',
+                      textAlign: msg.sender === 'user' ? 'right' : 'left',
+                      fontSize: '0.65rem',
+                      opacity: 0.7,
+                      mt: 0.5,
+                    }}
+                  >
                     {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     {msg.sender === 'bot' && streamingMessageId === msg.id && (
                       <span style={{ marginLeft: '4px', fontStyle: 'italic' }}>• streaming</span>
@@ -847,63 +1070,63 @@ const ChatPopup: React.FC = () => {
                 </Paper>
               </Box>
             ))}
-            
+
             {/* Loading indicator */}
             {isLoading && (
               <Box sx={{ display: 'flex', justifyContent: 'flex-start', mb: 1.5 }}>
-                <Paper 
+                <Paper
                   elevation={0}
                   sx={{
                     p: 1.5,
                     bgcolor: `${theme.palette.primary.main}10`,
                     borderRadius: '15px 15px 15px 5px',
                     maxWidth: '80%',
-                    boxShadow: '0 1px 2px rgba(0,0,0,0.07)'
+                    boxShadow: '0 1px 2px rgba(0,0,0,0.07)',
                   }}
                 >
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <Box sx={{ display: 'flex', gap: 0.5 }}>
-                      <Box 
-                        sx={{ 
-                          width: 6, 
-                          height: 6, 
-                          borderRadius: '50%', 
+                      <Box
+                        sx={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: '50%',
                           bgcolor: theme.palette.primary.main,
                           animation: 'typing 1.4s infinite ease-in-out',
                           animationDelay: '0s',
                           '@keyframes typing': {
                             '0%, 80%, 100%': { opacity: 0.3 },
-                            '40%': { opacity: 1 }
-                          }
-                        }} 
+                            '40%': { opacity: 1 },
+                          },
+                        }}
                       />
-                      <Box 
-                        sx={{ 
-                          width: 6, 
-                          height: 6, 
-                          borderRadius: '50%', 
+                      <Box
+                        sx={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: '50%',
                           bgcolor: theme.palette.primary.main,
                           animation: 'typing 1.4s infinite ease-in-out',
                           animationDelay: '0.2s',
                           '@keyframes typing': {
                             '0%, 80%, 100%': { opacity: 0.3 },
-                            '40%': { opacity: 1 }
-                          }
-                        }} 
+                            '40%': { opacity: 1 },
+                          },
+                        }}
                       />
-                      <Box 
-                        sx={{ 
-                          width: 6, 
-                          height: 6, 
-                          borderRadius: '50%', 
+                      <Box
+                        sx={{
+                          width: 6,
+                          height: 6,
+                          borderRadius: '50%',
                           bgcolor: theme.palette.primary.main,
                           animation: 'typing 1.4s infinite ease-in-out',
                           animationDelay: '0.4s',
                           '@keyframes typing': {
                             '0%, 80%, 100%': { opacity: 0.3 },
-                            '40%': { opacity: 1 }
-                          }
-                        }} 
+                            '40%': { opacity: 1 },
+                          },
+                        }}
                       />
                     </Box>
                     <Typography variant="body2" sx={{ fontStyle: 'italic', opacity: 0.7 }}>
@@ -917,9 +1140,11 @@ const ChatPopup: React.FC = () => {
           </Box>
         </DialogContent>
 
-        <DialogActions sx={{ p: 1.5, bgcolor: `${theme.palette.primary.main}08`, flexWrap: 'nowrap' }}>
+        <DialogActions
+          sx={{ p: 1.5, bgcolor: `${theme.palette.primary.main}08`, flexWrap: 'nowrap' }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'flex-end', width: '100%', gap: 1 }}>
-            <TextField 
+            <TextField
               inputRef={textFieldRef}
               fullWidth
               variant="outlined"
@@ -943,16 +1168,18 @@ const ChatPopup: React.FC = () => {
                 },
                 '& .MuiInputBase-input': {
                   fontFamily: 'inherit', // Ensure unicode support
-                }
+                },
               }}
-              inputProps={{
-                style: {
-                  unicodeBidi: 'plaintext', // Better unicode text handling
-                }
+              slotProps={{
+                htmlInput: {
+                  style: {
+                    unicodeBidi: 'plaintext', // Better unicode text handling
+                  },
+                },
               }}
             />
-            
-            <IconButton 
+
+            <IconButton
               ref={emojiButtonRef}
               onClick={handleEmojiPickerOpen}
               disabled={isLoading}
@@ -963,16 +1190,16 @@ const ChatPopup: React.FC = () => {
                 },
                 '&.Mui-disabled': {
                   color: theme.palette.action.disabled,
-                }
+                },
               }}
               title="Insert emoji"
             >
               <EmojiEmotionsIcon />
             </IconButton>
-            
-            <IconButton 
+
+            <IconButton
               color="primary"
-              onClick={handleSendMessage} 
+              onClick={handleSendMessage}
               disabled={!message.trim() || isLoading}
               sx={{
                 bgcolor: theme.palette.primary.main,
@@ -982,13 +1209,13 @@ const ChatPopup: React.FC = () => {
                 },
                 '&.Mui-disabled': {
                   bgcolor: theme.palette.action.disabledBackground,
-                }
+                },
               }}
             >
               <SendIcon />
             </IconButton>
           </Box>
-          
+
           {/* Emoji Picker Popover */}
           <Popover
             open={isEmojiPickerOpen}
@@ -1002,14 +1229,16 @@ const ChatPopup: React.FC = () => {
               vertical: 'bottom',
               horizontal: 'center',
             }}
-            PaperProps={{
-              sx: {
-                width: 320,
-                maxHeight: 400,
-                borderRadius: 2,
-                boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
-                border: `1px solid ${theme.palette.primary.main}20`,
-              }
+            slotProps={{
+              paper: {
+                sx: {
+                  width: 320,
+                  maxHeight: 400,
+                  borderRadius: 2,
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.12)',
+                  border: `1px solid ${theme.palette.primary.main}20`,
+                },
+              },
             }}
           >
             <Box sx={{ p: 2 }}>
@@ -1027,10 +1256,17 @@ const ChatPopup: React.FC = () => {
                         px: 2,
                         py: 0.5,
                         fontSize: '0.75rem',
-                        bgcolor: selectedEmojiCategory === index ? theme.palette.primary.main : 'transparent',
-                        color: selectedEmojiCategory === index ? '#fff' : theme.palette.primary.main,
+                        bgcolor:
+                          selectedEmojiCategory === index
+                            ? theme.palette.primary.main
+                            : 'transparent',
+                        color:
+                          selectedEmojiCategory === index ? '#fff' : theme.palette.primary.main,
                         '&:hover': {
-                          bgcolor: selectedEmojiCategory === index ? theme.palette.primary.dark : `${theme.palette.primary.main}10`,
+                          bgcolor:
+                            selectedEmojiCategory === index
+                              ? theme.palette.primary.dark
+                              : `${theme.palette.primary.main}10`,
                         },
                         textTransform: 'none',
                         whiteSpace: 'nowrap',
@@ -1041,11 +1277,11 @@ const ChatPopup: React.FC = () => {
                   ))}
                 </Stack>
               </Box>
-              
+
               {/* Emoji grid */}
               <Box sx={{ maxHeight: 280, overflowY: 'auto' }}>
-                <Box 
-                  sx={{ 
+                <Box
+                  sx={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(6, 1fr)',
                     gap: 0.5,
@@ -1082,4 +1318,4 @@ const ChatPopup: React.FC = () => {
   );
 };
 
-export default ChatPopup; 
+export default ChatPopup;

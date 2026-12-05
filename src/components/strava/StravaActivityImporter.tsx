@@ -1,14 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import { 
-  Button, 
-  Dialog, 
-  DialogTitle, 
-  DialogContent, 
-  DialogActions, 
-  Typography, 
-  CircularProgress, 
+import {
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Typography,
+  CircularProgress,
   Alert,
   Box,
   Slider,
@@ -17,7 +17,7 @@ import {
   MenuItem,
   FormControl,
   InputLabel,
-  FormHelperText
+  FormHelperText,
 } from '@mui/material';
 import { useStrava } from '@/hooks/useStrava';
 import { importActivitiesFromStrava } from '@/services/stravaClientService';
@@ -62,20 +62,21 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
     setSuccess(null);
 
     try {
-      const data = await importActivitiesFromStrava({ 
-        per_page: perPage, 
-        page, 
+      const data = await importActivitiesFromStrava({
+        per_page: perPage,
+        page,
         before: dateToTimestamp(beforeDate),
-        after: dateToTimestamp(afterDate)
+        after: dateToTimestamp(afterDate),
       });
 
       if (!data.success && data.error) {
         throw new Error(data.error);
       }
 
-      const message = `Successfully imported ${data.imported} activities from Strava!` + 
-                      (data.skipped ? ` (${data.skipped} duplicates skipped)` : '');
-      
+      const message =
+        `Successfully imported ${data.imported} activities from Strava!` +
+        (data.skipped ? ` (${data.skipped} duplicates skipped)` : '');
+
       setSuccess(message);
       if (onImportComplete) {
         onImportComplete(data.imported);
@@ -93,17 +94,17 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
 
   return (
     <>
-      <Button 
-        variant="outlined" 
+      <Button
+        variant="outlined"
         startIcon={<ImportIcon />}
         onClick={handleOpen}
-        sx={{ 
+        sx={{
           borderColor: '#fc4c02',
           color: '#fc4c02',
-          '&:hover': { 
+          '&:hover': {
             borderColor: '#fc4c02',
             backgroundColor: 'rgba(252, 76, 2, 0.04)',
-          }
+          },
         }}
       >
         Import from Strava
@@ -114,19 +115,21 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
         onClose={importing ? undefined : handleClose}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          elevation: 0,
-          sx: {
-            borderRadius: 2,
-            overflow: 'hidden',
-          }
+        slotProps={{
+          paper: {
+            elevation: 0,
+            sx: {
+              borderRadius: 2,
+              overflow: 'hidden',
+            },
+          },
         }}
       >
         <DialogTitle
-          sx={{ 
+          sx={{
             bgcolor: '#fc4c02',
             color: 'white',
-            p: 2
+            p: 2,
           }}
         >
           Import Activities from Strava
@@ -144,8 +147,14 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
           )}
 
           <Box sx={{ mb: 3 }}>
-            <Typography variant="body1" paragraph>
-              Import your recent activities from Strava to your account. Duplicate activities will be skipped.
+            <Typography
+              variant="body1"
+              sx={{
+                marginBottom: '16px',
+              }}
+            >
+              Import your recent activities from Strava to your account. Duplicate activities will
+              be skipped.
             </Typography>
           </Box>
 
@@ -189,7 +198,7 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
                 </MenuItem>
               ))}
             </TextField>
-            
+
             <FormControl fullWidth>
               <TextField
                 label="After Date (Optional)"
@@ -197,12 +206,14 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
                 value={afterDate}
                 onChange={(e) => setAfterDate(e.target.value)}
                 disabled={importing}
-                InputLabelProps={{ shrink: true }}
                 fullWidth
+                slotProps={{
+                  inputLabel: { shrink: true },
+                }}
               />
               <FormHelperText>Only import activities after this date</FormHelperText>
             </FormControl>
-            
+
             <FormControl fullWidth>
               <TextField
                 label="Before Date (Optional)"
@@ -210,19 +221,17 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
                 value={beforeDate}
                 onChange={(e) => setBeforeDate(e.target.value)}
                 disabled={importing}
-                InputLabelProps={{ shrink: true }}
                 fullWidth
+                slotProps={{
+                  inputLabel: { shrink: true },
+                }}
               />
               <FormHelperText>Only import activities before this date</FormHelperText>
             </FormControl>
           </Stack>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button 
-            onClick={handleClose} 
-            disabled={importing}
-            sx={{ color: 'text.secondary' }}
-          >
+          <Button onClick={handleClose} disabled={importing} sx={{ color: 'text.secondary' }}>
             Cancel
           </Button>
           <Button
@@ -230,11 +239,11 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
             onClick={handleImport}
             disabled={importing}
             startIcon={importing ? <CircularProgress size={20} color="inherit" /> : <ImportIcon />}
-            sx={{ 
-              bgcolor: '#fc4c02', 
-              '&:hover': { 
-                bgcolor: '#e34402' 
-              } 
+            sx={{
+              bgcolor: '#fc4c02',
+              '&:hover': {
+                bgcolor: '#e34402',
+              },
             }}
           >
             {importing ? 'Importing...' : 'Import Activities'}
@@ -243,4 +252,4 @@ export default function StravaActivityImporter({ onImportComplete }: StravaActiv
       </Dialog>
     </>
   );
-} 
+}

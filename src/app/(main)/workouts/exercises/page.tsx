@@ -36,7 +36,7 @@ import {
   DirectionsRunOutlined as CardioIcon,
   SelfImprovementOutlined as FlexibilityIcon,
   LocalFireDepartmentOutlined as CaloriesIcon,
-  PlayCircleOutline as VideoIcon,
+  PlayCircleOutlined as VideoIcon,
   ExpandMore as ExpandMoreIcon,
   FilterList as FilterIcon,
   // Muscle group icons - fitness-focused and anatomically clear
@@ -192,10 +192,22 @@ export default function ExercisesPage() {
       <Container maxWidth="xl" sx={{ py: 4 }}>
         {/* Header */}
         <Box sx={{ mb: 4 }}>
-          <Typography variant="h3" fontWeight="bold" gutterBottom sx={{ color: 'primary.main' }}>
+          <Typography
+            variant="h3"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+              color: 'primary.main',
+            }}
+          >
             Exercise Guide
           </Typography>
-          <Typography variant="body1" color="text.secondary">
+          <Typography
+            variant="body1"
+            sx={{
+              color: 'text.secondary',
+            }}
+          >
             Discover comprehensive guides for cardio, strength training, and flexibility exercises
           </Typography>
         </Box>
@@ -210,13 +222,6 @@ export default function ExercisesPage() {
                 placeholder="Search exercises..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{ color: 'primary.main' }} />
-                    </InputAdornment>
-                  ),
-                }}
                 sx={{
                   '& .MuiOutlinedInput-root': {
                     borderRadius: '16px',
@@ -226,6 +231,15 @@ export default function ExercisesPage() {
                     '&.Mui-focused fieldset': {
                       borderColor: 'primary.main',
                     },
+                  },
+                }}
+                slotProps={{
+                  input: {
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <SearchIcon sx={{ color: 'primary.main' }} />
+                      </InputAdornment>
+                    ),
                   },
                 }}
               />
@@ -264,11 +278,13 @@ export default function ExercisesPage() {
                 anchorEl={muscleMenuAnchor}
                 open={Boolean(muscleMenuAnchor)}
                 onClose={() => setMuscleMenuAnchor(null)}
-                PaperProps={{
-                  sx: {
-                    borderRadius: '12px',
-                    mt: 1,
-                    minWidth: 250,
+                slotProps={{
+                  paper: {
+                    sx: {
+                      borderRadius: '12px',
+                      mt: 1,
+                      minWidth: 250,
+                    },
                   },
                 }}
               >
@@ -405,7 +421,13 @@ export default function ExercisesPage() {
           {/* Active Filters Chips */}
           {muscleFilter.length > 0 && (
             <Box sx={{ mt: 2, display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-              <Typography variant="body2" color="text.secondary" sx={{ mr: 1 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  mr: 1,
+                }}
+              >
                 Filtering by:
               </Typography>
               {muscleFilter.map((muscleId) => {
@@ -464,7 +486,14 @@ export default function ExercisesPage() {
         {/* Featured Exercises */}
         {!loading && !error && featuredExercises.length > 0 && (
           <Box sx={{ mb: 4 }}>
-            <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ mb: 2 }}>
+            <Typography
+              variant="h5"
+              gutterBottom
+              sx={{
+                fontWeight: 'bold',
+                mb: 2,
+              }}
+            >
               Featured Exercises
             </Typography>
             <Grid container spacing={3}>
@@ -481,7 +510,14 @@ export default function ExercisesPage() {
         {!loading && !error && regularExercises.length > 0 && (
           <Box>
             {featuredExercises.length > 0 && (
-              <Typography variant="h5" fontWeight="bold" gutterBottom sx={{ mb: 2 }}>
+              <Typography
+                variant="h5"
+                gutterBottom
+                sx={{
+                  fontWeight: 'bold',
+                  mb: 2,
+                }}
+              >
                 All Exercises
               </Typography>
             )}
@@ -498,10 +534,21 @@ export default function ExercisesPage() {
         {/* No Results */}
         {!loading && !error && filteredExercises.length === 0 && (
           <Box sx={{ textAlign: 'center', py: 8 }}>
-            <Typography variant="h6" color="text.secondary">
+            <Typography
+              variant="h6"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               No exercises found
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+                mt: 1,
+              }}
+            >
               Try adjusting your filters or search term
             </Typography>
           </Box>
@@ -542,9 +589,7 @@ function ExerciseCard({ exercise }: ExerciseCardProps) {
         }
         arrow
         placement="right"
-        TransitionComponent={Zoom}
-        TransitionProps={{ timeout: 200 }}
-        componentsProps={{
+        slotProps={{
           tooltip: {
             sx: {
               bgcolor: 'white',
@@ -558,6 +603,11 @@ function ExerciseCard({ exercise }: ExerciseCardProps) {
               },
             },
           },
+
+          transition: { timeout: 200 },
+        }}
+        slots={{
+          transition: Zoom,
         }}
       >
         <Box>
@@ -620,15 +670,21 @@ function ExerciseCard({ exercise }: ExerciseCardProps) {
 
               <CardContent>
                 {/* Title */}
-                <Typography variant="h6" fontWeight="bold" gutterBottom>
+                <Typography
+                  variant="h6"
+                  gutterBottom
+                  sx={{
+                    fontWeight: 'bold',
+                  }}
+                >
                   {exercise.name}
                 </Typography>
 
                 {/* Description */}
                 <Typography
                   variant="body2"
-                  color="text.secondary"
                   sx={{
+                    color: 'text.secondary',
                     mb: 2,
                     display: '-webkit-box',
                     WebkitLineClamp: 2,
@@ -644,8 +700,12 @@ function ExerciseCard({ exercise }: ExerciseCardProps) {
                   <Box sx={{ mb: 2 }}>
                     <Typography
                       variant="caption"
-                      color="text.secondary"
-                      sx={{ fontWeight: 'bold', mb: 0.5, display: 'block' }}
+                      sx={{
+                        color: 'text.secondary',
+                        fontWeight: 'bold',
+                        mb: 0.5,
+                        display: 'block',
+                      }}
                     >
                       Target Muscles:
                     </Typography>
@@ -703,17 +763,32 @@ function ExerciseCard({ exercise }: ExerciseCardProps) {
                   {exercise.caloriesPerMinute && (
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <CaloriesIcon sx={{ fontSize: 16, color: 'warning.main' }} />
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'text.secondary',
+                        }}
+                      >
                         {exercise.caloriesPerMinute} cal/min
                       </Typography>
                     </Box>
                   )}
                   {exercise.muscleGroups && exercise.muscleGroups.length > 0 && (
                     <>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'text.secondary',
+                        }}
+                      >
                         •
                       </Typography>
-                      <Typography variant="caption" color="text.secondary">
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          color: 'text.secondary',
+                        }}
+                      >
                         {exercise.muscleGroups.length} muscle groups
                       </Typography>
                     </>

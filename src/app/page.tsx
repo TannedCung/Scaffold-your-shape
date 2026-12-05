@@ -22,7 +22,7 @@ import {
   AccessibilityNew as AnatomyIcon,
   Sync as SyncIcon,
   ArrowForward as ArrowForwardIcon,
-  CheckCircleOutline as CheckIcon,
+  CheckCircleOutlined as CheckIcon,
 } from '@mui/icons-material';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -108,8 +108,7 @@ export default function Home() {
             <Stack
               direction="row"
               spacing={1}
-              alignItems="center"
-              sx={{ display: { xs: 'none', md: 'flex' } }}
+              sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center' }}
             >
               <Button
                 component="a"
@@ -134,7 +133,7 @@ export default function Home() {
               </Button>
             </Stack>
 
-            <Stack direction="row" spacing={1.5} alignItems="center">
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
               <Button
                 component={Link}
                 href="/sign-in"
@@ -746,7 +745,11 @@ export default function Home() {
                 Create your free profile, log your first workout, or jump into a club challenge
                 today.
               </Typography>
-              <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                sx={{ justifyContent: 'center' }}
+              >
                 <Button
                   component={Link}
                   href="/sign-in"

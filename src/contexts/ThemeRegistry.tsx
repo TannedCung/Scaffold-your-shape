@@ -175,11 +175,14 @@ const theme = createTheme({
     },
     MuiChip: {
       styleOverrides: {
-        root: { fontWeight: 600, borderRadius: 999 },
+        root: {
+          fontWeight: 600,
+          borderRadius: 999,
+          '&.MuiChip-filledPrimary': { backgroundColor: PINE[600], color: '#FFFFFF' },
+          '&.MuiChip-outlinedPrimary': { borderColor: PINE[400], color: PINE[700] },
+        },
         filled: { backgroundColor: NEUTRAL.tonal },
-        filledPrimary: { backgroundColor: PINE[600], color: '#FFFFFF' },
         outlined: { borderColor: NEUTRAL.divider },
-        outlinedPrimary: { borderColor: PINE[400], color: PINE[700] },
       },
     },
     MuiOutlinedInput: {

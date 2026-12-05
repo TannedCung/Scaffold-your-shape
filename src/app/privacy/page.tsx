@@ -12,15 +12,15 @@ export default function PrivacyPolicyPage() {
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: 6 }}>
       <Container maxWidth="md">
-        <Button
-          component={Link}
-          href="/"
-          startIcon={<ArrowBackIcon />}
-          size="small"
-          sx={{ mb: 3, color: 'text.secondary' }}
-        >
-          Back to Home
-        </Button>
+        <Link href="/" style={{ textDecoration: 'none' }}>
+          <Button
+            startIcon={<ArrowBackIcon />}
+            size="small"
+            sx={{ mb: 3, color: 'text.secondary' }}
+          >
+            Back to Home
+          </Button>
+        </Link>
         <Card>
           <CardContent sx={{ p: { xs: 3, md: 5 } }}>
             <Typography variant="h2" component="h1" sx={{ mb: 1 }}>

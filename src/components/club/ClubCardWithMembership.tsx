@@ -129,7 +129,13 @@ export default function ClubCardWithMembership({
           <Box
             sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1 }}
           >
-            <Typography variant="h6" component="div" fontWeight="bold">
+            <Typography
+              variant="h6"
+              component="div"
+              sx={{
+                fontWeight: 'bold',
+              }}
+            >
               {club.name}
             </Typography>
             <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -155,13 +161,25 @@ export default function ClubCardWithMembership({
             </Box>
           </Box>
 
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2, flexGrow: 1 }}>
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+              mb: 2,
+              flexGrow: 1,
+            }}
+          >
             {club.description}
           </Typography>
 
           <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
             <PeopleIcon fontSize="small" color="action" sx={{ mr: 1 }} />
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {club.memberCount} members
             </Typography>
           </Box>
@@ -218,7 +236,13 @@ export default function ClubCardWithMembership({
 
           {isMember && (
             <Box sx={{ mt: 1, pt: 1, borderTop: '1px solid rgba(0,0,0,0.1)' }}>
-              <Typography variant="caption" color="primary" fontWeight="bold">
+              <Typography
+                variant="caption"
+                color="primary"
+                sx={{
+                  fontWeight: 'bold',
+                }}
+              >
                 ✓ Member since {new Date(userMembership.joinedAt).toLocaleDateString()}
               </Typography>
             </Box>

@@ -275,7 +275,12 @@ export default function ClubEditDialog({
       <DialogTitle sx={{ borderBottom: '1px solid', borderBottomColor: 'divider', pb: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
           <SupervisorIcon sx={{ color: 'primary.main' }} />
-          <Typography variant="h6" fontWeight={600}>
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 600,
+            }}
+          >
             Manage Club
           </Typography>
         </Box>
@@ -462,7 +467,12 @@ export default function ClubEditDialog({
                           : 'Admin Required'}
                     </Button>
                   </label>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     Recommended: 1200x400px or larger
                   </Typography>
                 </Box>
@@ -495,10 +505,20 @@ export default function ClubEditDialog({
                 }
                 label={
                   <Box>
-                    <Typography variant="body1" fontWeight={500}>
+                    <Typography
+                      variant="body1"
+                      sx={{
+                        fontWeight: 500,
+                      }}
+                    >
                       Private Club
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                      }}
+                    >
                       Only members can see club content and activities
                     </Typography>
                   </Box>
@@ -508,12 +528,23 @@ export default function ClubEditDialog({
 
             {/* Status Messages */}
             {success && (
-              <Typography color="success.main" sx={{ textAlign: 'center', fontWeight: 600 }}>
+              <Typography
+                sx={{
+                  color: 'success.main',
+                  textAlign: 'center',
+                  fontWeight: 600,
+                }}
+              >
                 ✓ Club updated successfully!
               </Typography>
             )}
             {error && (
-              <Typography color="error.main" sx={{ textAlign: 'center' }}>
+              <Typography
+                sx={{
+                  color: 'error.main',
+                  textAlign: 'center',
+                }}
+              >
                 {error}
               </Typography>
             )}
@@ -530,7 +561,13 @@ export default function ClubEditDialog({
               >
                 Member Management
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  mb: 3,
+                }}
+              >
                 Manage club members and their roles. Only administrators can modify member roles.
               </Typography>
 
@@ -556,7 +593,12 @@ export default function ClubEditDialog({
                       <ListItemText
                         primary={
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <Typography variant="body1" fontWeight={500}>
+                            <Typography
+                              variant="body1"
+                              sx={{
+                                fontWeight: 500,
+                              }}
+                            >
                               {member.profile?.name || 'Unknown User'}
                             </Typography>
                             <Chip
@@ -578,7 +620,12 @@ export default function ClubEditDialog({
                           </Box>
                         }
                         secondary={
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: 'text.secondary',
+                            }}
+                          >
                             Joined {new Date(member.joinedAt).toLocaleDateString()}
                           </Typography>
                         }
@@ -609,7 +656,12 @@ export default function ClubEditDialog({
                   }}
                 >
                   <PersonIcon sx={{ fontSize: 48, color: 'action.disabledBackground', mb: 1 }} />
-                  <Typography variant="body1" color="text.secondary">
+                  <Typography
+                    variant="body1"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     No members found
                   </Typography>
                 </Box>
@@ -618,7 +670,12 @@ export default function ClubEditDialog({
 
             {/* Status Messages for Member Actions */}
             {error && (
-              <Typography color="error.main" sx={{ textAlign: 'center' }}>
+              <Typography
+                sx={{
+                  color: 'error.main',
+                  textAlign: 'center',
+                }}
+              >
                 {error}
               </Typography>
             )}
@@ -668,11 +725,13 @@ export default function ClubEditDialog({
         anchorEl={memberMenuAnchor}
         open={Boolean(memberMenuAnchor)}
         onClose={handleMemberMenuClose}
-        PaperProps={{
-          sx: {
-            minWidth: 180,
-            borderRadius: 2,
-            boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+        slotProps={{
+          paper: {
+            sx: {
+              minWidth: 180,
+              borderRadius: 2,
+              boxShadow: '0 4px 20px rgba(0,0,0,0.1)',
+            },
           },
         }}
       >

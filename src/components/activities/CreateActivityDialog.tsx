@@ -233,10 +233,12 @@ export default function CreateActivityDialog({
       onClose={loading ? undefined : handleClose}
       maxWidth="sm"
       fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 2,
-          overflow: 'hidden',
+      slotProps={{
+        paper: {
+          sx: {
+            borderRadius: 2,
+            overflow: 'hidden',
+          },
         },
       }}
     >
@@ -319,7 +321,9 @@ export default function CreateActivityDialog({
                 onChange={(e) => setValue(e.target.value)}
                 fullWidth
                 required
-                inputProps={{ min: 0, step: 'any' }}
+                slotProps={{
+                  htmlInput: { min: 0, step: 'any' },
+                }}
               />
 
               <TextField
@@ -345,8 +349,10 @@ export default function CreateActivityDialog({
               onChange={(e) => setDate(e.target.value)}
               fullWidth
               required
-              InputLabelProps={{
-                shrink: true,
+              slotProps={{
+                inputLabel: {
+                  shrink: true,
+                },
               }}
             />
           </Stack>

@@ -81,7 +81,13 @@ const getRankIcon = (rank: number) => {
       return <TrophyIcon sx={{ fontSize: 20, color: MEDAL.bronze }} />;
     default:
       return (
-        <Typography variant="h6" fontWeight="bold" color="text.secondary">
+        <Typography
+          variant="h6"
+          sx={{
+            fontWeight: 'bold',
+            color: 'text.secondary',
+          }}
+        >
           {rank}
         </Typography>
       );
@@ -146,7 +152,12 @@ export default function UnifiedLeaderboard({
     return (
       <Box sx={{ textAlign: 'center', py: 6 }}>
         <TrophyIcon sx={{ fontSize: 64, color: 'text.disabled', mb: 2 }} />
-        <Typography variant="h6" color="text.secondary">
+        <Typography
+          variant="h6"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           {emptyMessage}
         </Typography>
       </Box>
@@ -161,16 +172,31 @@ export default function UnifiedLeaderboard({
       {/* Header */}
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Box>
-          <Typography variant="h6" fontWeight="bold">
+          <Typography
+            variant="h6"
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             {title}
           </Typography>
           {subtitle && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {subtitle}
             </Typography>
           )}
           {totalParticipants && (
-            <Typography variant="body2" color="text.secondary">
+            <Typography
+              variant="body2"
+              sx={{
+                color: 'text.secondary',
+              }}
+            >
               {totalParticipants} participant{totalParticipants !== 1 ? 's' : ''}
             </Typography>
           )}
@@ -213,9 +239,12 @@ export default function UnifiedLeaderboard({
         >
           <Typography
             variant="h6"
-            fontWeight="bold"
             gutterBottom
-            sx={{ textAlign: 'center', mb: 3 }}
+            sx={{
+              fontWeight: 'bold',
+              textAlign: 'center',
+              mb: 3,
+            }}
           >
             🏆 Top Performers
           </Typography>
@@ -240,10 +269,22 @@ export default function UnifiedLeaderboard({
                     {topThree[1].name[0]}
                   </Avatar>
                 </Badge>
-                <Typography variant="subtitle2" fontWeight="bold" noWrap sx={{ maxWidth: 80 }}>
+                <Typography
+                  variant="subtitle2"
+                  noWrap
+                  sx={{
+                    fontWeight: 'bold',
+                    maxWidth: 80,
+                  }}
+                >
                   {topThree[1].name}
                 </Typography>
-                <Typography variant="caption" color="text.secondary">
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {showActivityValues && topThree[1].activityValue !== undefined
                     ? `${topThree[1].activityValue} ${topThree[1].activityUnit || ''}`
                     : `${topThree[1].score ?? topThree[1].currentValue ?? 0} points`}
@@ -270,10 +311,22 @@ export default function UnifiedLeaderboard({
                     {topThree[0].name[0]}
                   </Avatar>
                 </Badge>
-                <Typography variant="subtitle1" fontWeight="bold" noWrap sx={{ maxWidth: 100 }}>
+                <Typography
+                  variant="subtitle1"
+                  noWrap
+                  sx={{
+                    fontWeight: 'bold',
+                    maxWidth: 100,
+                  }}
+                >
                   {topThree[0].name}
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {showActivityValues && topThree[0].activityValue !== undefined
                     ? `${topThree[0].activityValue} ${topThree[0].activityUnit || ''}`
                     : `${topThree[0].score ?? topThree[0].currentValue ?? 0} points`}
@@ -302,13 +355,22 @@ export default function UnifiedLeaderboard({
                 </Badge>
                 <Typography
                   variant="caption"
-                  fontWeight="bold"
                   noWrap
-                  sx={{ maxWidth: 70, display: 'block' }}
+                  sx={{
+                    fontWeight: 'bold',
+                    maxWidth: 70,
+                    display: 'block',
+                  }}
                 >
                   {topThree[2].name}
                 </Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.7rem' }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    color: 'text.secondary',
+                    fontSize: '0.7rem',
+                  }}
+                >
                   {showActivityValues && topThree[2].activityValue !== undefined
                     ? `${topThree[2].activityValue} ${topThree[2].activityUnit || ''}`
                     : `${topThree[2].score ?? topThree[2].currentValue ?? 0} points`}
@@ -363,7 +425,9 @@ export default function UnifiedLeaderboard({
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Typography
                         variant="subtitle1"
-                        fontWeight={entry.rank <= 3 ? 'bold' : 'medium'}
+                        sx={{
+                          fontWeight: entry.rank <= 3 ? 'bold' : 'medium',
+                        }}
                       >
                         {entry.name}
                       </Typography>
@@ -391,7 +455,12 @@ export default function UnifiedLeaderboard({
                           mb: 1,
                         }}
                       >
-                        <Typography variant="body2" fontWeight="medium">
+                        <Typography
+                          variant="body2"
+                          sx={{
+                            fontWeight: 'medium',
+                          }}
+                        >
                           {showActivityValues && entry.activityValue !== undefined
                             ? `${entry.activityValue} ${entry.activityUnit || ''}`
                             : `${entry.score ?? entry.currentValue ?? 0} ${type === 'challenge' ? 'units' : 'points'}`}
@@ -405,8 +474,12 @@ export default function UnifiedLeaderboard({
                         {showLastActivity && entry.lastActivityDate && (
                           <Typography
                             variant="caption"
-                            color="text.secondary"
-                            sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}
+                            sx={{
+                              color: 'text.secondary',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 0.5,
+                            }}
                           >
                             <ScheduleIcon sx={{ fontSize: 12 }} />
                             {formatDistanceToNow(new Date(entry.lastActivityDate), {

@@ -92,8 +92,13 @@ export default function SignInPage() {
             <Stack
               direction="row"
               spacing={2}
-              justifyContent="center"
-              sx={{ mt: 3, pt: 2.5, borderTop: '1px solid', borderColor: 'divider' }}
+              sx={{
+                justifyContent: 'center',
+                mt: 3,
+                pt: 2.5,
+                borderTop: '1px solid',
+                borderColor: 'divider',
+              }}
             >
               <Typography
                 component={Link}

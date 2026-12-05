@@ -165,7 +165,14 @@ const MetricCard: React.FC<MetricCardProps> = ({
               {icon}
             </Box>
             <Box>
-              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600, mb: 0.5 }}>
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  mb: 0.5,
+                }}
+              >
                 {title}
               </Typography>
               <Typography variant="h4" sx={{ fontWeight: 800, color, lineHeight: 1 }}>
@@ -199,8 +206,11 @@ const MetricCard: React.FC<MetricCardProps> = ({
               />
               <Typography
                 variant="caption"
-                color="text.secondary"
-                sx={{ fontWeight: 600, mt: 0.5 }}
+                sx={{
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                  mt: 0.5,
+                }}
               >
                 {progress.toFixed(0)}% of best
               </Typography>
@@ -597,8 +607,10 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         <Box>
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ fontWeight: 600 }}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 600,
+                            }}
                           >
                             Location
                           </Typography>
@@ -626,8 +638,10 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         <Box>
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ fontWeight: 600 }}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 600,
+                            }}
                           >
                             Moving Time
                           </Typography>
@@ -647,8 +661,10 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         <Box>
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ fontWeight: 600 }}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 600,
+                            }}
                           >
                             Max Speed
                           </Typography>
@@ -668,8 +684,10 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         <Box>
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ fontWeight: 600 }}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 600,
+                            }}
                           >
                             Avg Cadence
                           </Typography>
@@ -689,8 +707,10 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         <Box>
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ fontWeight: 600 }}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 600,
+                            }}
                           >
                             Avg Power
                           </Typography>
@@ -710,8 +730,10 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         <Box>
                           <Typography
                             variant="body2"
-                            color="text.secondary"
-                            sx={{ fontWeight: 600 }}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 600,
+                            }}
                           >
                             Temperature
                           </Typography>
@@ -857,7 +879,12 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                           {segment.name}
                         </Typography>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: 'text.secondary',
+                            }}
+                          >
                             Distance
                           </Typography>
                           <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -865,7 +892,12 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                           </Typography>
                         </Box>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                          <Typography variant="body2" color="text.secondary">
+                          <Typography
+                            variant="body2"
+                            sx={{
+                              color: 'text.secondary',
+                            }}
+                          >
                             Time
                           </Typography>
                           <Typography variant="body2" sx={{ fontWeight: 600 }}>
@@ -874,7 +906,12 @@ export default function ActivityDetailClient({ id }: { id: string }) {
                         </Box>
                         {segment.averageWatts && (
                           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <Typography variant="body2" color="text.secondary">
+                            <Typography
+                              variant="body2"
+                              sx={{
+                                color: 'text.secondary',
+                              }}
+                            >
                               Avg Power
                             </Typography>
                             <Typography variant="body2" sx={{ fontWeight: 600 }}>

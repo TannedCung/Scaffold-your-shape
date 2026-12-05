@@ -84,7 +84,12 @@ export default function Sidebar({ isMobile, open, onClose, width = 280 }: Sideba
         >
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             <FitnessIcon sx={{ mr: 1, color: 'brand.mint' }} />
-            <Typography variant="h6" fontWeight="bold">
+            <Typography
+              variant="h6"
+              sx={{
+                fontWeight: 'bold',
+              }}
+            >
               Scaffold Your Shape
             </Typography>
           </Box>
@@ -103,10 +108,20 @@ export default function Sidebar({ isMobile, open, onClose, width = 280 }: Sideba
               sx={{ mr: 2 }}
             />
             <Box>
-              <Typography variant="subtitle1" fontWeight="bold">
+              <Typography
+                variant="subtitle1"
+                sx={{
+                  fontWeight: 'bold',
+                }}
+              >
                 {session.user.name}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 {session.user.email}
               </Typography>
             </Box>
@@ -230,8 +245,10 @@ export default function Sidebar({ isMobile, open, onClose, width = 280 }: Sideba
                         </ListItemIcon>
                         <ListItemText
                           primary={subItem.text}
-                          primaryTypographyProps={{
-                            fontSize: '0.9rem',
+                          slotProps={{
+                            primary: {
+                              sx: { fontSize: '0.9rem' },
+                            },
                           }}
                         />
                       </ListItemButton>
@@ -244,7 +261,14 @@ export default function Sidebar({ isMobile, open, onClose, width = 280 }: Sideba
         </List>
 
         <Box sx={{ p: 2 }}>
-          <Typography variant="caption" color="text.secondary" align="center" display="block">
+          <Typography
+            variant="caption"
+            align="center"
+            sx={{
+              color: 'text.secondary',
+              display: 'block',
+            }}
+          >
             &copy; {new Date().getFullYear()} Scaffold Your Shape
           </Typography>
         </Box>

@@ -10,12 +10,12 @@ These rules apply to humans and AI agents working in this repo.
 - NextAuth v4 (Google) for auth
 - Neon Serverless Postgres via `@neondatabase/serverless` (`src/lib/db.ts`)
 - Upstash Redis for leaderboard caching & MCP rate limiting (`src/lib/redis.ts`), Cloudflare R2 (`shape-scaffold`) for image uploads
-- Node 22 (`.nvmrc`), npm (commit `package-lock.json`; don't mix package managers)
+- Node 24 LTS (`.nvmrc`), npm (commit `package-lock.json`; don't mix package managers)
 
 ## Commands
 
 ```bash
-npm run dev          # dev server (Turbopack)
+npm run dev          # dev server (Turbopack is the default in Next 16)
 npm run check        # lint + typecheck — run before every commit/PR
 npm run lint:fix     # auto-fix lint issues
 npm run format       # prettier (pre-commit hook formats staged files automatically)

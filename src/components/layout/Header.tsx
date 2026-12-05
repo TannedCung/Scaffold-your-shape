@@ -135,14 +135,21 @@ export default function Header({
                 anchorEl={notificationAnchorEl}
                 open={Boolean(notificationAnchorEl)}
                 onClose={handleNotificationMenuClose}
-                PaperProps={{
-                  sx: { width: 320, maxHeight: 400 },
+                slotProps={{
+                  paper: {
+                    sx: { width: 320, maxHeight: 400 },
+                  },
                 }}
               >
                 <MenuItem onClick={handleNotificationMenuClose}>
                   <Box sx={{ width: '100%' }}>
                     <Typography variant="subtitle2">New Challenge Available</Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                      }}
+                    >
                       30-Day Running Challenge has started!
                     </Typography>
                   </Box>
@@ -150,7 +157,12 @@ export default function Header({
                 <MenuItem onClick={handleNotificationMenuClose}>
                   <Box sx={{ width: '100%' }}>
                     <Typography variant="subtitle2">Activity Milestone</Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                      }}
+                    >
                       You&apos;ve reached 100km of running this month!
                     </Typography>
                   </Box>
@@ -158,7 +170,12 @@ export default function Header({
                 <MenuItem onClick={handleNotificationMenuClose}>
                   <Box sx={{ width: '100%' }}>
                     <Typography variant="subtitle2">New Club Member</Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'text.secondary',
+                      }}
+                    >
                       John Doe has joined Morning Runners club
                     </Typography>
                   </Box>

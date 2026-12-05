@@ -55,10 +55,22 @@ export default function ChallengeDetailContent({ challengeId }: ChallengeDetailC
         transition={{ delay: 0.1 }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight="bold" gutterBottom>
+          <Typography
+            variant="h6"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             About This Challenge
           </Typography>
-          <Typography variant="body2" color="text.secondary" paragraph>
+          <Typography
+            variant="body2"
+            sx={{
+              color: 'text.secondary',
+              marginBottom: '16px',
+            }}
+          >
             {challenge.description || 'No description available.'}
           </Typography>
 
@@ -93,7 +105,13 @@ export default function ChallengeDetailContent({ challengeId }: ChallengeDetailC
           transition={{ delay: 0.2 }}
         >
           <CardContent sx={{ p: 3 }}>
-            <Typography variant="h6" fontWeight="bold" gutterBottom>
+            <Typography
+              variant="h6"
+              gutterBottom
+              sx={{
+                fontWeight: 'bold',
+              }}
+            >
               Rules & Guidelines
             </Typography>
             <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
@@ -110,33 +128,69 @@ export default function ChallengeDetailContent({ challengeId }: ChallengeDetailC
         transition={{ delay: 0.3 }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight="bold" gutterBottom>
+          <Typography
+            variant="h6"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             Challenge Stats
           </Typography>
           <Stack spacing={2}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Total Participants
               </Typography>
-              <Typography variant="body2" fontWeight="medium">
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 'medium',
+                }}
+              >
                 {challenge.participantCount || 0}
               </Typography>
             </Box>
             <Divider />
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Challenge Type
               </Typography>
-              <Typography variant="body2" fontWeight="medium">
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 'medium',
+                }}
+              >
                 {challenge.challengeType || 'Unknown'}
               </Typography>
             </Box>
             <Divider />
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 Difficulty
               </Typography>
-              <Typography variant="body2" fontWeight="medium">
+              <Typography
+                variant="body2"
+                sx={{
+                  fontWeight: 'medium',
+                }}
+              >
                 {challenge.difficultyLevel || 'Unknown'}
               </Typography>
             </Box>
@@ -144,10 +198,20 @@ export default function ChallengeDetailContent({ challengeId }: ChallengeDetailC
               <>
                 <Divider />
                 <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     Max Participants
                   </Typography>
-                  <Typography variant="body2" fontWeight="medium">
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      fontWeight: 'medium',
+                    }}
+                  >
                     {challenge.maxParticipants}
                   </Typography>
                 </Box>
@@ -164,7 +228,13 @@ export default function ChallengeDetailContent({ challengeId }: ChallengeDetailC
         transition={{ delay: 0.4 }}
       >
         <CardContent sx={{ p: 3 }}>
-          <Typography variant="h6" fontWeight="bold" gutterBottom>
+          <Typography
+            variant="h6"
+            gutterBottom
+            sx={{
+              fontWeight: 'bold',
+            }}
+          >
             Recent Activities
           </Typography>
           <ChallengeActivities challengeId={challengeId} compact />

@@ -12,9 +12,9 @@ import {
   IconButton,
   useTheme,
   alpha,
-  Skeleton
+  Skeleton,
 } from '@mui/material';
-import { motion } from 'framer-motion';
+import { motion, type Variants } from 'framer-motion';
 import { MoreVert as MoreVertIcon } from '@mui/icons-material';
 
 interface UnifiedCardProps {
@@ -60,7 +60,7 @@ interface CardActionsProps {
 }
 
 // Animation variants
-const cardVariants = {
+const cardVariants: Variants = {
   hidden: { opacity: 0, y: 20, scale: 0.95 },
   visible: (delay: number) => ({
     opacity: 1,
@@ -69,23 +69,23 @@ const cardVariants = {
     transition: {
       duration: 0.4,
       delay: delay * 0.1,
-      ease: "easeOut"
-    }
+      ease: 'easeOut',
+    },
   }),
   hover: {
     y: -4,
     scale: 1.02,
     transition: {
       duration: 0.2,
-      ease: "easeOut"
-    }
+      ease: 'easeOut',
+    },
   },
   tap: {
     scale: 0.98,
     transition: {
-      duration: 0.1
-    }
-  }
+      duration: 0.1,
+    },
+  },
 };
 
 const MotionCard = motion(Card);
@@ -100,7 +100,7 @@ export function UnifiedCard({
   size = 'medium',
   onClick,
   animationDelay = 0,
-  className
+  className,
 }: UnifiedCardProps) {
   const theme = useTheme();
 
@@ -108,7 +108,7 @@ export function UnifiedCard({
   const sizeConfig = {
     small: { padding: 2, borderRadius: 2 },
     medium: { padding: 3, borderRadius: 2 },
-    large: { padding: 4, borderRadius: 3 }
+    large: { padding: 4, borderRadius: 3 },
   };
 
   // Variant configurations
@@ -117,23 +117,23 @@ export function UnifiedCard({
       case 'outlined':
         return {
           border: `1px solid ${alpha(theme.palette.divider, 0.2)}`,
-          backgroundColor: 'transparent'
+          backgroundColor: 'transparent',
         };
-              case 'elevated':
+      case 'elevated':
         return {
           boxShadow: theme.shadows[1],
-          backgroundColor: theme.palette.background.paper
+          backgroundColor: theme.palette.background.paper,
         };
       case 'filled':
         return {
           backgroundColor: alpha(theme.palette.primary.main, 0.04),
-          border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`
+          border: `1px solid ${alpha(theme.palette.primary.main, 0.1)}`,
         };
       default:
         return {
           backgroundColor: theme.palette.background.paper,
           boxShadow: 'none',
-          border: `1px solid ${alpha(theme.palette.divider, 0.1)}`
+          border: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
         };
     }
   };
@@ -153,8 +153,8 @@ export function UnifiedCard({
       variants={cardVariants}
       initial="hidden"
       animate="visible"
-      whileHover={hover ? "hover" : undefined}
-      whileTap={clickable ? "tap" : undefined}
+      whileHover={hover ? 'hover' : undefined}
+      whileTap={clickable ? 'tap' : undefined}
       custom={animationDelay}
       onClick={onClick}
       className={className}
@@ -163,11 +163,13 @@ export function UnifiedCard({
         ...getVariantStyles(),
         cursor: clickable ? 'pointer' : 'default',
         transition: 'all 0.2s ease-in-out',
-        '&:hover': hover ? {
-          boxShadow: theme.shadows[1],
-          transform: 'translateY(-1px)'
-        } : {},
-        overflow: 'hidden'
+        '&:hover': hover
+          ? {
+              boxShadow: theme.shadows[1],
+              transform: 'translateY(-1px)',
+            }
+          : {},
+        overflow: 'hidden',
       }}
     >
       {children}
@@ -182,7 +184,7 @@ export function CardHeader({
   subtitle,
   action,
   chips,
-  loading = false
+  loading = false,
 }: CardHeaderProps) {
   const theme = useTheme();
 
@@ -201,42 +203,39 @@ export function CardHeader({
   return (
     <Box sx={{ mb: 2 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
-        {avatar && (
-          typeof avatar === 'string' ? (
+        {avatar &&
+          (typeof avatar === 'string' ? (
             <Avatar src={avatar} sx={{ width: 48, height: 48 }} />
           ) : (
-            <Avatar sx={{ width: 48, height: 48 }}>
-              {avatar}
-            </Avatar>
-          )
-        )}
-        
+            <Avatar sx={{ width: 48, height: 48 }}>{avatar}</Avatar>
+          ))}
+
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography 
-            variant="h6" 
-            fontWeight="bold" 
+          <Typography
+            variant="h6"
             noWrap
-            sx={{ lineHeight: 1.2 }}
+            sx={{
+              fontWeight: 'bold',
+              lineHeight: 1.2,
+            }}
           >
             {title}
           </Typography>
           {subtitle && (
-            <Typography 
-              variant="body2" 
-              color="text.secondary"
+            <Typography
+              variant="body2"
               noWrap
-              sx={{ mt: 0.5 }}
+              sx={{
+                color: 'text.secondary',
+                mt: 0.5,
+              }}
             >
               {subtitle}
             </Typography>
           )}
         </Box>
 
-        {action && (
-          <Box sx={{ flexShrink: 0 }}>
-            {action}
-          </Box>
-        )}
+        {action && <Box sx={{ flexShrink: 0 }}>{action}</Box>}
       </Box>
 
       {chips && chips.length > 0 && (
@@ -258,11 +257,7 @@ export function CardHeader({
 }
 
 // Card metrics component
-export function CardMetrics({
-  metrics,
-  layout = 'horizontal',
-  loading = false
-}: CardMetricsProps) {
+export function CardMetrics({ metrics, layout = 'horizontal', loading = false }: CardMetricsProps) {
   const theme = useTheme();
 
   if (loading) {
@@ -283,11 +278,11 @@ export function CardMetrics({
       case 'vertical':
         return { flexDirection: 'column', gap: 2, my: 2 };
       case 'grid':
-        return { 
-          display: 'grid', 
-          gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', 
+        return {
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
           gap: 2,
-          my: 2
+          my: 2,
         };
       default:
         return { display: 'flex', gap: 2, flexWrap: 'wrap', my: 2 };
@@ -304,7 +299,7 @@ export function CardMetrics({
             alignItems: 'center',
             gap: 1.5,
             flex: layout === 'horizontal' ? 1 : 'none',
-            minWidth: 0
+            minWidth: 0,
           }}
         >
           {metric.icon && (
@@ -312,31 +307,36 @@ export function CardMetrics({
               sx={{
                 width: 32,
                 height: 32,
-                backgroundColor: metric.color ? alpha(metric.color, 0.1) : alpha(theme.palette.primary.main, 0.1),
-                color: metric.color || theme.palette.primary.main
+                backgroundColor: metric.color
+                  ? alpha(metric.color, 0.1)
+                  : alpha(theme.palette.primary.main, 0.1),
+                color: metric.color || theme.palette.primary.main,
               }}
             >
               {metric.icon}
             </Avatar>
           )}
-          
+
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography
               variant="caption"
-              color="text.secondary"
-              fontWeight="medium"
-              sx={{ display: 'block', lineHeight: 1 }}
+              sx={{
+                color: 'text.secondary',
+                fontWeight: 'medium',
+                display: 'block',
+                lineHeight: 1,
+              }}
             >
               {metric.label}
             </Typography>
             <Typography
               variant="body1"
-              fontWeight="bold"
               noWrap
-              sx={{ 
+              sx={{
+                fontWeight: 'bold',
                 mt: 0.5,
                 fontSize: '1.1rem',
-                color: metric.color || 'text.primary'
+                color: metric.color || 'text.primary',
               }}
             >
               {metric.value}
@@ -344,8 +344,11 @@ export function CardMetrics({
                 <Typography
                   component="span"
                   variant="body2"
-                  color="text.secondary"
-                  sx={{ ml: 0.5, fontWeight: 'normal' }}
+                  sx={{
+                    color: 'text.secondary',
+                    ml: 0.5,
+                    fontWeight: 'normal',
+                  }}
                 >
                   {metric.unit}
                 </Typography>
@@ -359,29 +362,11 @@ export function CardMetrics({
 }
 
 // Card actions component
-export function UnifiedCardActions({
-  children,
-  justifyContent = 'flex-end'
-}: CardActionsProps) {
-  return (
-    <CardActions sx={{ justifyContent, pt: 1 }}>
-      {children}
-    </CardActions>
-  );
+export function UnifiedCardActions({ children, justifyContent = 'flex-end' }: CardActionsProps) {
+  return <CardActions sx={{ justifyContent, pt: 1 }}>{children}</CardActions>;
 }
 
 // Card content wrapper
 export function UnifiedCardContent({ children }: { children: React.ReactNode }) {
-  return (
-    <CardContent sx={{ '&:last-child': { pb: 3 } }}>
-      {children}
-    </CardContent>
-  );
-} 
-
-
-
-
-
-
-
+  return <CardContent sx={{ '&:last-child': { pb: 3 } }}>{children}</CardContent>;
+}

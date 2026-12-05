@@ -92,7 +92,12 @@ export default function ClubLeaderboardSidebar({
           {leaderboard.entries.length === 0 ? (
             <Box sx={{ textAlign: 'center', py: 3, opacity: 0.8 }}>
               <TrendingUpIcon sx={{ fontSize: 32, mb: 1, color: 'primary.main', opacity: 0.5 }} />
-              <Typography variant="body2" color="text.secondary">
+              <Typography
+                variant="body2"
+                sx={{
+                  color: 'text.secondary',
+                }}
+              >
                 No activities yet for {activityType}
               </Typography>
             </Box>
@@ -135,10 +140,21 @@ export default function ClubLeaderboardSidebar({
                   </Avatar>
 
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Typography variant="body2" fontWeight="medium" noWrap>
+                    <Typography
+                      variant="body2"
+                      noWrap
+                      sx={{
+                        fontWeight: 'medium',
+                      }}
+                    >
                       {entry.name}
                     </Typography>
-                    <Typography variant="caption" color="text.secondary">
+                    <Typography
+                      variant="caption"
+                      sx={{
+                        color: 'text.secondary',
+                      }}
+                    >
                       {activityType === 'overall' ? (
                         <>{formatScore(entry.score)} pts</>
                       ) : (
@@ -156,7 +172,12 @@ export default function ClubLeaderboardSidebar({
 
               {leaderboard.totalMembers > 3 && (
                 <Box sx={{ textAlign: 'center', pt: 2 }}>
-                  <Typography variant="caption" color="text.secondary">
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'text.secondary',
+                    }}
+                  >
                     +{leaderboard.totalMembers - 3} more members
                   </Typography>
                 </Box>

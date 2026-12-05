@@ -15,7 +15,12 @@ export interface SnackbarMessage {
 
 // Context interface
 interface SnackbarContextType {
-  showSnackbar: (message: string, severity?: 'success' | 'error' | 'warning' | 'info', duration?: number, action?: ReactNode) => void;
+  showSnackbar: (
+    message: string,
+    severity?: 'success' | 'error' | 'warning' | 'info',
+    duration?: number,
+    action?: ReactNode,
+  ) => void;
   showSuccess: (message: string, duration?: number) => void;
   showError: (message: string, duration?: number) => void;
   showWarning: (message: string, duration?: number) => void;
@@ -38,61 +43,79 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
   const [currentSnackbar, setCurrentSnackbar] = useState<SnackbarMessage | null>(null);
 
   // Show snackbar function
-  const showSnackbar = useCallback((
-    message: string, 
-    severity: 'success' | 'error' | 'warning' | 'info' = 'info',
-    duration: number = 6000,
-    action?: ReactNode
-  ) => {
-    const id = Date.now().toString();
-    const newSnackbar: SnackbarMessage = {
-      id,
-      message,
-      severity,
-      duration,
-      action
-    };
+  const showSnackbar = useCallback(
+    (
+      message: string,
+      severity: 'success' | 'error' | 'warning' | 'info' = 'info',
+      duration: number = 6000,
+      action?: ReactNode,
+    ) => {
+      const id = Date.now().toString();
+      const newSnackbar: SnackbarMessage = {
+        id,
+        message,
+        severity,
+        duration,
+        action,
+      };
 
-    setSnackbars(prev => [...prev, newSnackbar]);
-    
-    // If no snackbar is currently showing, show this one immediately
-    if (!currentSnackbar) {
-      setCurrentSnackbar(newSnackbar);
-    }
-  }, [currentSnackbar]);
+      setSnackbars((prev) => [...prev, newSnackbar]);
+
+      // If no snackbar is currently showing, show this one immediately
+      if (!currentSnackbar) {
+        setCurrentSnackbar(newSnackbar);
+      }
+    },
+    [currentSnackbar],
+  );
 
   // Convenience methods
-  const showSuccess = useCallback((message: string, duration?: number) => {
-    showSnackbar(message, 'success', duration);
-  }, [showSnackbar]);
+  const showSuccess = useCallback(
+    (message: string, duration?: number) => {
+      showSnackbar(message, 'success', duration);
+    },
+    [showSnackbar],
+  );
 
-  const showError = useCallback((message: string, duration?: number) => {
-    showSnackbar(message, 'error', duration || 8000); // Errors show longer by default
-  }, [showSnackbar]);
+  const showError = useCallback(
+    (message: string, duration?: number) => {
+      showSnackbar(message, 'error', duration || 8000); // Errors show longer by default
+    },
+    [showSnackbar],
+  );
 
-  const showWarning = useCallback((message: string, duration?: number) => {
-    showSnackbar(message, 'warning', duration);
-  }, [showSnackbar]);
+  const showWarning = useCallback(
+    (message: string, duration?: number) => {
+      showSnackbar(message, 'warning', duration);
+    },
+    [showSnackbar],
+  );
 
-  const showInfo = useCallback((message: string, duration?: number) => {
-    showSnackbar(message, 'info', duration);
-  }, [showSnackbar]);
+  const showInfo = useCallback(
+    (message: string, duration?: number) => {
+      showSnackbar(message, 'info', duration);
+    },
+    [showSnackbar],
+  );
 
   // Hide current snackbar and show next one in queue
   const hideSnackbar = useCallback(() => {
     if (currentSnackbar) {
-      setSnackbars(prev => prev.filter(snackbar => snackbar.id !== currentSnackbar.id));
+      setSnackbars((prev) => prev.filter((snackbar) => snackbar.id !== currentSnackbar.id));
       setCurrentSnackbar(null);
     }
   }, [currentSnackbar]);
 
   // Handle snackbar close
-  const handleClose = useCallback((event?: React.SyntheticEvent | Event, reason?: string) => {
-    if (reason === 'clickaway') {
-      return;
-    }
-    hideSnackbar();
-  }, [hideSnackbar]);
+  const handleClose = useCallback(
+    (_event?: React.SyntheticEvent | Event | null, reason?: string) => {
+      if (reason === 'clickaway') {
+        return;
+      }
+      hideSnackbar();
+    },
+    [hideSnackbar],
+  );
 
   // Show next snackbar when current one is hidden
   React.useEffect(() => {
@@ -113,19 +136,21 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
   return (
     <SnackbarContext.Provider value={contextValue}>
       {children}
-      
+
       {/* Snackbar Component */}
       {currentSnackbar && (
         <Snackbar
           open={!!currentSnackbar}
           autoHideDuration={currentSnackbar?.duration || 6000}
           onClose={handleClose}
-          TransitionComponent={SlideTransition}
           anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
           sx={{
             '& .MuiSnackbarContent-root': {
               borderRadius: 2,
-            }
+            },
+          }}
+          slots={{
+            transition: SlideTransition,
           }}
         >
           <Alert
@@ -171,4 +196,4 @@ export function useSnackbar() {
     throw new Error('useSnackbar must be used within a SnackbarProvider');
   }
   return context;
-} 
+}

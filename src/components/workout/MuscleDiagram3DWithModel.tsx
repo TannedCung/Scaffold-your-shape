@@ -368,7 +368,12 @@ export default function MuscleDiagram3DWithModel({
         <Typography variant="h6" color="error" gutterBottom>
           Model Not Found
         </Typography>
-        <Typography variant="body2" color="text.secondary">
+        <Typography
+          variant="body2"
+          sx={{
+            color: 'text.secondary',
+          }}
+        >
           Place your 3D model at:
           <br />
           <code
@@ -382,7 +387,13 @@ export default function MuscleDiagram3DWithModel({
             public/models/human-anatomy.glb
           </code>
         </Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ mt: 2 }}>
+        <Typography
+          variant="caption"
+          sx={{
+            color: 'text.secondary',
+            mt: 2,
+          }}
+        >
           See MUSCLE_MODEL_GUIDE.md for download sources
         </Typography>
       </Box>

@@ -104,10 +104,12 @@ export default function EditProfileForm({
         onClose={loading ? undefined : onClose}
         maxWidth="sm"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: 2,
-            overflow: 'hidden',
+        slotProps={{
+          paper: {
+            sx: {
+              borderRadius: 2,
+              overflow: 'hidden',
+            },
           },
         }}
       >
@@ -252,8 +254,24 @@ export default function EditProfileForm({
         >
           {loading ? 'Saving...' : 'Save'}
         </Button>
-        {success && <Typography color="success.main">Profile updated!</Typography>}
-        {error && <Typography color="error.main">{error}</Typography>}
+        {success && (
+          <Typography
+            sx={{
+              color: 'success.main',
+            }}
+          >
+            Profile updated!
+          </Typography>
+        )}
+        {error && (
+          <Typography
+            sx={{
+              color: 'error.main',
+            }}
+          >
+            {error}
+          </Typography>
+        )}
       </Stack>
     </Box>
   );

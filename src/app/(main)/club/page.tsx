@@ -60,7 +60,7 @@ export default function ClubPage() {
           >
             <MotionTypography
               variant="h4"
-              fontWeight="bold"
+              sx={{ fontWeight: 'bold' }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4 }}
@@ -147,16 +147,18 @@ export default function ClubPage() {
             placeholder="Search clubs..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchIcon color="action" />
-                </InputAdornment>
-              ),
-            }}
             sx={{
               '& .MuiOutlinedInput-root': {
                 borderRadius: 2,
+              },
+            }}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchIcon color="action" />
+                  </InputAdornment>
+                ),
               },
             }}
           />
@@ -184,10 +186,21 @@ export default function ClubPage() {
             {error && <Typography color="error">{error}</Typography>}
             {!loading && !error && filteredClubs.length === 0 && (
               <Box sx={{ gridColumn: '1 / -1', textAlign: 'center', py: 6 }}>
-                <Typography variant="h6" color="text.secondary" gutterBottom>
+                <Typography
+                  variant="h6"
+                  gutterBottom
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   No clubs found
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {searchTerm
                     ? 'Try adjusting your search terms'
                     : 'Be the first to create a club!'}
@@ -231,10 +244,22 @@ export default function ClubPage() {
             {userError && <Typography color="error">{userError}</Typography>}
             {!userLoading && !userError && filteredUserClubs.length === 0 && (
               <Box sx={{ gridColumn: '1 / -1', textAlign: 'center', py: 6 }}>
-                <Typography variant="h6" color="text.secondary" gutterBottom>
+                <Typography
+                  variant="h6"
+                  gutterBottom
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {searchTerm ? 'No matching clubs found' : "You haven't joined any clubs yet"}
                 </Typography>
-                <Typography variant="body2" color="text.secondary" gutterBottom>
+                <Typography
+                  variant="body2"
+                  gutterBottom
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
                   {searchTerm
                     ? 'Try adjusting your search terms'
                     : 'Join clubs to connect with the community and share your fitness journey'}
