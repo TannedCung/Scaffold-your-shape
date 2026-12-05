@@ -7,39 +7,20 @@ import {
   CircularProgress,
   IconButton,
   Paper,
-  Tab,
-  Tabs,
   Tooltip,
   Typography,
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import {
-  ExpandMore as ExpandMoreIcon,
-  Refresh as RefreshIcon,
-  SportsOutlined as AllIcon,
-} from '@mui/icons-material';
+import { ExpandMore as ExpandMoreIcon, Refresh as RefreshIcon } from '@mui/icons-material';
 import { DataState } from '@/ui/DataState';
-import {
-  ACTIVITY_TYPES,
-  ACTIVITY_TYPE_LIST,
-  ANY_ACTIVITY_TYPE,
-} from '@/features/activities/vocabulary';
-import { ActivityIcon } from '@/features/activities/components/ActivityIcon';
+import type { ActivityType } from '@/features/activities/vocabulary';
+import { ActivityTypeTabs } from '@/features/activities/components/ActivityTypeSelect';
 import { ActivityList } from '@/features/activities/components/ActivityList';
 import { useClubActivityFeed } from '@/features/clubs/hooks';
 
-const TYPE_TABS = [
-  { value: ANY_ACTIVITY_TYPE, label: 'All Activities', icon: <AllIcon fontSize="small" /> },
-  ...ACTIVITY_TYPE_LIST.map((type) => ({
-    value: type,
-    label: ACTIVITY_TYPES[type].label,
-    icon: <ActivityIcon type={type} fontSize="small" />,
-  })),
-];
-
 /** Members' activities with a type filter and "load more". */
 export function ClubActivityFeed({ clubId }: { clubId: string }) {
-  const [type, setType] = useState<string>(ANY_ACTIVITY_TYPE);
+  const [type, setType] = useState<ActivityType | null>(null);
   const feed = useClubActivityFeed(clubId, type);
   const total = feed.data?.pages[0]?.total ?? 0;
   const items = { ...feed, data: feed.data?.pages.flatMap((p) => p.items) };
@@ -75,23 +56,7 @@ export function ClubActivityFeed({ clubId }: { clubId: string }) {
       </Box>
 
       <Paper sx={{ mb: 4 }}>
-        <Tabs
-          value={type}
-          onChange={(_, v: string) => setType(v)}
-          variant="scrollable"
-          scrollButtons="auto"
-        >
-          {TYPE_TABS.map((tab) => (
-            <Tab
-              key={tab.value}
-              value={tab.value}
-              icon={tab.icon}
-              iconPosition="start"
-              label={tab.label}
-              sx={{ minHeight: 56, textTransform: 'none', fontWeight: 600 }}
-            />
-          ))}
-        </Tabs>
+        <ActivityTypeTabs value={type} onChange={setType} allLabel="All Activities" />
       </Paper>
 
       <DataState query={items}>

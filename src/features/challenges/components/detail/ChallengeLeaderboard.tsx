@@ -16,7 +16,6 @@ export function ChallengeLeaderboard({ challenge }: { challenge: Challenge }) {
           entries={entries}
           currentUserId={session?.user?.id}
           unit={challenge.unit}
-          target={challenge.targetValue}
           emptyMessage="No participants yet — be the first to join!"
         />
       )}

@@ -19,8 +19,8 @@ import { ProfileStatCards } from '@/features/stats/components/ProfileStatCards';
 import { StatCardGridSkeleton } from '@/features/stats/components/StatCardGrid';
 import { ChallengeProgressList } from '@/features/challenges/components/ChallengeProgressList';
 import { StatsTabs } from '@/features/stats/components/StatsTabs';
-import { RecentActivitiesCard } from '@/features/dashboard/components/RecentActivitiesCard';
-import { ProfileHeader } from '@/features/dashboard/components/profile/ProfileHeader';
+import { RecentActivitiesCard } from '@/features/pages/components/RecentActivitiesCard';
+import { ProfileHeader } from '@/features/profile/components/ProfileHeader';
 
 function CurrentChallengesCard() {
   const query = useProfileStats();
@@ -98,7 +98,7 @@ const TABS = [
   { label: 'Stats', icon: <StatsIcon />, content: <StatsTab /> },
 ];
 
-export function ProfileView() {
+export function ProfilePageView() {
   const profile = useCurrentProfile();
   const stats = useProfileStats();
   const [tab, setTab] = useState(0);

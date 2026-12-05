@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { PROTECTED_PREFIXES, PUBLIC_PAGES } from '@/config/site';
+import { NAV_ITEMS, PUBLIC_PAGES, isPublicPath } from '@/config/site';
 import { siteUrl } from '@/lib/siteUrl';
 
 export default function robots(): MetadataRoute.Robots {
@@ -8,7 +8,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: PUBLIC_PAGES,
-        disallow: ['/api/', ...PROTECTED_PREFIXES],
+        disallow: [
+          '/api/',
+          ...NAV_ITEMS.map((item) => item.href).filter((href) => !isPublicPath(href)),
+        ],
       },
     ],
     sitemap: `${siteUrl()}/sitemap.xml`,

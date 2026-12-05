@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Box, Button, Card, CardContent, Skeleton, Stack, Typography } from '@mui/material';
 import { DataState } from '@/ui/DataState';
+import { paths } from '@/config/site';
 import { useChallenges } from '@/features/challenges/hooks';
 import { ChallengeSummaryRow } from '@/features/challenges/components/ChallengeSummaryRow';
 
@@ -18,7 +19,7 @@ export function UpcomingChallengesCard() {
           <Typography variant="h6" sx={{ fontWeight: 600 }}>
             Upcoming Challenges
           </Typography>
-          <Button component={Link} href="/challenges" size="small">
+          <Button component={Link} href={paths.challenges} size="small">
             View All
           </Button>
         </Box>
@@ -36,7 +37,7 @@ export function UpcomingChallengesCard() {
               <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
                 No upcoming challenges
               </Typography>
-              <Button component={Link} href="/challenges" size="small" variant="outlined">
+              <Button component={Link} href={paths.challenges} size="small" variant="outlined">
                 Browse Challenges
               </Button>
             </Box>

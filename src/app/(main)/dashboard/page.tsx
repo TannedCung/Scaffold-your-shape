@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Box, Container, Typography } from '@mui/material';
-import { DashboardView } from '@/features/dashboard/components/DashboardView';
+import { DashboardView } from '@/features/pages/components/DashboardView';
 
 export const metadata: Metadata = { title: 'Dashboard' };
 

@@ -16,18 +16,17 @@ import type {
 } from '@/features/challenges/model';
 
 // Challenge writes declare `domain: 'challenges'`. Lists and details carry the viewer's progress,
-// and leaderboards and feeds are built from activities scored with point rates, so those queries
-// also depend on 'activities' and 'points'.
+// and leaderboards and feeds are built from activities scored with point rates ('activities',
+// 'points'); visibility depends on club membership ('clubs'); every query embeds user summaries
+// (creator, participants, authors: 'profile').
 const challengeKeys = {
   list: (query: ChallengeListQuery) => ['challenges', 'list', query] as const,
   detail: (id: string) => ['challenges', 'detail', id] as const,
   leaderboard: (id: string) => ['challenges', 'leaderboard', id] as const,
   activities: (id: string) => ['challenges', 'activities', id] as const,
 };
-const derived = { dependsOn: ['activities', 'points'] } as const;
+const derived = { dependsOn: ['activities', 'points', 'clubs', 'profile'] } as const;
 const writes = { domain: 'challenges' } as const;
-
-const ACTIVITY_FEED_PAGE = 5;
 
 export function useChallenges(query: ChallengeListQuery = {}) {
   return useQuery({
@@ -58,8 +57,7 @@ export function useChallengeLeaderboard(id: string) {
 export function useChallengeActivities(id: string) {
   return useInfiniteQuery({
     queryKey: challengeKeys.activities(id),
-    queryFn: ({ pageParam }) =>
-      api.listChallengeActivities(id, { limit: ACTIVITY_FEED_PAGE, offset: pageParam }),
+    queryFn: ({ pageParam }) => api.listChallengeActivities(id, { offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: nextOffset,
     meta: derived,

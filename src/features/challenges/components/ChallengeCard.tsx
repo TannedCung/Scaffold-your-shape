@@ -17,7 +17,7 @@ import { alpha } from '@mui/material/styles';
 import { DateRange as DateRangeIcon, People as PeopleIcon } from '@mui/icons-material';
 import { ActivityTypeChip } from '@/features/activities/components/ActivityTypeChip';
 import { CHALLENGE_STATUS_LABELS, type Challenge } from '@/features/challenges/model';
-import { formatScore } from '@/features/points/scoring';
+import { formatScore } from '@/features/points/components/format';
 import { formatWindow, timeLabel } from '@/features/challenges/components/format';
 import { paths } from '@/config/site';
 

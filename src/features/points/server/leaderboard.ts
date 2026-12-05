@@ -6,8 +6,6 @@ import { getUserSummaries } from '@/features/profile/server/summary';
 import type { LeaderboardEntry } from '@/features/points/model';
 
 interface RankOptions {
-  /** Whose view this is; only activities visible to them count. */
-  viewerId: string;
   /** Everyone to rank (members/participants); users without activities rank with score 0. */
   userIds: string[];
   /** Inclusive window on the activity date (ISO). */
@@ -18,16 +16,18 @@ interface RankOptions {
   score: (activity: ScoringActivity) => number;
 }
 
+// Float sums drift (0.1 + 0.2 !== 0.3); rounding the drift off lets equal totals tie.
+const settle = (n: number) => Math.round(n * 1e6) / 1e6;
+
 /** Ranks users by the summed score of their activities. Ties share a rank (1, 1, 3), ordered by name. */
 export async function rankParticipants({
-  viewerId,
   userIds,
   score,
   ...filter
 }: RankOptions): Promise<LeaderboardEntry[]> {
   if (userIds.length === 0) return [];
   const [activities, users] = await Promise.all([
-    queryScoringActivities(viewerId, { ...filter, userIds }),
+    queryScoringActivities({ ...filter, userIds }),
     getUserSummaries(userIds),
   ]);
 
@@ -43,6 +43,7 @@ export async function rankParticipants({
     if (!t.last || a.date > t.last) t.last = a.date;
   }
 
+  for (const t of totals.values()) t.score = settle(t.score);
   const sorted = [...totals.values()].sort(
     (a, b) => b.score - a.score || a.user.name.localeCompare(b.user.name),
   );

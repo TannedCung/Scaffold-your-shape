@@ -1,5 +1,6 @@
 import type { ActivityType } from '@/features/activities/vocabulary';
 import type { Challenge } from '@/features/challenges/model';
+import type { ClubRole } from '@/features/clubs/model';
 
 /** Windows the stats are computed over. UI copy reads these, so labels always match the queries. */
 export const STATS_WINDOWS = {
@@ -22,7 +23,7 @@ export const WEEKDAYS = [
 /** GET /api/stats/dashboard: the viewer's last `STATS_WINDOWS.dashboardDays` days. */
 export interface DashboardStats {
   activities: number;
-  distanceKm: number;
+  distanceMeters: number;
   activeDays: number;
   /** Joined challenges that are running and not yet complete. */
   challengesInProgress: number;
@@ -30,8 +31,8 @@ export interface DashboardStats {
 
 export interface ClubSummary {
   total: number;
-  admins: number;
-  members: number;
+  /** How many of the viewer's clubs they hold each role in. */
+  byRole: Record<ClubRole, number>;
   /** Sum of the member counts of the viewer's clubs. */
   networkSize: number;
 }
@@ -65,7 +66,7 @@ export interface DailyDistancePoint {
 /** GET /api/stats/profile: the viewer's all-time totals plus windowed chart series. */
 export interface ProfileStats {
   totalActivities: number;
-  totalDistanceKm: number;
+  totalDistanceMeters: number;
   totalChallenges: number;
   /** Joined challenges that are running and incomplete, soonest-ending first (at most 3). */
   activeChallenges: Challenge[];

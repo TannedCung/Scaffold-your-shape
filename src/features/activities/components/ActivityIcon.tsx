@@ -9,7 +9,11 @@ import PoolOutlined from '@mui/icons-material/PoolOutlined';
 import SelfImprovementOutlined from '@mui/icons-material/SelfImprovementOutlined';
 import SportsOutlined from '@mui/icons-material/SportsOutlined';
 import type { SvgIconProps } from '@mui/material/SvgIcon';
-import { activityTypeDef, type ActivityIconName } from '@/features/activities/vocabulary';
+import {
+  activityTypeDef,
+  type ActivityIconName,
+  type ActivityType,
+} from '@/features/activities/vocabulary';
 
 const ICONS: Record<ActivityIconName, typeof SportsOutlined> = {
   run: DirectionsRunOutlined,
@@ -37,13 +41,13 @@ const IMAGES: Record<ActivityIconName, string> = {
   other: '/images/fitness.jpg',
 };
 
-/** The icon for an activity type (any spelling), from the vocabulary's icon name. */
-export function ActivityIcon({ type, ...props }: { type: string } & SvgIconProps) {
+/** The icon for an activity type, from the vocabulary's icon name. */
+export function ActivityIcon({ type, ...props }: { type: ActivityType } & SvgIconProps) {
   const Icon = ICONS[activityTypeDef(type).icon];
   return <Icon {...props} />;
 }
 
 /** A background photo for an activity type. */
-export function activityImage(type: string): string {
+export function activityImage(type: ActivityType): string {
   return IMAGES[activityTypeDef(type).icon];
 }

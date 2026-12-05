@@ -1,9 +1,9 @@
 import { Chip } from '@mui/material';
 import { alpha } from '@mui/material/styles';
-import { activityTypeDef } from '@/features/activities/vocabulary';
+import { activityTypeDef, type ActivityType } from '@/features/activities/vocabulary';
 import { ActivityIcon } from '@/features/activities/components/ActivityIcon';
 
-export function ActivityTypeChip({ type }: { type: string }) {
+export function ActivityTypeChip({ type }: { type: ActivityType }) {
   const { label, color } = activityTypeDef(type);
   return (
     <Chip

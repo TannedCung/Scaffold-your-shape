@@ -4,7 +4,7 @@ import { Box, Chip, LinearProgress, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
 import type { Challenge, ChallengeProgress } from '@/features/challenges/model';
-import { formatScore } from '@/features/points/scoring';
+import { formatScore } from '@/features/points/components/format';
 
 /** The viewer's progress inside the hero. */
 export function ChallengeProgressPanel({

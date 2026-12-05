@@ -19,7 +19,7 @@ import {
   DIFFICULTY_LEVELS,
   type Challenge,
 } from '@/features/challenges/model';
-import { formatScore } from '@/features/points/scoring';
+import { formatScore } from '@/features/points/components/format';
 import { timeLabel } from '@/features/challenges/components/format';
 import { ChallengeProgressPanel } from '@/features/challenges/components/detail/ChallengeProgressPanel';
 import { ChallengeActions } from '@/features/challenges/components/detail/ChallengeActions';

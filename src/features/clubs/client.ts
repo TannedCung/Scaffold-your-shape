@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/fetcher';
 import type { ActivityPage } from '@/features/activities/model';
+import type { ActivityType } from '@/features/activities/vocabulary';
 import type { LeaderboardEntry } from '@/features/points/model';
 import type {
   Club,
@@ -13,7 +14,8 @@ import type {
   ClubScope,
 } from '@/features/clubs/model';
 
-export const listClubs = (scope: ClubScope) => apiFetch<Club[]>('/api/clubs', { query: { scope } });
+export const listClubs = (scope: ClubScope, q?: string) =>
+  apiFetch<Club[]>('/api/clubs', { query: { scope, q } });
 
 export const getClub = (id: string) => apiFetch<Club>(`/api/clubs/${id}`);
 
@@ -22,6 +24,8 @@ export const createClub = (input: ClubInput) =>
 
 export const updateClub = (id: string, patch: ClubPatch) =>
   apiFetch<Club>(`/api/clubs/${id}`, { method: 'PATCH', body: patch });
+
+export const deleteClub = (id: string) => apiFetch<null>(`/api/clubs/${id}`, { method: 'DELETE' });
 
 export const joinClub = (id: string) => apiFetch<Club>(`/api/clubs/${id}/join`, { method: 'POST' });
 
@@ -43,5 +47,5 @@ export const removeMember = (id: string, userId: string) =>
 export const listClubActivities = (id: string, query: ClubActivityQuery) =>
   apiFetch<ActivityPage>(`/api/clubs/${id}/activities`, { query });
 
-export const getClubLeaderboard = (id: string, activityType: string | null | undefined) =>
+export const getClubLeaderboard = (id: string, activityType: ActivityType | null) =>
   apiFetch<LeaderboardEntry[]>(`/api/clubs/${id}/leaderboard`, { query: { activityType } });

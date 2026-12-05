@@ -26,8 +26,6 @@ import {
   type ActivityRecord,
 } from '@/features/activities/server/repo';
 import { canEditActivity } from '@/features/activities/server/policy';
-import { pointsFor } from '@/features/points/scoring';
-import { getRateTables } from '@/features/points/server/rates';
 
 const withFlags = (viewerId: string, record: ActivityRecord): Activity => ({
   ...record,
@@ -133,14 +131,9 @@ export async function listActivities(
   return { items: items.map((r) => withFlags(viewerId, r)), total };
 }
 
-/** One activity with segments and its points under the global rates; null if the viewer cannot see it. */
+/** One activity with its segments; null if the viewer cannot see it. */
 export async function getActivity(viewerId: string, id: string): Promise<ActivityDetail | null> {
   const record = await findActivity(viewerId, id);
   if (!record) return null;
-  const [segments, rateTables] = await Promise.all([findSegments(id), getRateTables()]);
-  return {
-    ...withFlags(viewerId, record),
-    segments,
-    points: pointsFor(record, rateTables),
-  };
+  return { ...withFlags(viewerId, record), segments: await findSegments(id) };
 }

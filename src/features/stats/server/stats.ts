@@ -1,6 +1,5 @@
 import 'server-only';
-import { convert, parseUnit, type Unit } from '@/lib/units';
-import { normalizeActivityType, type ActivityType } from '@/features/activities/vocabulary';
+import { convert, type Unit } from '@/lib/units';
 import { isInProgress } from '@/features/challenges/model';
 import { listParticipations } from '@/features/challenges/server/ops';
 import { countRoles, type Club } from '@/features/clubs/model';
@@ -45,7 +44,7 @@ export async function getDashboardStats(userId: string): Promise<DashboardStats>
   const recent = since(buckets, daysAgo(STATS_WINDOWS.dashboardDays, now));
   return {
     activities: countOf(recent),
-    distanceKm: round2(sumIn(recent, 'kilometers')),
+    distanceMeters: Math.round(sumIn(recent, 'meters')),
     activeDays: new Set(recent.map((b) => b.day)).size,
     challengesInProgress: joined.filter(isInProgress).length,
   };
@@ -75,11 +74,9 @@ function dailyDistanceSeries(buckets: DayBucket[], now: Date): ProfileStats['dai
 }
 
 function clubSummary(clubs: Club[]): ClubSummary {
-  const roles = countRoles(clubs.map((c) => c.role));
   return {
     total: clubs.length,
-    admins: roles.admin,
-    members: roles.member,
+    byRole: countRoles(clubs.map((c) => c.role)),
     networkSize: clubs.reduce((sum, c) => sum + c.memberCount, 0),
   };
 }
@@ -92,11 +89,11 @@ export async function getProfileStats(userId: string): Promise<ProfileStats> {
     listClubs(userId, 'mine'),
   ]);
   const total = countOf(buckets);
-  const byType = countBy<ActivityType>(buckets, (b) => normalizeActivityType(b.type));
+  const byType = countBy(buckets, (b) => b.type);
   const byWeekday = countBy(buckets, (b) => WEEKDAYS[new Date(`${b.day}T00:00:00Z`).getUTCDay()]);
   return {
     totalActivities: total,
-    totalDistanceKm: round2(sumIn(buckets, 'kilometers')),
+    totalDistanceMeters: Math.round(sumIn(buckets, 'meters')),
     totalChallenges: joined.length,
     activeChallenges: joined
       .filter(isInProgress)
@@ -146,7 +143,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
     listClubs(userId, 'mine'),
     latestActivity(userId),
   ]);
-  const byUnit = countBy(buckets, (b) => parseUnit(b.unit) ?? b.unit);
+  const byUnit = countBy(buckets, (b) => b.unit);
   const completed = joined.filter((c) => c.progress?.completed).length;
   const { current, longest } = streaks(
     buckets.map((b) => b.day),
@@ -163,7 +160,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
     },
     breakdowns: {
       byActivityType: toRecord(
-        countBy(buckets, (b) => normalizeActivityType(b.type)),
+        countBy(buckets, (b) => b.type),
         (v) => v.count,
       ),
       byUnit: toRecord(byUnit, (v) => v.count),
@@ -183,7 +180,7 @@ export async function getUserStats(userId: string): Promise<UserStats> {
     memberships: { totalClubs: clubs.length },
     mostRecentActivity: latest && {
       name: latest.name,
-      type: normalizeActivityType(latest.type),
+      type: latest.type,
       date: latest.date,
       value: latest.value,
       unit: latest.unit,

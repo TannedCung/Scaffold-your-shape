@@ -6,7 +6,9 @@ import { createActivity, getActivity, listActivities } from '@/features/activiti
 import { ChallengeListQuery, MAX_CHALLENGE_PAGE } from '@/features/challenges/model';
 import { getChallenge, listChallenges } from '@/features/challenges/server/ops';
 import { getClub, listClubs } from '@/features/clubs/server/ops';
+import { globalPointsFor } from '@/features/points/server/activityPoints';
 import { getUserStats } from '@/features/stats/server/stats';
+import { DateTimeString } from '@/lib/schemas';
 
 // Tool names and descriptions are part of the contract with the external Pili assistant.
 // Every tool acts as the user the assistant token was minted for; none takes a user id.
@@ -14,9 +16,7 @@ import { getUserStats } from '@/features/stats/server/stats';
 const MAX_RESULTS = 50;
 const LIST_RESOURCE_SIZE = 50;
 
-const isDate = (s: string) => !Number.isNaN(Date.parse(s));
-const isoDate = (example: string) =>
-  z.string().refine(isDate, 'Invalid date').describe(`ISO date-time, e.g. "${example}"`);
+const isoDate = (example: string) => DateTimeString.describe(`ISO date-time, e.g. "${example}"`);
 const limit = z
   .number()
   .int()
@@ -31,9 +31,6 @@ const searchQuery = (examples: string) =>
     .max(100)
     .optional()
     .describe(`Search text (e.g. ${examples}). Leave empty to get all.`);
-
-const matches = (q: string | undefined, ...fields: (string | null)[]) =>
-  !q || fields.some((f) => f?.toLowerCase().includes(q.toLowerCase()));
 
 /** A tool as the MCP server sees it: JSON Schema for `tools/list`, and a call that validates its args. */
 interface McpTool {
@@ -83,7 +80,7 @@ export const TOOLS: Record<string, McpTool> = {
     run: async (userId, { activityId }) => {
       const activity = await getActivity(userId, activityId);
       if (!activity) throw notFound('Activity not found');
-      return activity;
+      return { ...activity, points: await globalPointsFor(activity) };
     },
   }),
 
@@ -135,12 +132,8 @@ export const TOOLS: Record<string, McpTool> = {
         .describe('true: private clubs only; false: public only; omit for both'),
     }),
     run: async (userId, { query, limit, isPrivate }) =>
-      (await listClubs(userId, 'all'))
-        .filter(
-          (c) =>
-            matches(query, c.name, c.description) &&
-            (isPrivate === undefined || c.isPrivate === isPrivate),
-        )
+      (await listClubs(userId, 'all', query || undefined))
+        .filter((c) => isPrivate === undefined || c.isPrivate === isPrivate)
         .slice(0, limit),
   }),
 

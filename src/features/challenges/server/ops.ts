@@ -207,13 +207,10 @@ export async function updateChallenge(
 ): Promise<Challenge> {
   const current = await findChallenge(userId, id);
   assertCanEdit(userId, current);
-  const { image, ...rest } = patch;
-  const defined = Object.fromEntries(
-    Object.entries(rest).filter(([, v]) => v !== undefined),
-  ) as Partial<ChallengeFields>;
+  const { image, ...fields } = patch;
   const next: ChallengeFields = {
     ...fieldsOf(current),
-    ...defined,
+    ...fields,
     ...(image !== undefined && { imageRef: image }),
   };
   next.rules = next.rules || null;
@@ -253,7 +250,7 @@ export async function getChallengeLeaderboard(
   id: string,
 ): Promise<ChallengeStanding[]> {
   const c = await load(viewerId, id);
-  return challengeStandings(viewerId, c, await participantIds(id));
+  return challengeStandings(c, await participantIds(id));
 }
 
 /** Participants' activities of the challenge's type dated within its window, newest first. */

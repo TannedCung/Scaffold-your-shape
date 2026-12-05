@@ -18,10 +18,10 @@ export const isManagerRole = (role: ClubRole | null): boolean =>
   role !== null && CLUB_ROLES[role].manages;
 /** Roles that manage; a club always keeps at least one member holding one of them. */
 export const MANAGER_ROLES = CLUB_ROLE_LIST.filter(isManagerRole);
-/** The creator's role in a new club. */
 export const CREATOR_ROLE: ClubRole = 'admin';
-/** The role of someone who joins a club. */
 export const JOINED_ROLE: ClubRole = 'member';
+
+const managerRoleNames = MANAGER_ROLES.map((r) => CLUB_ROLES[r].label.toLowerCase()).join(' or ');
 
 /** How many of `roles` hold each role (null = not a member, not counted). */
 export function countRoles(roles: (ClubRole | null)[]): Record<ClubRole, number> {
@@ -32,11 +32,11 @@ export function countRoles(roles: (ClubRole | null)[]): Record<ClubRole, number>
 
 /** Why an action is refused; the server's 403 text, also shown before the UI offers the action. */
 export const CLUB_PERMISSION_MESSAGES = {
-  manage: 'Only the club creator or an admin can do this',
+  manage: `Only the club creator or a club ${managerRoleNames} can do this`,
   delete: 'Only the club creator can delete the club',
   viewMembers: 'Only members can see this private club',
   membersOnly: 'Only club members can see this',
-  keepManager: 'A club needs at least one admin. Promote another member to admin first.',
+  keepManager: `A club needs at least one ${managerRoleNames}. Give another member that role first.`,
 } as const;
 
 /** A club as the viewer sees it. Image fields are displayable URLs. */
@@ -57,10 +57,14 @@ export interface Club {
   role: ClubRole | null;
   /** When the viewer joined, null when not a member. */
   joinedAt: string | null;
-  /** Viewer may edit settings, manage members and point rates (creator or admin). */
+  /** Viewer may edit settings, manage members and point rates (creator or a managing role). */
   canManage: boolean;
   /** Viewer may see the member list (public club, or a member of a private one). */
   canViewMembers: boolean;
+  /** Viewer may see the club's point rates (members and the creator). */
+  canViewRates: boolean;
+  /** Viewer may delete the club (the creator). */
+  canDelete: boolean;
 }
 
 /** One member as listed on a club page (no email). */
@@ -109,11 +113,14 @@ export type ClubPatch = z.infer<typeof ClubPatch>;
 export const MemberRolePatch = z.strictObject({ role: ClubRole });
 export type MemberRolePatch = z.infer<typeof MemberRolePatch>;
 
-/** Query of GET /api/clubs: every club, or only the viewer's. */
-export const ClubListQuery = z.object({ scope: z.enum(['all', 'mine']).default('all') });
+/** Query of GET /api/clubs: every club, or only the viewer's, optionally matching `q`. */
+export const ClubListQuery = z.object({
+  scope: z.enum(['all', 'mine']).default('all'),
+  q: z.string().trim().min(1).max(100).optional(),
+});
 export type ClubScope = z.output<typeof ClubListQuery>['scope'];
 
-export const CLUB_MEMBER_PAGE_SIZE = 100;
+const CLUB_MEMBER_PAGE_SIZE = 100;
 
 export const ClubMemberQuery = z.object({
   limit: z.coerce.number().int().min(1).max(500).default(CLUB_MEMBER_PAGE_SIZE),
@@ -121,17 +128,13 @@ export const ClubMemberQuery = z.object({
 });
 export type ClubMemberQuery = Partial<z.output<typeof ClubMemberQuery>>;
 
-export const CLUB_FEED_PAGE_SIZE = 12;
+const CLUB_FEED_PAGE_SIZE = 12;
 
 export const ClubActivityQuery = z.object({
   type: ActivityTypeFilter,
   limit: z.coerce.number().int().min(1).max(100).default(CLUB_FEED_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),
 });
-export type ClubActivityQuery = {
-  type?: z.input<typeof ActivityTypeFilter>;
-  limit?: number;
-  offset?: number;
-};
+export type ClubActivityQuery = Partial<z.output<typeof ClubActivityQuery>>;
 
 export const ClubLeaderboardQuery = z.object({ activityType: ActivityTypeFilter });

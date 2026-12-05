@@ -2,27 +2,21 @@
 
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
-import { Box, FormControl, InputLabel, MenuItem, Select, Typography } from '@mui/material';
+import { Box, Typography } from '@mui/material';
 import { DataState } from '@/ui/DataState';
-import {
-  ACTIVITY_TYPES,
-  ACTIVITY_TYPE_LIST,
-  ANY_ACTIVITY_TYPE,
-} from '@/features/activities/vocabulary';
+import { ACTIVITY_TYPES, type ActivityType } from '@/features/activities/vocabulary';
+import { ActivityTypeSelect } from '@/features/activities/components/ActivityTypeSelect';
 import { Leaderboard } from '@/features/points/components/Leaderboard';
 import { useClubLeaderboard } from '@/features/clubs/hooks';
 
-const OPTIONS = [
-  { value: ANY_ACTIVITY_TYPE, label: 'Power Rankings' },
-  ...ACTIVITY_TYPE_LIST.map((type) => ({ value: type, label: ACTIVITY_TYPES[type].label })),
-];
+const OVERALL_LABEL = 'Power Rankings';
 
 /** Members ranked by points under the club's rates, overall or for one activity type. */
 export function ClubLeaderboard({ clubId }: { clubId: string }) {
   const { data: session } = useSession();
-  const [activityType, setActivityType] = useState<string>(ANY_ACTIVITY_TYPE);
+  const [activityType, setActivityType] = useState<ActivityType | null>(null);
   const leaderboard = useClubLeaderboard(clubId, activityType);
-  const label = OPTIONS.find((o) => o.value === activityType)?.label;
+  const label = activityType ? ACTIVITY_TYPES[activityType].label : OVERALL_LABEL;
 
   return (
     <Box>
@@ -30,20 +24,14 @@ export function ClubLeaderboard({ clubId }: { clubId: string }) {
         <Typography variant="h6" sx={{ fontWeight: 700, color: 'primary.main' }}>
           {label} Leaderboard
         </Typography>
-        <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>Activity Type</InputLabel>
-          <Select
-            value={activityType}
-            label="Activity Type"
-            onChange={(e) => setActivityType(e.target.value)}
-          >
-            {OPTIONS.map((o) => (
-              <MenuItem key={o.value} value={o.value}>
-                {o.label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <ActivityTypeSelect
+          size="small"
+          label="Activity Type"
+          value={activityType}
+          onChange={setActivityType}
+          allLabel={OVERALL_LABEL}
+          sx={{ minWidth: 160 }}
+        />
       </Box>
       <DataState query={leaderboard}>
         {(entries) => (

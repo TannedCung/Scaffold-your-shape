@@ -16,6 +16,7 @@ import type { Club, ClubPatch } from '@/features/clubs/model';
 import { useUpdateClub } from '@/features/clubs/hooks';
 import { ClubImagePicker } from '@/features/clubs/components/ClubImagePicker';
 import { ClubPrivacySwitch } from '@/features/clubs/components/ClubPrivacySwitch';
+import { ClubDangerZone } from '@/features/clubs/components/ClubDangerZone';
 
 const Section = ({ title, children }: { title: string; children: ReactNode }) => (
   <Box>
@@ -26,7 +27,10 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </Box>
 );
 
-/** Name, description, cover and privacy; only changed fields are sent. Mount per edit session. */
+/**
+ * Name, description, cover and privacy (only changed fields are sent), plus deletion for the
+ * creator. Mount per edit session.
+ */
 export function ClubSettingsForm({ club, onDone }: { club: Club; onDone: () => void }) {
   const { showSuccess, showError } = useSnackbar();
   const update = useUpdateClub(club.id);
@@ -90,6 +94,7 @@ export function ClubSettingsForm({ club, onDone }: { club: Club; onDone: () => v
         <Section title="Privacy Settings">
           <ClubPrivacySwitch checked={isPrivate} onChange={setIsPrivate} />
         </Section>
+        {club.canDelete && <ClubDangerZone club={club} />}
       </Stack>
       <DialogActions sx={{ px: 0, pt: 3 }}>
         <Button onClick={onDone} disabled={update.isPending}>

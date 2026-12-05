@@ -1,7 +1,7 @@
 import 'server-only';
 import { badRequest } from '@/lib/http';
 import { dimensionOf } from '@/lib/units';
-import { activityTypeDef } from '@/features/activities/vocabulary';
+import { activityTypeDef, normalizeActivityType } from '@/features/activities/vocabulary';
 import type { ActivityImport } from '@/features/activities/model';
 import { importActivities } from '@/features/activities/server/ops';
 import type { StravaImportParams, StravaImportResult } from '@/features/strava/model';
@@ -19,7 +19,10 @@ const toUnixSeconds = (day: string | undefined) =>
  */
 function measure(a: StravaActivity): { value: number; unit: string } {
   const type = a.sport_type ?? a.type;
-  if (dimensionOf(activityTypeDef(type).primaryUnit) === 'distance' && a.distance) {
+  if (
+    dimensionOf(activityTypeDef(normalizeActivityType(type)).primaryUnit) === 'distance' &&
+    a.distance
+  ) {
     return { value: a.distance, unit: 'meters' };
   }
   return { value: (a.moving_time ?? a.elapsed_time ?? 0) / 60, unit: 'minutes' };

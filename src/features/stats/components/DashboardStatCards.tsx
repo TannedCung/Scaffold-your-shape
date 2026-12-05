@@ -30,7 +30,7 @@ export function DashboardStatCards() {
             },
             {
               title: 'Distance',
-              value: formatDistance(stats.distanceKm * 1000),
+              value: formatDistance(stats.distanceMeters),
               subtitle: WINDOW_LABEL,
               icon: <RunIcon />,
               tone: 'mint',

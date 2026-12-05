@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { nextOffset } from '@/lib/queryClient';
 import * as api from '@/features/activities/client';
 import type {
@@ -17,16 +11,15 @@ import type {
   ReactionType,
 } from '@/features/activities/model';
 
-// Activity writes declare `domain: 'activities'`; views derived from activities elsewhere
-// (leaderboards, progress, stats) list 'activities' in their `meta.dependsOn`.
+// Reactions, comments and shares are the 'social' domain, so they refresh without refetching
+// activity lists. Activities, reactions and comments embed user summaries (profile).
 const activityKeys = {
-  all: ['activities'] as const,
   list: (query: ActivityListParams) => ['activities', 'list', query] as const,
   feed: (query: ActivityListParams) => ['activities', 'feed', query] as const,
-  socialAll: ['activities', 'social'] as const,
-  social: (ids: string[]) => ['activities', 'social', ids] as const,
-  comments: (id: string) => ['activities', 'comments', id] as const,
+  social: (ids: string[]) => ['social', 'summaries', ids] as const,
+  comments: (id: string) => ['social', 'comments', id] as const,
 };
+const embedsUsers = { dependsOn: ['profile'] } as const;
 
 /** One page of activities (the viewer's own, newest first). */
 export function useActivities(query: ActivityListParams = {}) {
@@ -34,6 +27,7 @@ export function useActivities(query: ActivityListParams = {}) {
     queryKey: activityKeys.list(query),
     queryFn: () => api.listActivities(query),
     placeholderData: keepPreviousData,
+    meta: embedsUsers,
   });
 }
 
@@ -45,6 +39,7 @@ export function useActivityFeed(query: Omit<ActivityListParams, 'offset'> = {}) 
     initialPageParam: 0,
     getNextPageParam: nextOffset,
     placeholderData: keepPreviousData,
+    meta: embedsUsers,
   });
 }
 
@@ -78,20 +73,14 @@ export function useSocialSummaries(activityIds: string[], enabled = true) {
     queryFn: () => api.getSocialSummaries(ids),
     enabled: enabled && ids.length > 0,
     placeholderData: keepPreviousData,
+    meta: embedsUsers,
   });
 }
 
-// Reactions, comments and shares only change social data, so they refresh just that.
-function useInvalidateSocial() {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: activityKeys.socialAll });
-}
-
 export function useToggleReaction(activityId: string) {
-  const invalidateSocial = useInvalidateSocial();
   return useMutation({
     mutationFn: (reactionType: ReactionType) => api.toggleReaction(activityId, reactionType),
-    onSuccess: invalidateSocial,
+    meta: { domain: 'social' },
   });
 }
 
@@ -100,26 +89,20 @@ export function useComments(activityId: string, enabled: boolean) {
     queryKey: activityKeys.comments(activityId),
     queryFn: () => api.listComments(activityId),
     enabled,
+    meta: embedsUsers,
   });
 }
 
 export function useAddComment(activityId: string) {
-  const queryClient = useQueryClient();
-  const invalidateSocial = useInvalidateSocial();
   return useMutation({
     mutationFn: (input: CommentInput) => api.addComment(activityId, input),
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: activityKeys.comments(activityId) }),
-        invalidateSocial(),
-      ]),
+    meta: { domain: 'social' },
   });
 }
 
 export function useShareActivity(activityId: string) {
-  const invalidateSocial = useInvalidateSocial();
   return useMutation({
     mutationFn: () => api.recordShare(activityId),
-    onSuccess: invalidateSocial,
+    meta: { domain: 'social' },
   });
 }

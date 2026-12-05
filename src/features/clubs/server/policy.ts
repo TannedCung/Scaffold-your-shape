@@ -19,9 +19,10 @@ import {
 //   join any club directly, private ones included: there is no approval flow.
 // - A private club's member list is visible to its members only; a public club's to everyone.
 //   Member emails are never exposed.
-// - The activity feed and leaderboard are visible to members only (public clubs too).
+// - The activity feed, leaderboard and point rates are visible to members (and the creator) only,
+//   public clubs too.
 // - The creator or a managing role (`CLUB_ROLES[role].manages`) manages the club (settings, roles,
-//   member removal, point rates); only the creator may delete it.
+//   member removal, editing point rates); only the creator may delete it.
 // - A club always keeps at least one member with a managing role.
 
 function canManage(club: ClubRecord, role: ClubRole | null, viewerId: string): boolean {
@@ -30,6 +31,14 @@ function canManage(club: ClubRecord, role: ClubRole | null, viewerId: string): b
 
 function canViewMembers(club: ClubRecord, role: ClubRole | null): boolean {
   return !club.isPrivate || role !== null;
+}
+
+function canViewRates(club: ClubRecord, role: ClubRole | null, viewerId: string): boolean {
+  return role !== null || club.creatorId === viewerId;
+}
+
+function canDelete(club: ClubRecord, viewerId: string): boolean {
+  return club.creatorId === viewerId;
 }
 
 /** The club DTO for `viewerId`, with the permission flags the UI uses. */
@@ -41,6 +50,8 @@ export function toClubView({ club, role, joinedAt }: ClubWithRole, viewerId: str
     joinedAt,
     canManage: canManage(club, role, viewerId),
     canViewMembers: canViewMembers(club, role),
+    canViewRates: canViewRates(club, role, viewerId),
+    canDelete: canDelete(club, viewerId),
   };
 }
 
@@ -62,6 +73,13 @@ export async function assertMember(clubId: string, viewerId: string): Promise<vo
   if (role === null) throw forbidden(CLUB_PERMISSION_MESSAGES.membersOnly);
 }
 
+/** Point-rate access; returns the viewer's club DTO for its `canManage` flag. */
+export async function assertCanViewRates(clubId: string, viewerId: string): Promise<Club> {
+  const club = toClubView(await loadClub(clubId, viewerId), viewerId);
+  if (!club.canViewRates) throw forbidden(CLUB_PERMISSION_MESSAGES.membersOnly);
+  return club;
+}
+
 export async function assertCanManage(clubId: string, viewerId: string): Promise<void> {
   const { club, role } = await loadClub(clubId, viewerId);
   if (!canManage(club, role, viewerId)) throw forbidden(CLUB_PERMISSION_MESSAGES.manage);
@@ -69,7 +87,7 @@ export async function assertCanManage(clubId: string, viewerId: string): Promise
 
 export async function assertCanDelete(clubId: string, viewerId: string): Promise<void> {
   const { club } = await loadClub(clubId, viewerId);
-  if (club.creatorId !== viewerId) throw forbidden(CLUB_PERMISSION_MESSAGES.delete);
+  if (!canDelete(club, viewerId)) throw forbidden(CLUB_PERMISSION_MESSAGES.delete);
 }
 
 /** A member may remove themselves (leave); a manager may remove anyone. */
@@ -83,15 +101,17 @@ export async function assertCanRemove(
 }
 
 /**
- * Throws if removing or demoting a member with `targetRole` would leave the club without a
- * manager. Call inside a transaction after locking the club row.
+ * Throws if changing a member's role from `from` to `to` (null = removed) would leave the club
+ * without a manager. Call inside a transaction after locking the club row.
  */
 export async function assertKeepsAManager(
   tx: Db,
   clubId: string,
-  targetRole: ClubRole,
+  from: ClubRole,
+  to: ClubRole | null,
 ): Promise<void> {
-  if (isManagerRole(targetRole) && (await countManagers(tx, clubId)) <= 1) {
+  const change = Number(isManagerRole(to)) - Number(isManagerRole(from));
+  if (change < 0 && (await countManagers(tx, clubId)) + change < 1) {
     throw badRequest(CLUB_PERMISSION_MESSAGES.keepManager);
   }
 }

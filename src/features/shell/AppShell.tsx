@@ -5,6 +5,7 @@ import { Box, Fab, Tooltip, useMediaQuery } from '@mui/material';
 import type { Theme } from '@mui/material/styles';
 import { Add as AddIcon } from '@mui/icons-material';
 import { useSession } from 'next-auth/react';
+import { useCurrentProfile } from '@/features/profile/hooks';
 import { CreateActivityDialog } from '@/features/activities/components/ActivityFormDialog';
 import AssistantChat from '@/features/assistant/components/AssistantChat';
 import Footer from '@/ui/shell/Footer';
@@ -17,12 +18,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
   const isDesktop = useMediaQuery((theme: Theme) => theme.breakpoints.up(DESKTOP_BREAKPOINT));
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [logActivityOpen, setLogActivityOpen] = useState(false);
-  const { data: session } = useSession();
-  const user: ShellUser | null = session?.user
+  const signedIn = useSession().status === 'authenticated';
+  // Name and avatar come from the editable profile, not the sign-in provider's copy in the session.
+  const { data: profile } = useCurrentProfile({ enabled: signedIn });
+  const user: ShellUser | null = signedIn
     ? {
-        name: session.user.name ?? null,
-        email: session.user.email ?? null,
-        image: session.user.image ?? null,
+        name: profile?.name ?? null,
+        email: profile?.email ?? null,
+        image: profile?.avatarUrl ?? null,
       }
     : null;
 

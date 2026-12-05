@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Box, LinearProgress, Stack, Typography } from '@mui/material';
 import { paths } from '@/config/site';
 import type { Challenge } from '@/features/challenges/model';
-import { formatScore } from '@/features/points/scoring';
+import { formatScore } from '@/features/points/components/format';
 import { timeLabel } from '@/features/challenges/components/format';
 
 /** Progress bars for the viewer's running challenges. */

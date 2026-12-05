@@ -58,25 +58,25 @@ export function ClubOverview({ club, onEdit }: { club: Club; onEdit: () => void 
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap' }}>
         <ClubMembershipButton club={club} />
         {club.canManage && (
-          <>
-            <Button
-              variant="outlined"
-              startIcon={<EditIcon />}
-              onClick={onEdit}
-              sx={{ fontWeight: 700, px: 4, py: 1.5 }}
-            >
-              Edit Club
-            </Button>
-            <Button
-              variant="outlined"
-              startIcon={<RatesIcon />}
-              component={Link}
-              href={paths.clubPointRates(club.id)}
-              sx={{ fontWeight: 700, px: 4, py: 1.5 }}
-            >
-              Point Rates
-            </Button>
-          </>
+          <Button
+            variant="outlined"
+            startIcon={<EditIcon />}
+            onClick={onEdit}
+            sx={{ fontWeight: 700, px: 4, py: 1.5 }}
+          >
+            Edit Club
+          </Button>
+        )}
+        {club.canViewRates && (
+          <Button
+            variant="outlined"
+            startIcon={<RatesIcon />}
+            component={Link}
+            href={paths.clubPointRates(club.id)}
+            sx={{ fontWeight: 700, px: 4, py: 1.5 }}
+          >
+            Point Rates
+          </Button>
         )}
       </Box>
     </>

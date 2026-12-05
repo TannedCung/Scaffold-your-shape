@@ -16,16 +16,11 @@ import {
 } from '@mui/material';
 import { Add as AddIcon, Search as SearchIcon, Sort as SortIcon } from '@mui/icons-material';
 import { DataState } from '@/ui/DataState';
-import {
-  ACTIVITY_TYPES,
-  ACTIVITY_TYPE_LIST,
-  ANY_ACTIVITY_TYPE,
-  parseActivityType,
-  type ActivityType,
-} from '@/features/activities/vocabulary';
+import type { ActivityType } from '@/features/activities/vocabulary';
 import { useActivityFeed } from '@/features/activities/hooks';
 import { ActivityList } from '@/features/activities/components/ActivityList';
 import { CreateActivityDialog } from '@/features/activities/components/ActivityFormDialog';
+import { ActivityTypeSelect } from '@/features/activities/components/ActivityTypeSelect';
 
 /** "My Activities": search, type filter, sort, paged list and the add-activity dialog. */
 export function ActivitiesView() {
@@ -73,21 +68,14 @@ export function ActivitiesView() {
               />
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
-              <TextField
-                select
+              <ActivityTypeSelect
                 fullWidth
                 size="small"
                 label="Activity Type"
-                value={type ?? ANY_ACTIVITY_TYPE}
-                onChange={(e) => setType(parseActivityType(e.target.value))}
-              >
-                <MenuItem value={ANY_ACTIVITY_TYPE}>All Types</MenuItem>
-                {ACTIVITY_TYPE_LIST.map((t) => (
-                  <MenuItem key={t} value={t}>
-                    {ACTIVITY_TYPES[t].label}
-                  </MenuItem>
-                ))}
-              </TextField>
+                allLabel="All Types"
+                value={type}
+                onChange={setType}
+              />
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
               <TextField

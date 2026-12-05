@@ -1,7 +1,8 @@
 import 'server-only';
 import { db, sql, transaction } from '@/lib/db';
-import { BUILT_IN_RATES, layerRates, type PointRate } from '@/features/points/scoring';
-import type { PointRateSettings, RateScope } from '@/features/points/model';
+import type { ActivityType } from '@/features/activities/vocabulary';
+import { BUILT_IN_RATES, layerRates } from '@/features/points/scoring';
+import type { PointRate, PointRateSettings, RateScope } from '@/features/points/model';
 
 // Rate precedence: a club's or challenge's overrides, then the global `activity_point_conversion`
 // table (operator overrides; no migration seeds it), then the vocabulary's built-in rates.
@@ -11,8 +12,9 @@ const SCOPE_TABLES: Record<RateScope, { table: string; column: string }> = {
   challenge: { table: 'challenge_activity_point_conversion', column: 'challenge_id' },
 };
 
+// activity_type and unit are stored canonical (validated on write; 20261205000600 for older rows).
 interface RateRow {
-  activity_type: string;
+  activity_type: ActivityType;
   unit: string;
   rate: number;
 }

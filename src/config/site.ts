@@ -78,7 +78,10 @@ export const LEGAL_LINKS = [
 
 export const FOOTER_LINKS = [{ label: 'Exercises', href: site.exercisesPath }, ...LEGAL_LINKS];
 
-/** Pages search engines may index (robots allow-list and sitemap). */
+/**
+ * Pages anyone may open; `proxy.ts` sends anonymous visitors of every other page to sign-in, so a
+ * new page is protected unless it is added here. Also the robots allow-list.
+ */
 export const PUBLIC_PAGES = [
   '/',
   site.signInPath,
@@ -86,6 +89,9 @@ export const PUBLIC_PAGES = [
   site.privacyPath,
   site.termsPath,
 ];
+
+/** Public pages whose sub-pages are public too. */
+const PUBLIC_SECTIONS = [site.exercisesPath];
 
 export const NAV_ITEMS: NavLink[] = [
   { label: 'Dashboard', href: paths.dashboard, icon: 'dashboard' },
@@ -96,25 +102,16 @@ export const NAV_ITEMS: NavLink[] = [
   { label: 'Exercises', href: paths.exercises, icon: 'exercises' },
 ];
 
-/**
- * Pages that need a session; `proxy.ts` redirects anonymous visitors to sign-in.
- * `/workouts/exercises` is a public library, so it is not listed.
- */
-export const PROTECTED_PREFIXES = [
-  paths.dashboard,
-  paths.clubs,
-  paths.challenges,
-  paths.profile,
-  paths.activities,
-] as const;
-
 /** True when `pathname` is `prefix` or below it (segment match, so `/club` does not match `/clubs`). */
 export function isUnderPath(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
-export function isProtectedPath(pathname: string): boolean {
-  return PROTECTED_PREFIXES.some((prefix) => isUnderPath(pathname, prefix));
+export function isPublicPath(pathname: string): boolean {
+  return (
+    PUBLIC_PAGES.includes(pathname) ||
+    PUBLIC_SECTIONS.some((section) => isUnderPath(pathname, section))
+  );
 }
 
 export function copyrightLine(): string {

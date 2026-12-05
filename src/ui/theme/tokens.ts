@@ -66,10 +66,6 @@ export const CARD_SHADOW_HOVER =
 export const OVERLAY_SHADOW =
   '0 4px 8px rgba(21,51,45,0.08), 0 24px 48px -16px rgba(21,51,45,0.28)';
 
-/**
- * Activity categories — earth tones, fixed order, never cycled.
- * Validated for CVD separation and ≥ 3:1 contrast on cream and white.
- */
 /** Leaderboard medals. */
 export const MEDAL = {
   gold: '#D4A72C',

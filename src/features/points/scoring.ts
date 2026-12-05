@@ -2,20 +2,19 @@
 import {
   ACTIVITY_TYPES,
   ACTIVITY_TYPE_LIST,
-  normalizeActivity,
   type ActivityType,
 } from '@/features/activities/vocabulary';
-import { convert, dimensionOf, parseUnit } from '@/lib/units';
-import { formatPoints, formatQuantity } from '@/ui/format';
+import { convert, dimensionOf } from '@/lib/units';
 
 export interface PointRate {
-  activityType: string;
+  activityType: ActivityType;
   unit: string;
   rate: number;
 }
 
+/** A stored activity: canonical type, value in `unit`. */
 interface Measured {
-  type: string;
+  type: ActivityType;
   value: number;
   unit: string;
 }
@@ -32,8 +31,7 @@ function builtInRates(type: ActivityType): PointRate[] {
 export const BUILT_IN_RATES: PointRate[] = ACTIVITY_TYPE_LIST.flatMap(builtInRates);
 
 /** A rate applies to every unit of its dimension, so rates with the same key replace each other. */
-export const rateKey = (r: PointRate) =>
-  `${r.activityType}:${dimensionOf(r.unit) ?? parseUnit(r.unit) ?? r.unit}`;
+export const rateKey = (r: PointRate) => `${r.activityType}:${dimensionOf(r.unit) ?? r.unit}`;
 
 /** `base` with each rate replaced by `over`'s rate of the same key, plus `over`'s other rates. */
 export function layerRates(over: PointRate[], base: PointRate[]): PointRate[] {
@@ -48,7 +46,7 @@ export function layerRates(over: PointRate[], base: PointRate[]): PointRate[] {
 
 function rateFrom(
   table: PointRate[],
-  type: string,
+  type: ActivityType,
   unit: string,
 ): { rate: number; unit: string } | null {
   const dimension = dimensionOf(unit);
@@ -56,27 +54,24 @@ function rateFrom(
   return match ? { rate: match.rate, unit: match.unit } : null;
 }
 
+/** Points are kept to 0.1, so what is shown is what ranks and completes challenges. */
+export const roundPoints = (points: number): number => Math.round(points * 10) / 10;
+
 /**
- * Points for one activity. Rate tables are tried in order (e.g. club overrides, then the global
- * table); the activity type's built-in rates are the last resort. A rate applies to any unit of the
- * same dimension, so 5000 m scores the same as 5 km.
+ * Points for one activity, rounded to 0.1. Rate tables are tried in order (e.g. club overrides,
+ * then the global table); the activity type's built-in rates are the last resort. A rate applies
+ * to any unit of the same dimension, so 5000 m scores the same as 5 km.
  */
-export function pointsFor(activity: Measured, rateTables: PointRate[][]): number {
-  const { type, value, unit } = normalizeActivity(activity);
+export function pointsFor({ type, value, unit }: Measured, rateTables: PointRate[][]): number {
   for (const table of [...rateTables, builtInRates(type)]) {
     const found = rateFrom(table, type, unit);
-    if (found) return (convert(value, unit, found.unit) ?? 0) * found.rate;
+    if (found) return roundPoints((convert(value, unit, found.unit) ?? 0) * found.rate);
   }
   return 0;
 }
 
 /** Unit a challenge uses to count points instead of a measured quantity. */
 export const POINTS_UNIT = 'points';
-
-/** A score in `unit`: "120 pts" for points, otherwise the measured quantity ("5.2 km"). */
-export function formatScore(value: number, unit: string): string {
-  return unit === POINTS_UNIT ? `${formatPoints(value)} pts` : formatQuantity(value, unit);
-}
 
 /**
  * How much one activity adds to a challenge counted in `unit`. Which activities count at all
@@ -88,6 +83,5 @@ export function progressFor(
   rateTables: PointRate[][],
 ): number {
   if (challenge.unit === POINTS_UNIT) return pointsFor(activity, rateTables);
-  const { value, unit } = normalizeActivity(activity);
-  return convert(value, unit, challenge.unit) ?? 0;
+  return convert(activity.value, activity.unit, challenge.unit) ?? 0;
 }

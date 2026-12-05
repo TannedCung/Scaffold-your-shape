@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { dimensionOf, parseUnit } from '@/lib/units';
+import { dimensionOf } from '@/lib/units';
 import {
   ACTIVITY_TYPE_LIST,
   ActivityTypeFilter,
@@ -7,9 +7,10 @@ import {
   type ActivityType,
 } from '@/features/activities/vocabulary';
 import { POINTS_UNIT } from '@/features/points/scoring';
-import type { LeaderboardEntry } from '@/features/points/model';
+import { ScoreUnitSchema, type LeaderboardEntry } from '@/features/points/model';
 import type { UserSummary } from '@/features/profile/model';
 import { ImageRef } from '@/features/uploads/model';
+import { DateTimeString } from '@/lib/schemas';
 
 // The enum lists below mirror the CHECK constraints on `challenges` (migrations
 // 20250629070422_enhance_challenges_schema and 20261205000500_challenge_status_not_null).
@@ -167,9 +168,6 @@ export interface JoinResult {
   participantCount: number;
 }
 
-const isDate = (s: string) => !Number.isNaN(Date.parse(s));
-const toIso = (s: string) => new Date(s).toISOString();
-
 /** Units a challenge on `activityType` can count in (any unit when null), plus points. */
 export function unitsForChallenge(activityType: ActivityType | null): string[] {
   const units = activityType
@@ -177,17 +175,6 @@ export function unitsForChallenge(activityType: ActivityType | null): string[] {
     : [...new Set(ACTIVITY_TYPE_LIST.flatMap((t) => unitsForActivityType(t)))];
   return [...units, POINTS_UNIT];
 }
-
-const unitField = z
-  .string()
-  .trim()
-  .min(1)
-  .transform((u, ctx) => {
-    if (u === POINTS_UNIT) return u;
-    const parsed = parseUnit(u);
-    if (!parsed) ctx.addIssue({ code: 'custom', message: `Unknown unit ${u}` });
-    return parsed ?? u;
-  });
 
 const wholeAbove0 = (what: string, max: number) => {
   const message = `${what} must be a whole number above 0`;
@@ -201,9 +188,9 @@ const fields = z.object({
   description: z.string().trim().min(1, 'Description is required').max(2000),
   activityType: ActivityTypeFilter,
   targetValue: wholeAbove0('Target', 1_000_000_000),
-  unit: unitField,
-  startDate: z.string().refine(isDate, 'Invalid date').transform(toIso),
-  endDate: z.string().refine(isDate, 'Invalid date').transform(toIso),
+  unit: ScoreUnitSchema,
+  startDate: DateTimeString,
+  endDate: DateTimeString,
   challengeType: ChallengeTypeSchema,
   difficultyLevel: DifficultyLevelSchema,
   rewardType: RewardTypeSchema,
@@ -290,13 +277,13 @@ export const ChallengeListQuery = z.object({
   type: ActivityTypeFilter,
   limit: z.coerce.number().int().min(1).max(MAX_CHALLENGE_PAGE).default(50),
 });
-export type ChallengeListQuery = Partial<Omit<z.output<typeof ChallengeListQuery>, 'type'>> & {
-  type?: z.input<typeof ActivityTypeFilter>;
-};
+export type ChallengeListQuery = Partial<z.output<typeof ChallengeListQuery>>;
+
+const CHALLENGE_FEED_PAGE_SIZE = 5;
 
 /** Query of GET /api/challenges/[id]/activities. */
 export const ChallengeActivitiesQuery = z.object({
-  limit: z.coerce.number().int().min(1).max(50).default(10),
+  limit: z.coerce.number().int().min(1).max(50).default(CHALLENGE_FEED_PAGE_SIZE),
   offset: z.coerce.number().int().min(0).default(0),
 });
 export type ChallengeActivitiesQuery = Partial<z.output<typeof ChallengeActivitiesQuery>>;

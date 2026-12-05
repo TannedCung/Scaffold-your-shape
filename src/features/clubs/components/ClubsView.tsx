@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useDeferredValue, useState, type ReactNode } from 'react';
 import {
   Box,
   Button,
@@ -18,7 +18,7 @@ import {
 import { Add as AddIcon, Search as SearchIcon } from '@mui/icons-material';
 import { Reveal } from '@/ui/motion';
 import { DataState } from '@/ui/DataState';
-import type { Club, ClubScope } from '@/features/clubs/model';
+import type { ClubScope } from '@/features/clubs/model';
 import { useClubs } from '@/features/clubs/hooks';
 import { ClubGrid } from '@/features/clubs/components/ClubGrid';
 import { CreateClubForm } from '@/features/clubs/components/CreateClubForm';
@@ -37,18 +37,14 @@ function EmptyState({ title, body, action }: { title: string; body: string; acti
   );
 }
 
-const matches = (club: Club, term: string) =>
-  !term || club.name.toLowerCase().includes(term) || club.description.toLowerCase().includes(term);
-
 /** Clubs page: Discover (every club) and My Clubs tabs, search, and the create dialog. */
 export function ClubsView() {
   const [scope, setScope] = useState<ClubScope>('all');
   const [search, setSearch] = useState('');
   const [creating, setCreating] = useState(false);
-  const clubs = useClubs(scope);
-  const term = search.trim().toLowerCase();
-  const searching = term !== '';
-  const filtered = { ...clubs, data: clubs.data?.filter((c) => matches(c, term)) };
+  const q = useDeferredValue(search.trim());
+  const clubs = useClubs(scope, q);
+  const searching = q !== '';
 
   return (
     <Container maxWidth="lg">
@@ -103,7 +99,7 @@ export function ClubsView() {
       />
 
       <DataState
-        query={filtered}
+        query={clubs}
         isEmpty={(items) => items.length === 0}
         empty={
           scope === 'all' ? (

@@ -15,27 +15,27 @@ import {
 } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { EmojiEvents as TrophyIcon } from '@mui/icons-material';
-import { POINTS_UNIT, formatScore } from '@/features/points/scoring';
+import { POINTS_UNIT } from '@/features/points/scoring';
+import { formatScore } from '@/features/points/components/format';
 import type { LeaderboardEntry } from '@/features/points/model';
 import { LeaderboardPodium, medalColor } from '@/features/points/components/LeaderboardPodium';
 import { formatRelative } from '@/ui/format';
 
 /**
  * Ranked participants: a podium for the top three and a list, with the viewer highlighted.
- * Pass `target` to show progress bars (challenges). Loading/error states belong to the caller (DataState).
+ * Entries with a `percent` (challenge standings) show progress bars. Loading/error states belong
+ * to the caller (DataState).
  */
 export function Leaderboard({
   entries,
   currentUserId,
   unit = POINTS_UNIT,
-  target,
   emptyMessage = 'No participants yet',
 }: {
-  entries: LeaderboardEntry[];
+  entries: (LeaderboardEntry & { percent?: number })[];
   currentUserId?: string;
   /** `points` or the measured unit the scores are in (e.g. a challenge's unit). */
   unit?: string;
-  target?: number;
   emptyMessage?: string;
 }) {
   const format = (score: number) => formatScore(score, unit);
@@ -61,7 +61,7 @@ export function Leaderboard({
           {entries.map((entry, i) => {
             const medal = medalColor(entry.rank);
             const isMe = entry.userId === currentUserId;
-            const progress = target ? Math.min((entry.score / target) * 100, 100) : null;
+            const progress = entry.percent ?? null;
             return (
               <Fragment key={entry.userId}>
                 <ListItem

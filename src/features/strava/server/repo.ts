@@ -1,6 +1,6 @@
 import 'server-only';
 import { db, isUniqueViolation, sql } from '@/lib/db';
-import { conflict } from '@/lib/http';
+import { StravaConnectFailure } from '@/features/strava/server/errors';
 
 /** A user's stored Strava link. The credentials live in the `strava_*` columns of `profiles`. */
 export interface StravaConnection {
@@ -37,7 +37,7 @@ export async function getConnection(userId: string): Promise<StravaConnection | 
 }
 
 /**
- * Stores (or, with null, clears) the user's Strava link. Throws `conflict()` if the athlete is
+ * Stores (or, with null, clears) the user's Strava link. Throws `StravaConnectFailure('already_linked')` if the athlete is
  * already linked to another profile (unique index from migration 20261205000300).
  */
 export async function setConnection(
@@ -58,7 +58,10 @@ export async function setConnection(
     )
     .catch((error: unknown) => {
       if (isUniqueViolation(error, 'profiles_strava_id_key')) {
-        throw conflict('This Strava account is already linked to another profile');
+        throw new StravaConnectFailure(
+          'already_linked',
+          'This Strava account is already linked to another profile',
+        );
       }
       throw error;
     });

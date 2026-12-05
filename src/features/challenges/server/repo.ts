@@ -1,17 +1,16 @@
 import 'server-only';
-import { db, sql, transaction, type Sql } from '@/lib/db';
-import { parseUnit } from '@/lib/units';
-import { parseActivityType, type ActivityType } from '@/features/activities/vocabulary';
-import { POINTS_UNIT } from '@/features/points/scoring';
-import type { ProfileRef } from '@/features/profile/server/summary';
+import { db, sql, transaction, type Sql, containsPattern } from '@/lib/db';
+import type { ActivityType } from '@/features/activities/vocabulary';
+import {
+  profileRefColumns,
+  profileRefFrom,
+  type ProfileRef,
+  type ProfileRefRow,
+} from '@/features/profile/server/summary';
 import { isClubMemberSql } from '@/features/clubs/server/repo';
 import {
   CHALLENGE_DEFAULTS,
   CLOSED_STATES,
-  ChallengeStateSchema,
-  ChallengeTypeSchema,
-  DifficultyLevelSchema,
-  RewardTypeSchema,
   type ChallengeState,
   type ChallengeType,
   type DifficultyLevel,
@@ -49,28 +48,29 @@ export interface ChallengeRecord {
   inClub: boolean;
 }
 
-interface ChallengeRow {
+// Stored values are canonical: activity_type/unit spellings were normalized by migration
+// 20261205000600 (unknown activity types → NULL) and the enum columns are NOT NULL with CHECKs.
+interface ChallengeRow extends Omit<ProfileRefRow, 'profile_id'> {
   id: string;
   title: string;
   description: string | null;
   background_image_url: string | null;
-  activity_type: string | null;
+  activity_type: ActivityType | null;
   target_value: number | null;
   unit: string | null;
   start_date: string;
   end_date: string;
-  status: string;
-  challenge_type: string;
-  difficulty_level: string;
-  reward_type: string;
+  status: ChallengeState;
+  challenge_type: ChallengeType;
+  difficulty_level: DifficultyLevel;
+  reward_type: RewardType;
   reward_value: number | null;
   max_participants: number | null;
   rules: string | null;
   is_public: boolean | null;
   featured: boolean | null;
-  creator_id: string | null;
-  creator_name: string | null;
-  creator_avatar: string | null;
+  /** Null when the creator has no profile (LEFT JOIN). */
+  profile_id: string | null;
   club_id: string | null;
   club_name: string | null;
   created_at: string;
@@ -84,7 +84,7 @@ const selectFor = (viewerId: string) => sql`
   SELECT c.id, c.title, c.description, c.background_image_url, c.activity_type, c.target_value,
          c.unit, c.start_date, c.end_date, c.status, c.challenge_type, c.difficulty_level,
          c.reward_type, c.reward_value, c.max_participants, c.rules, c.is_public, c.featured,
-         c.creator_id, p.name AS creator_name, p.avatar_url AS creator_avatar, c.club_id, cl.name AS club_name,
+         ${profileRefColumns('p')}, c.club_id, cl.name AS club_name,
          c.created_at, c.updated_at,
          (SELECT count(*) FROM challenge_participants cp WHERE cp.challenge_id = c.id)
            AS participant_count,
@@ -100,27 +100,21 @@ const toRecord = (r: ChallengeRow): ChallengeRecord => ({
   title: r.title,
   description: r.description ?? '',
   imageRef: r.background_image_url,
-  activityType: parseActivityType(r.activity_type),
+  activityType: r.activity_type,
   targetValue: r.target_value ?? 0,
-  unit: r.unit === POINTS_UNIT ? r.unit : (parseUnit(r.unit) ?? r.unit ?? ''),
+  unit: r.unit ?? '',
   startDate: r.start_date,
   endDate: r.end_date,
-  state: ChallengeStateSchema.catch(CHALLENGE_DEFAULTS.state).parse(r.status),
-  challengeType: ChallengeTypeSchema.catch(CHALLENGE_DEFAULTS.challengeType).parse(
-    r.challenge_type,
-  ),
-  difficultyLevel: DifficultyLevelSchema.catch(CHALLENGE_DEFAULTS.difficultyLevel).parse(
-    r.difficulty_level,
-  ),
-  rewardType: RewardTypeSchema.catch(CHALLENGE_DEFAULTS.rewardType).parse(r.reward_type),
+  state: r.status,
+  challengeType: r.challenge_type,
+  difficultyLevel: r.difficulty_level,
+  rewardType: r.reward_type,
   rewardValue: r.reward_value ?? CHALLENGE_DEFAULTS.rewardValue,
   maxParticipants: r.max_participants,
   rules: r.rules,
   isPublic: r.is_public ?? CHALLENGE_DEFAULTS.isPublic,
   featured: r.featured ?? false,
-  creator: r.creator_id
-    ? { id: r.creator_id, name: r.creator_name, avatar: r.creator_avatar }
-    : null,
+  creator: r.profile_id === null ? null : profileRefFrom({ ...r, profile_id: r.profile_id }),
   clubId: r.club_id,
   clubName: r.club_name,
   createdAt: r.created_at,
@@ -135,8 +129,6 @@ export async function findChallenge(viewerId: string, id: string): Promise<Chall
   return row ? toRecord(row) : null;
 }
 
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
-
 /**
  * Challenges matching an optional text search, soonest start first, narrowed to those the viewer
  * participates in (`joined`) or also created (`joinedOrCreated`). Visibility is the caller's job.
@@ -147,7 +139,7 @@ export async function queryChallenges(
 ): Promise<ChallengeRecord[]> {
   const where: Sql[] = [];
   if (q) {
-    const like = `%${escapeLike(q)}%`;
+    const like = containsPattern(q);
     where.push(sql`(c.title ILIKE ${like} OR c.description ILIKE ${like})`);
   }
   const joined = sql`EXISTS (

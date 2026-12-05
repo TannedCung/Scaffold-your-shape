@@ -2,7 +2,7 @@ import 'server-only';
 import { signUserToken, verifyUserToken } from '@/lib/auth';
 import { signInHref } from '@/config/site';
 import { env } from '@/lib/env';
-import { badRequest } from '@/lib/http';
+import { StravaConnectFailure } from '@/features/strava/server/errors';
 import { getConnection, setConnection } from '@/features/strava/server/repo';
 import {
   STRAVA_RETURN_PATH,
@@ -50,13 +50,31 @@ async function stateBelongsTo(state: string, userId: string): Promise<boolean> {
   return (await verifyUserToken(STATE_AUDIENCE, state)) === userId;
 }
 
-/** Completes the OAuth flow: verifies `state`, exchanges `code` and stores the connection. */
+async function exchangeConnectCode(code: string) {
+  try {
+    return await exchangeCode(code);
+  } catch (error) {
+    if (error instanceof StravaAuthError) {
+      throw new StravaConnectFailure('invalid_request', 'Strava rejected the code', {
+        cause: error,
+      });
+    }
+    throw error;
+  }
+}
+
+/**
+ * Completes the OAuth flow: verifies `state`, exchanges `code` and stores the connection.
+ * Failures the user can act on throw `StravaConnectFailure` with their reason.
+ */
 export async function connectStrava(
   userId: string,
   { code, state }: { code: string; state: string },
 ): Promise<void> {
-  if (!(await stateBelongsTo(state, userId))) throw badRequest('Invalid or expired OAuth state');
-  await setConnection(userId, await exchangeCode(code));
+  if (!(await stateBelongsTo(state, userId))) {
+    throw new StravaConnectFailure('invalid_request', 'Invalid or expired OAuth state');
+  }
+  await setConnection(userId, await exchangeConnectCode(code));
 }
 
 export async function disconnectStrava(userId: string): Promise<void> {

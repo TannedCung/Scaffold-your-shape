@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Box, Card, CardContent, Grid, Typography } from '@mui/material';
 import { alpha } from '@mui/material/styles';
 import { Notes as NotesIcon, Place as PlaceIcon } from '@mui/icons-material';
@@ -9,13 +10,20 @@ import { ActivityMetrics } from '@/features/activities/components/detail/Activit
 import { ActivityStats } from '@/features/activities/components/detail/ActivityStats';
 import { ActivitySegments } from '@/features/activities/components/detail/ActivitySegments';
 
-export function ActivityDetailView({ activity }: { activity: ActivityDetail }) {
+/** `heroChips` are extra chips for the banner, composed by the page (e.g. points). */
+export function ActivityDetailView({
+  activity,
+  heroChips,
+}: {
+  activity: ActivityDetail;
+  heroChips?: ReactNode;
+}) {
   const { color } = activityTypeDef(activity.type);
   const notes = activity.description || activity.notes;
 
   return (
     <Box sx={{ maxWidth: 1200, mx: 'auto', mt: 4, px: { xs: 1, sm: 0 } }}>
-      <ActivityHero activity={activity} />
+      <ActivityHero activity={activity} chips={heroChips} />
       <ActivityMetrics activity={activity} />
       <Grid container spacing={4}>
         {activity.mapPolyline && (

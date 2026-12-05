@@ -29,6 +29,8 @@ interface ActivityTypeDef {
   pointRates: Partial<Record<Unit, number>>;
   /** Strava `sport_type`/`type` values that map to this activity type. */
   strava: string[];
+  /** Other accepted spellings (the key and label are always accepted). */
+  aliases?: string[];
 }
 
 export const ACTIVITY_TYPES = {
@@ -39,6 +41,7 @@ export const ACTIVITY_TYPES = {
     primaryUnit: 'kilometers',
     pointRates: { kilometers: 10, minutes: 1 },
     strava: ['Run', 'TrailRun', 'VirtualRun', 'Track', 'Treadmill'],
+    aliases: ['running'],
   },
   walk: {
     label: 'Walk',
@@ -47,6 +50,7 @@ export const ACTIVITY_TYPES = {
     primaryUnit: 'kilometers',
     pointRates: { kilometers: 5, minutes: 0.5 },
     strava: ['Walk'],
+    aliases: ['walking'],
   },
   cycle: {
     label: 'Ride',
@@ -64,6 +68,7 @@ export const ACTIVITY_TYPES = {
       'Handcycle',
       'Wheelchair',
     ],
+    aliases: ['bike', 'cycling'],
   },
   hike: {
     label: 'Hike',
@@ -72,6 +77,7 @@ export const ACTIVITY_TYPES = {
     primaryUnit: 'kilometers',
     pointRates: { kilometers: 8, minutes: 0.8 },
     strava: ['Hike'],
+    aliases: ['hiking'],
   },
   swim: {
     label: 'Swim',
@@ -80,6 +86,7 @@ export const ACTIVITY_TYPES = {
     primaryUnit: 'meters',
     pointRates: { meters: 0.02, minutes: 2 },
     strava: ['Swim', 'OpenWaterSwim'],
+    aliases: ['swimming'],
   },
   workout: {
     label: 'Workout',
@@ -224,78 +231,54 @@ export type ActivityType = keyof typeof ACTIVITY_TYPES;
 /** Types in display order. */
 export const ACTIVITY_TYPE_LIST = Object.keys(ACTIVITY_TYPES) as ActivityType[];
 
-/** Activity type a challenge or leaderboard uses to mean "any type". */
-export const ANY_ACTIVITY_TYPE = 'overall';
-
 const FALLBACK_TYPE: ActivityType = 'workout';
 
 const BY_NAME: Record<string, ActivityType> = Object.fromEntries(
   (Object.entries(ACTIVITY_TYPES) as [ActivityType, ActivityTypeDef][]).flatMap(([type, def]) => [
     [type, type],
     [def.label.toLowerCase(), type],
-    ...def.strava.map((s) => [s.toLowerCase(), type]),
+    ...[...def.strava, ...(def.aliases ?? [])].map((s) => [s.toLowerCase(), type]),
   ]),
 );
-Object.assign(BY_NAME, {
-  bike: 'cycle',
-  ride: 'cycle',
-  cycling: 'cycle',
-  running: 'run',
-  walking: 'walk',
-  swimming: 'swim',
-  hiking: 'hike',
-});
 
 export function isActivityType(value: string): value is ActivityType {
   return Object.hasOwn(ACTIVITY_TYPES, value);
 }
 
 /** Type for a recognised spelling, including Strava sport types ("TrailRun" → "run"); null otherwise. */
-export function parseActivityType(raw: string | null | undefined): ActivityType | null {
-  if (!raw) return null;
+function parseActivityType(raw: string): ActivityType | null {
   return BY_NAME[raw.trim().toLowerCase()] ?? null;
 }
 
-/** Any accepted spelling of an activity type → the type; unknown spellings are a validation issue. */
-export const ActivityTypeSchema = z.string().transform((raw, ctx): ActivityType => {
+function toActivityType(raw: string, ctx: z.RefinementCtx): ActivityType {
   const type = parseActivityType(raw);
   if (!type) {
     ctx.addIssue({ code: 'custom', message: `Unknown activity type '${raw}'` });
     return z.NEVER;
   }
   return type;
-});
+}
 
-/** A filter on activity type: absent, empty or `ANY_ACTIVITY_TYPE` mean "all types" (null). */
+/** Any accepted spelling of an activity type → the type; unknown spellings are a validation issue. */
+export const ActivityTypeSchema = z.string().transform(toActivityType);
+
+/** A filter on activity type: absent or empty means "all types" (null). */
 export const ActivityTypeFilter = z
   .string()
   .nullish()
-  .transform((raw, ctx): ActivityType | null => {
-    if (!raw || raw === ANY_ACTIVITY_TYPE) return null;
-    const type = parseActivityType(raw);
-    if (!type) {
-      ctx.addIssue({ code: 'custom', message: `Unknown activity type '${raw}'` });
-      return z.NEVER;
-    }
-    return type;
-  });
+  .transform((raw, ctx): ActivityType | null => (raw ? toActivityType(raw, ctx) : null));
 
-/** Like `parseActivityType`, but unrecognised spellings fall back to "workout" (imports, old rows). */
-export function normalizeActivityType(raw: string | null | undefined): ActivityType {
+/** Like `parseActivityType`, but unrecognised spellings fall back to "workout" (imports). */
+export function normalizeActivityType(raw: string): ActivityType {
   return parseActivityType(raw) ?? FALLBACK_TYPE;
 }
 
-/** Every lowercase spelling that normalizes to `type`, for matching rows stored before normalization. */
-export function activityTypeAliases(type: ActivityType): string[] {
-  return Object.entries(BY_NAME).flatMap(([name, t]) => (t === type ? [name] : []));
-}
-
-export function activityTypeDef(type: string): ActivityTypeDef {
-  return ACTIVITY_TYPES[normalizeActivityType(type)];
+export function activityTypeDef(type: ActivityType): ActivityTypeDef {
+  return ACTIVITY_TYPES[type];
 }
 
 /** Units a user can enter for a type: every unit sharing a dimension with one of its point rates. */
-export function unitsForActivityType(type: string): Unit[] {
+export function unitsForActivityType(type: ActivityType): Unit[] {
   const def = activityTypeDef(type);
   const dimensions = new Set(
     [def.primaryUnit, ...(Object.keys(def.pointRates) as Unit[])].map((u) => dimensionOf(u)),

@@ -1,21 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Button,
-  CircularProgress,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Tooltip,
-  Typography,
-} from '@mui/material';
+import { Button, CircularProgress, IconButton, Tooltip } from '@mui/material';
 import { ExitToApp as LeaveIcon, PersonAdd as JoinIcon } from '@mui/icons-material';
 import { useSnackbar } from '@/ui/Snackbar';
 import type { Club } from '@/features/clubs/model';
 import { useJoinClub, useLeaveClub } from '@/features/clubs/hooks';
+import { ClubConfirmDialog } from '@/features/clubs/components/ClubConfirmDialog';
 
 /** Join, or leave after confirming. `compact` renders an icon button (cards). */
 export function ClubMembershipButton({ club, compact = false }: { club: Club; compact?: boolean }) {
@@ -72,20 +63,15 @@ export function ClubMembershipButton({ club, compact = false }: { club: Club; co
           {label}
         </Button>
       )}
-      <Dialog open={confirming} onClose={() => setConfirming(false)}>
-        <DialogTitle>Leave Club</DialogTitle>
-        <DialogContent>
-          <Typography>Are you sure you want to leave {club.name}?</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirming(false)} disabled={pending}>
-            Cancel
-          </Button>
-          <Button onClick={onLeave} color="error" variant="contained" disabled={pending}>
-            Leave
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ClubConfirmDialog
+        open={confirming}
+        title="Leave Club"
+        body={`Are you sure you want to leave ${club.name}?`}
+        confirmLabel="Leave"
+        pending={pending}
+        onConfirm={onLeave}
+        onClose={() => setConfirming(false)}
+      />
     </>
   );
 }

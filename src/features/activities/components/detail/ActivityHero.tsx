@@ -1,14 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
 import { Avatar, Box, Chip, IconButton, Typography } from '@mui/material';
 import { alpha, type Theme } from '@mui/material/styles';
-import { ArrowBack as BackIcon, EmojiEvents as TrophyIcon } from '@mui/icons-material';
+import { ArrowBack as BackIcon } from '@mui/icons-material';
 import { STRAVA_ORANGE } from '@/ui/theme/tokens';
 import { activityTypeDef } from '@/features/activities/vocabulary';
-import type { ActivityDetail } from '@/features/activities/model';
+import type { Activity } from '@/features/activities/model';
 import { ActivityIcon, activityImage } from '@/features/activities/components/ActivityIcon';
-import { formatDate, formatNumber, formatPoints } from '@/ui/format';
+import { formatDate, formatNumber } from '@/ui/format';
 import { unitLabel } from '@/lib/units';
 
 const glass = (t: Theme) => ({
@@ -19,8 +20,8 @@ const glass = (t: Theme) => ({
   fontWeight: 700,
 });
 
-/** Colour banner with the activity's icon, name, type, source, points and primary value. */
-export function ActivityHero({ activity }: { activity: ActivityDetail }) {
+/** Colour banner with the activity's icon, name, type, source, extra chips and primary value. */
+export function ActivityHero({ activity, chips }: { activity: Activity; chips?: ReactNode }) {
   const router = useRouter();
   const { label, color } = activityTypeDef(activity.type);
   return (
@@ -67,13 +68,7 @@ export function ActivityHero({ activity }: { activity: ActivityDetail }) {
               })}
             />
           )}
-          {activity.points > 0 && (
-            <Chip
-              icon={<TrophyIcon sx={{ '&&': { color: 'common.white' } }} />}
-              label={`${formatPoints(activity.points)} pts`}
-              sx={(t) => ({ ...glass(t), bgcolor: 'warning.main' })}
-            />
-          )}
+          {chips}
         </Box>
         <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 1 }}>
           <Typography variant="h1" sx={{ fontWeight: 900, lineHeight: 1 }}>

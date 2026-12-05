@@ -9,7 +9,6 @@ import {
   Container,
   Grid,
   InputAdornment,
-  MenuItem,
   Stack,
   Tab,
   Tabs,
@@ -22,12 +21,8 @@ import {
   Search as SearchIcon,
 } from '@mui/icons-material';
 import { DataState } from '@/ui/DataState';
-import {
-  ACTIVITY_TYPES,
-  ACTIVITY_TYPE_LIST,
-  ANY_ACTIVITY_TYPE,
-  type ActivityType,
-} from '@/features/activities/vocabulary';
+import type { ActivityType } from '@/features/activities/vocabulary';
+import { ActivityTypeSelect } from '@/features/activities/components/ActivityTypeSelect';
 import { CHALLENGE_SCOPES, type Challenge, type ChallengeScope } from '@/features/challenges/model';
 import { useChallenges } from '@/features/challenges/hooks';
 import { ChallengeCard } from '@/features/challenges/components/ChallengeCard';
@@ -76,7 +71,7 @@ function NoChallenges({ onCreate }: { onCreate: () => void }) {
 export function ChallengesView() {
   const [scope, setScope] = useState<ListTab>('discover');
   const [search, setSearch] = useState('');
-  const [type, setType] = useState<ActivityType | typeof ANY_ACTIVITY_TYPE>(ANY_ACTIVITY_TYPE);
+  const [type, setType] = useState<ActivityType | null>(null);
   const [creating, setCreating] = useState(false);
   const q = useDeferredValue(search.trim());
   const challenges = useChallenges({ scope, q: q || undefined, type });
@@ -123,20 +118,13 @@ export function ChallengesView() {
             },
           }}
         />
-        <TextField
-          select
+        <ActivityTypeSelect
           label="Activity type"
           value={type}
-          onChange={(e) => setType(e.target.value as ActivityType | typeof ANY_ACTIVITY_TYPE)}
+          onChange={setType}
+          allLabel="All activities"
           sx={{ minWidth: { md: 220 } }}
-        >
-          <MenuItem value={ANY_ACTIVITY_TYPE}>All activities</MenuItem>
-          {ACTIVITY_TYPE_LIST.map((t) => (
-            <MenuItem key={t} value={t}>
-              {ACTIVITY_TYPES[t].label}
-            </MenuItem>
-          ))}
-        </TextField>
+        />
       </Stack>
 
       <DataState

@@ -9,6 +9,7 @@ import {
 } from '@mui/icons-material';
 import { formatDistance, formatNumber } from '@/ui/format';
 import type { ProfileStats } from '@/features/stats/model';
+import { CLUB_ROLE_LIST, CLUB_ROLES } from '@/features/clubs/model';
 import { ChallengeProgressList } from '@/features/challenges/components/ChallengeProgressList';
 
 function Section({
@@ -35,8 +36,10 @@ function Section({
   );
 }
 
-function Rows({ rows }: { rows: { label: string; value: string; color: string }[] }) {
-  return rows.map((row) => (
+const ROW_COLORS = ['primary.main', 'secondary.main', 'success.main', 'warning.main'];
+
+function Rows({ rows }: { rows: { label: string; value: string }[] }) {
+  return rows.map((row, i) => (
     <Box
       key={row.label}
       sx={{
@@ -48,7 +51,10 @@ function Rows({ rows }: { rows: { label: string; value: string; color: string }[
       }}
     >
       <Typography sx={{ fontWeight: 500 }}>{row.label}</Typography>
-      <Typography variant="h6" sx={{ fontWeight: 'bold', color: row.color }}>
+      <Typography
+        variant="h6"
+        sx={{ fontWeight: 'bold', color: ROW_COLORS[i % ROW_COLORS.length] }}
+      >
         {row.value}
       </Typography>
     </Box>
@@ -57,61 +63,33 @@ function Rows({ rows }: { rows: { label: string; value: string; color: string }[
 
 /** Activity, club and challenge summary tables. */
 export function StatsOverview({ stats }: { stats: ProfileStats }) {
-  const km = (value: number) => formatDistance(value * 1000);
   return (
     <Box sx={{ display: 'grid', gap: 4 }}>
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 4 }}>
         <Section icon={<WorkoutIcon />} title="Activities Statistics">
           <Rows
             rows={[
-              {
-                label: 'Total Activities',
-                value: formatNumber(stats.totalActivities),
-                color: 'primary.main',
-              },
-              {
-                label: 'Total Distance',
-                value: km(stats.totalDistanceKm),
-                color: 'secondary.main',
-              },
+              { label: 'Total Activities', value: formatNumber(stats.totalActivities) },
+              { label: 'Total Distance', value: formatDistance(stats.totalDistanceMeters) },
               {
                 label: 'Average Distance',
-                value: km(
-                  stats.totalActivities > 0 ? stats.totalDistanceKm / stats.totalActivities : 0,
+                value: formatDistance(
+                  stats.totalActivities > 0 ? stats.totalDistanceMeters / stats.totalActivities : 0,
                 ),
-                color: 'success.main',
               },
-              {
-                label: 'Challenges Joined',
-                value: formatNumber(stats.totalChallenges),
-                color: 'warning.main',
-              },
+              { label: 'Challenges Joined', value: formatNumber(stats.totalChallenges) },
             ]}
           />
         </Section>
         <Section icon={<ClubsIcon />} title="Clubs Joined">
           <Rows
             rows={[
-              {
-                label: 'Total Clubs',
-                value: formatNumber(stats.clubs.total),
-                color: 'primary.main',
-              },
-              {
-                label: 'Admin Roles',
-                value: formatNumber(stats.clubs.admins),
-                color: 'secondary.main',
-              },
-              {
-                label: 'Member Roles',
-                value: formatNumber(stats.clubs.members),
-                color: 'success.main',
-              },
-              {
-                label: 'Total Network Size',
-                value: formatNumber(stats.clubs.networkSize),
-                color: 'warning.main',
-              },
+              { label: 'Total Clubs', value: formatNumber(stats.clubs.total) },
+              ...CLUB_ROLE_LIST.map((role) => ({
+                label: `${CLUB_ROLES[role].label} Roles`,
+                value: formatNumber(stats.clubs.byRole[role]),
+              })),
+              { label: 'Total Network Size', value: formatNumber(stats.clubs.networkSize) },
             ]}
           />
         </Section>

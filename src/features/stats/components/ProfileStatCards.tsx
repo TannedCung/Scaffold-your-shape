@@ -23,7 +23,7 @@ export function ProfileStatCards({ stats }: { stats: ProfileStats }) {
         },
         {
           title: 'Distance',
-          value: formatDistance(stats.totalDistanceKm * 1000),
+          value: formatDistance(stats.totalDistanceMeters),
           subtitle: 'All time',
           icon: <RunIcon />,
           tone: 'mint',

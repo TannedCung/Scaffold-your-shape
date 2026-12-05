@@ -25,16 +25,14 @@ function completion(score: number, target: number): Omit<ChallengeProgress, 'val
   return { percent: Math.min(100, (score / target) * 100), completed: score >= target };
 }
 
-/** Ranks `userIds` (normally all participants) by progress, as seen by `viewerId`. */
+/** Ranks `userIds` (normally all participants) by progress. */
 export async function challengeStandings(
-  viewerId: string,
   c: ChallengeRecord,
   userIds: string[],
 ): Promise<ChallengeStanding[]> {
   if (userIds.length === 0) return [];
   const rateTables = c.unit === POINTS_UNIT ? await getRateTables({ challengeId: c.id }) : [];
   const entries = await rankParticipants({
-    viewerId,
     userIds,
     ...countingFilter(c),
     score: (activity) => progressFor(c, activity, rateTables),
@@ -48,6 +46,6 @@ export async function viewerProgress(
   c: ChallengeRecord,
 ): Promise<ChallengeProgress | null> {
   if (!c.isParticipant) return null;
-  const [mine] = await challengeStandings(viewerId, c, [viewerId]);
+  const [mine] = await challengeStandings(c, [viewerId]);
   return mine ? { value: mine.score, percent: mine.percent, completed: mine.completed } : null;
 }

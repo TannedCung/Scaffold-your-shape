@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import { DashboardStatCards } from '@/features/stats/components/DashboardStatCards';
-import { RecentActivitiesCard } from '@/features/dashboard/components/RecentActivitiesCard';
-import { UpcomingChallengesCard } from '@/features/dashboard/components/UpcomingChallengesCard';
+import { RecentActivitiesCard } from '@/features/pages/components/RecentActivitiesCard';
+import { UpcomingChallengesCard } from '@/features/pages/components/UpcomingChallengesCard';
 
 /** Dashboard body: headline stats, recent activities and upcoming challenges. */
 export function DashboardView() {

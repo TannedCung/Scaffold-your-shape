@@ -40,14 +40,16 @@ import {
   assertCanManage,
   assertCanRemove,
   assertCanViewMembers,
+  assertCanViewRates,
   assertKeepsAManager,
   assertMember,
   loadClub,
   toClubView,
 } from '@/features/clubs/server/policy';
 
-export async function listClubs(viewerId: string, scope: ClubScope): Promise<Club[]> {
-  const clubs = await queryClubs(viewerId, scope === 'mine');
+/** Every club, or the viewer's (`mine`), optionally matching `q` in name or description. */
+export async function listClubs(viewerId: string, scope: ClubScope, q?: string): Promise<Club[]> {
+  const clubs = await queryClubs(viewerId, { mineOnly: scope === 'mine', q });
   return clubs.map((c) => toClubView(c, viewerId));
 }
 
@@ -104,7 +106,7 @@ export async function removeMember(
         ? badRequest('Not a member of this club')
         : notFound('Member not found');
     }
-    await assertKeepsAManager(tx, clubId, role);
+    await assertKeepsAManager(tx, clubId, role, null);
     await deleteMember(tx, clubId, targetId);
   });
 }
@@ -121,7 +123,7 @@ export async function setMemberRole(
     const current = await findRole(tx, clubId, targetId);
     if (!current) throw notFound('Member not found');
     if (current === role) return;
-    await assertKeepsAManager(tx, clubId, current);
+    await assertKeepsAManager(tx, clubId, current, role);
     await updateMemberRole(tx, clubId, targetId, role);
   });
   const member = await findMember(clubId, targetId);
@@ -157,7 +159,6 @@ export async function getClubLeaderboard(
   await assertMember(clubId, viewerId);
   const [userIds, rateTables] = await Promise.all([memberIds(clubId), getRateTables({ clubId })]);
   return rankParticipants({
-    viewerId,
     userIds,
     type: activityType,
     score: (a) => pointsFor(a, rateTables),
@@ -168,8 +169,7 @@ export async function getClubPointRates(
   viewerId: string,
   clubId: string,
 ): Promise<PointRateSettings> {
-  await assertCanViewMembers(clubId, viewerId);
-  const { canManage } = await getClub(viewerId, clubId);
+  const { canManage } = await assertCanViewRates(clubId, viewerId);
   return getPointRateSettings('club', clubId, canManage);
 }
 

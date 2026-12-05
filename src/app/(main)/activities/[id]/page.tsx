@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { getSessionUser } from '@/lib/auth';
 import { getActivity } from '@/features/activities/server/ops';
 import { ActivityDetailView } from '@/features/activities/components/detail/ActivityDetailView';
+import { globalPointsFor } from '@/features/points/server/activityPoints';
+import { PointsChip } from '@/features/points/components/PointsChip';
 import { paths, signInHref } from '@/config/site';
 
 export const metadata: Metadata = {
@@ -18,5 +20,6 @@ export default async function ActivityDetailPage({ params }: { params: Promise<{
   if (!z.guid().safeParse(id).success) notFound();
   const activity = await getActivity(user.id, id);
   if (!activity) notFound();
-  return <ActivityDetailView activity={activity} />;
+  const points = await globalPointsFor(activity);
+  return <ActivityDetailView activity={activity} heroChips={<PointsChip points={points} />} />;
 }

@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { HttpError, route } from '@/lib/http';
+import { route } from '@/lib/http';
 import type { StravaConnectError } from '@/features/strava/model';
+import { StravaConnectFailure } from '@/features/strava/server/errors';
 import { connectResultUrl, connectStrava, signInUrl } from '@/features/strava/server/oauth';
 
 const CallbackQuery = z.object({
@@ -11,11 +12,6 @@ const CallbackQuery = z.object({
 });
 
 const back = (error?: StravaConnectError) => NextResponse.redirect(connectResultUrl(error));
-
-const REASON_BY_STATUS: Partial<Record<number, StravaConnectError>> = {
-  400: 'invalid_request',
-  409: 'already_linked',
-};
 
 // Strava redirects the browser here; every outcome is a redirect, never JSON.
 export const GET = route({ auth: 'optional', query: CallbackQuery }, async ({ user, query }) => {
@@ -27,6 +23,6 @@ export const GET = route({ auth: 'optional', query: CallbackQuery }, async ({ us
     return back();
   } catch (error) {
     console.error('Strava connect failed:', error);
-    return back((error instanceof HttpError && REASON_BY_STATUS[error.status]) || 'failed');
+    return back(error instanceof StravaConnectFailure ? error.reason : 'failed');
   }
 });

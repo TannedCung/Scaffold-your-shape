@@ -1,7 +1,7 @@
 import { z } from 'zod';
-import { parseUnit } from '@/lib/units';
+import { parseUnit, type Unit } from '@/lib/units';
 import { ActivityTypeSchema } from '@/features/activities/vocabulary';
-import type { PointRate } from '@/features/points/scoring';
+import { POINTS_UNIT, type PointRate } from '@/features/points/scoring';
 
 export type { PointRate } from '@/features/points/scoring';
 
@@ -30,13 +30,27 @@ export interface PointRateSettings {
   canEdit: boolean;
 }
 
+function toUnit(raw: string, ctx: z.RefinementCtx): Unit {
+  const unit = parseUnit(raw);
+  if (!unit) {
+    ctx.addIssue({ code: 'custom', message: `Unknown unit ${raw}` });
+    return z.NEVER;
+  }
+  return unit;
+}
+
+/** What a score is counted in: `points`, or any spelling of a measured unit ("km" → "kilometers"). */
+export const ScoreUnitSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .transform((raw, ctx): Unit | typeof POINTS_UNIT =>
+    raw.toLowerCase() === POINTS_UNIT ? POINTS_UNIT : toUnit(raw, ctx),
+  );
+
 const PointRateInput = z.object({
   activityType: ActivityTypeSchema,
-  unit: z.string().transform((u, ctx) => {
-    const parsed = parseUnit(u);
-    if (!parsed) ctx.addIssue({ code: 'custom', message: `Unknown unit ${u}` });
-    return parsed ?? u;
-  }),
+  unit: z.string().trim().min(1).transform(toUnit),
   rate: z.number().finite().min(0).max(100_000),
 });
 

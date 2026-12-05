@@ -13,9 +13,9 @@ import {
   TextField,
 } from '@mui/material';
 import { unitLabel } from '@/lib/units';
-import { ACTIVITY_TYPES, isActivityType } from '@/features/activities/vocabulary';
-import { layerRates, rateKey, type PointRate } from '@/features/points/scoring';
-import type { PointRateSettings } from '@/features/points/model';
+import { ACTIVITY_TYPES } from '@/features/activities/vocabulary';
+import { layerRates, rateKey } from '@/features/points/scoring';
+import type { PointRate, PointRateSettings } from '@/features/points/model';
 
 /**
  * Points-per-unit table for a club or challenge: the effective defaults with the scope's
@@ -53,11 +53,7 @@ export function PointRatesEditor({
             const error = row.text === '' || !(Number(row.text) >= 0);
             return (
               <TableRow key={`${row.activityType}:${row.unit}`}>
-                <TableCell>
-                  {isActivityType(row.activityType)
-                    ? ACTIVITY_TYPES[row.activityType].label
-                    : row.activityType}
-                </TableCell>
+                <TableCell>{ACTIVITY_TYPES[row.activityType].label}</TableCell>
                 <TableCell>{unitLabel(row.unit)}</TableCell>
                 <TableCell>
                   <TextField

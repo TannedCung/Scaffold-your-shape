@@ -40,10 +40,10 @@ src/features/<domain>/
   components/                the domain's UI
 src/lib/                     infrastructure: db, http (route wrapper), auth, env, fetcher, units, query client
 src/ui/                      domain-free UI: shell, theme + tokens, DataState, format, motion, Snackbar
-src/config/site.ts           app facts, navigation, protected routes
+src/config/site.ts           app facts, navigation, public pages
 ```
 
-Domains: `activities` (incl. social + `vocabulary.ts`, the single activity-type table), `points` (scoring, rates, leaderboards), `clubs`, `challenges`, `profile`, `strava`, `stats`, `dashboard`, `exercises`, `uploads`, `assistant`, `mcp`, `landing`, `shell`.
+Domains: `activities` (incl. social + `vocabulary.ts`, the single activity-type table), `points` (scoring, rates, leaderboards), `clubs`, `challenges`, `profile`, `strava`, `stats`, `exercises`, `uploads`, `assistant`, `mcp`, `landing`, `shell`, and `pages` (composes several domains into the dashboard and profile pages; nothing imports it).
 
 - Dependency direction: `app` → `features` → `lib`/`ui`. `lib` and `ui` never import features. Features may import another feature's `model`, `client`, `hooks`, `components` and (server code only) `server/*`; no cycles.
 - Derived data is computed, not stored: leaderboards and challenge progress are calculated from activities × point rates on read (`features/points`), so writes have no side effects to remember.
@@ -55,6 +55,7 @@ Domains: `activities` (incl. social + `vocabulary.ts`, the single activity-type 
 ### Security (non-negotiable)
 
 - **Every API route uses `route()` from `@/lib/http`** with `auth: 'user'` (401 without a session) — or `auth: 'public'` with a one-line comment saying why.
+- **Every page needs a session** (`src/proxy.ts`) unless it is listed in `PUBLIC_PAGES` in `config/site.ts`.
 - **Authorize, don't just authenticate.** Permission rules live in the domain's `server/policy.ts`; routes and MCP tools call them. The acting user comes from `user.id` (session or assistant token), never from the request body/query.
 - Validate params, query and body with the zod schemas in the domain's `model.ts` (allow-list fields; never spread a body into SQL). Bound uploads (size, type) and pagination (`limit` caps).
 - Secrets live only in env vars, read through `src/lib/env.ts` (the only `process.env` reader for server config). Anything prefixed `NEXT_PUBLIC_` ships to the browser — never put a secret there. Add every new variable to `env.ts` and `.env.example`.

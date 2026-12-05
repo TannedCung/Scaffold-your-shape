@@ -2,13 +2,8 @@
 
 import { FormControlLabel, MenuItem, Stack, Switch, TextField } from '@mui/material';
 import { unitLabel } from '@/lib/units';
-import {
-  ACTIVITY_TYPES,
-  ACTIVITY_TYPE_LIST,
-  ANY_ACTIVITY_TYPE,
-  ActivityTypeFilter,
-  type ActivityType,
-} from '@/features/activities/vocabulary';
+import { ACTIVITY_TYPES, type ActivityType } from '@/features/activities/vocabulary';
+import { ActivityTypeSelect } from '@/features/activities/components/ActivityTypeSelect';
 import { POINTS_UNIT } from '@/features/points/scoring';
 import {
   CHALLENGE_STATUS_LABELS,
@@ -81,20 +76,13 @@ export function ChallengeFormFields({
         onChange={(image, imagePreview) => onChange({ ...values, image, imagePreview })}
       />
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-        <TextField
-          select
+        <ActivityTypeSelect
           label="Activity type"
-          value={values.activityType ?? ANY_ACTIVITY_TYPE}
-          onChange={(e) => changeType(ActivityTypeFilter.parse(e.target.value))}
+          value={values.activityType}
+          onChange={changeType}
+          allLabel="Any activity"
           fullWidth
-        >
-          <MenuItem value={ANY_ACTIVITY_TYPE}>Any activity</MenuItem>
-          {ACTIVITY_TYPE_LIST.map((t) => (
-            <MenuItem key={t} value={t}>
-              {ACTIVITY_TYPES[t].label}
-            </MenuItem>
-          ))}
-        </TextField>
+        />
         <TextField
           label="Target"
           type="number"

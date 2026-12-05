@@ -10,6 +10,7 @@ Conventions:
 - Every user reference (`user_id`, `creator_id`) is `text` and points at `profiles.id`.
 - Timestamps are `timestamptz`; `created_at`/`updated_at` default to `now()`.
 - Row Level Security is **not** used (disabled or never enabled). Authorization happens in each domain's `server/policy.ts`.
+- Activity types and units are stored in their canonical spelling (keys of `features/activities/vocabulary.ts` and `lib/units.ts`): `activities.type`/`unit` (with `value` in the type's primary unit when convertible), the three point-rate tables' `activity_type`/`unit`, and `challenges.activity_type` (NULL = any type) / `unit` (a unit key or `points`). The app normalizes on write; `20261205000600` normalized older rows, so reads compare and use stored values as they are.
 - Derived data is not stored: leaderboards, challenge progress, completion, ranks, participant counts and club member counts are computed on read (from `activities` × point rates, `challenge_participants` and `club_members`; see `src/features/points`, `src/features/challenges/server/progress.ts`). There are no stored counters and no triggers that maintain them.
 
 ## profiles

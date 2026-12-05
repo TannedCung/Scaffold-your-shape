@@ -83,7 +83,7 @@ function FormDialog({
   );
 }
 
-/** "Add activity" dialog; lists, leaderboards and stats refresh through query invalidation. */
+/** "Add activity" dialog. */
 export function CreateActivityDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { showSuccess, showError } = useSnackbar();
   const create = useCreateActivity();

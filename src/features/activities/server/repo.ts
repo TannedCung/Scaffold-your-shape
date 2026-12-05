@@ -1,12 +1,12 @@
 import 'server-only';
-import { db, sql, type Db, type Sql } from '@/lib/db';
-import { parseUnit } from '@/lib/units';
-import { toUserSummaries } from '@/features/profile/server/summary';
+import { db, sql, type Db, type Sql, containsPattern } from '@/lib/db';
 import {
-  activityTypeAliases,
-  normalizeActivityType,
-  type ActivityType,
-} from '@/features/activities/vocabulary';
+  profileRefColumns,
+  profileRefFrom,
+  toUserSummaries,
+  type ProfileRefRow,
+} from '@/features/profile/server/summary';
+import type { ActivityType } from '@/features/activities/vocabulary';
 import type {
   Activity,
   ActivityImport,
@@ -14,14 +14,15 @@ import type {
   ActivitySegment,
   ScoringActivity,
 } from '@/features/activities/model';
-import { activityVisibleTo } from '@/features/activities/server/policy';
+import { activityCounts, activityVisibleTo } from '@/features/activities/server/policy';
 
 export type ActivityRecord = Omit<Activity, 'canEdit'>;
 
-interface ActivityRow {
+// type and unit are stored canonical (normalized on write; 20261205000600 for older rows).
+interface ActivityRow extends ProfileRefRow {
   id: string;
   user_id: string;
-  type: string;
+  type: ActivityType;
   name: string;
   date: string;
   value: number;
@@ -46,8 +47,6 @@ interface ActivityRow {
   map_polyline: string | null;
   created_at: string | null;
   updated_at: string | null;
-  author_name: string | null;
-  author_avatar: string | null;
   total_count?: number;
 }
 
@@ -62,23 +61,21 @@ const SELECT_ACTIVITY = sql`
            NULLIF(a.map->>'summary_polyline', ''),
            (SELECT NULLIF(m.summary_polyline, '') FROM maps m WHERE m.activity_id = a.id LIMIT 1)
          ) AS map_polyline,
-         a.created_at, a.updated_at, p.name AS author_name, p.avatar_url AS author_avatar
+         a.created_at, a.updated_at, ${profileRefColumns('p')}
   FROM activities a
   JOIN profiles p ON p.id = a.user_id`;
 
 async function toRecords(rows: ActivityRow[]): Promise<ActivityRecord[]> {
-  const authors = await toUserSummaries(
-    rows.map((r) => ({ id: r.user_id, name: r.author_name, avatar: r.author_avatar })),
-  );
+  const authors = await toUserSummaries(rows.map(profileRefFrom));
   return rows.map((r, i) => ({
     id: r.id,
     userId: r.user_id,
     author: authors[i],
-    type: normalizeActivityType(r.type),
+    type: r.type,
     name: r.name,
     date: r.date,
     value: r.value,
-    unit: parseUnit(r.unit) ?? r.unit,
+    unit: r.unit,
     location: r.location,
     notes: r.notes,
     source: r.source,
@@ -126,18 +123,18 @@ export type ActivityFilters = ActivityListParams & {
   to?: string | null;
 };
 
-const escapeLike = (s: string) => s.replace(/[\\%_]/g, (c) => `\\${c}`);
-
-function filterClauses(viewerId: string, f: Omit<ActivityFilters, 'limit' | 'offset' | 'order'>) {
-  const where: Sql[] = [
-    activityVisibleTo(viewerId),
-    sql`a.user_id = ANY(${f.userIds ?? [viewerId]})`,
-  ];
-  if (f.type) where.push(sql`lower(a.type) = ANY(${activityTypeAliases(f.type)})`);
+/** `rule` is the policy clause deciding which activities the read may include. */
+function filterClauses(
+  rule: Sql,
+  userIds: string[],
+  f: Omit<ActivityFilters, 'userIds' | 'limit' | 'offset' | 'order'>,
+) {
+  const where: Sql[] = [rule, sql`a.user_id = ANY(${userIds})`];
+  if (f.type) where.push(sql`a.type = ${f.type}`);
   if (f.from) where.push(sql`a.date >= ${f.from}`);
   if (f.to) where.push(sql`a.date <= ${f.to}`);
   if (f.q) {
-    const like = `%${escapeLike(f.q)}%`;
+    const like = containsPattern(f.q);
     where.push(sql`(a.name ILIKE ${like} OR a.notes ILIKE ${like} OR a.type ILIKE ${like})`);
   }
   return sql.join(where, sql` AND `);
@@ -149,21 +146,24 @@ export async function queryActivities(
 ): Promise<{ items: ActivityRecord[]; total: number }> {
   const result = await db.query<ActivityRow>(sql`
     SELECT s.*, count(*) OVER () AS total_count FROM (
-      ${SELECT_ACTIVITY} WHERE ${filterClauses(viewerId, f)}
+      ${SELECT_ACTIVITY}
+      WHERE ${filterClauses(activityVisibleTo(viewerId), f.userIds ?? [viewerId], f)}
     ) s
     ORDER BY s.date ${sql.raw(f.order === 'oldest' ? 'ASC' : 'DESC')}, s.id
     LIMIT ${f.limit} OFFSET ${f.offset}`);
   return { items: await toRecords(result), total: result[0]?.total_count ?? 0 };
 }
 
-/** Every matching activity, unpaged, with only the fields scoring reads (leaderboards, progress). */
+/**
+ * Every activity of `userIds` that counts towards aggregates (leaderboards, progress), unpaged,
+ * with only the fields scoring reads. Independent of who is looking (`activityCounts`).
+ */
 export async function queryScoringActivities(
-  viewerId: string,
   f: Pick<ActivityFilters, 'type' | 'from' | 'to'> & { userIds: string[] },
 ): Promise<ScoringActivity[]> {
   const rows = await db.query<{
     user_id: string;
-    type: string;
+    type: ActivityType;
     value: number;
     unit: string;
     date: string;
@@ -172,12 +172,12 @@ export async function queryScoringActivities(
     elapsed_time: number | null;
   }>(sql`
     SELECT a.user_id, a.type, a.value, a.unit, a.date, a.distance, a.moving_time, a.elapsed_time
-    FROM activities a WHERE ${filterClauses(viewerId, f)}`);
+    FROM activities a WHERE ${filterClauses(activityCounts(), f.userIds, f)}`);
   return rows.map((r) => ({
     userId: r.user_id,
-    type: normalizeActivityType(r.type),
+    type: r.type,
     value: r.value,
-    unit: parseUnit(r.unit) ?? r.unit,
+    unit: r.unit,
     date: r.date,
     distance: r.distance,
     movingTime: r.moving_time,

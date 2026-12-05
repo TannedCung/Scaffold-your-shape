@@ -1,5 +1,5 @@
 import 'server-only';
-import { db, sql } from '@/lib/db';
+import { db, sql, type Sql } from '@/lib/db';
 import { badRequest, notFound } from '@/lib/http';
 import type {
   ActivityComment,
@@ -8,7 +8,12 @@ import type {
   ReactionType,
   SocialSummary,
 } from '@/features/activities/model';
-import { toUserSummaries } from '@/features/profile/server/summary';
+import {
+  profileRefColumns,
+  profileRefFrom,
+  toUserSummaries,
+  type ProfileRefRow,
+} from '@/features/profile/server/summary';
 import { activityVisibleTo } from '@/features/activities/server/policy';
 import { assertCanViewActivity } from '@/features/activities/server/ops';
 
@@ -18,14 +23,8 @@ export async function getSocialSummaries(
   activityIds: string[],
 ): Promise<Record<string, SocialSummary>> {
   const [reactions, counts] = await Promise.all([
-    db.query<{
-      activity_id: string;
-      reaction_type: ReactionType;
-      user_id: string;
-      name: string | null;
-      avatar_url: string | null;
-    }>(sql`
-      SELECT r.activity_id, r.reaction_type, r.user_id, p.name, p.avatar_url
+    db.query<ProfileRefRow & { activity_id: string; reaction_type: ReactionType }>(sql`
+      SELECT r.activity_id, r.reaction_type, ${profileRefColumns('p')}
       FROM activity_reactions r
       JOIN activities a ON a.id = r.activity_id
       JOIN profiles p ON p.id = r.user_id
@@ -37,9 +36,7 @@ export async function getSocialSummaries(
              (SELECT count(*)::int FROM activity_shares s WHERE s.activity_id = a.id) AS shares
       FROM activities a WHERE a.id = ANY(${activityIds}) AND ${activityVisibleTo(viewerId)}`),
   ]);
-  const users = await toUserSummaries(
-    reactions.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
-  );
+  const users = await toUserSummaries(reactions.map(profileRefFrom));
   const result: Record<string, SocialSummary> = Object.fromEntries(
     activityIds.map((id) => [
       id,
@@ -56,7 +53,7 @@ export async function getSocialSummaries(
     group.count += 1;
     group.users.push(users[i]);
     summary.totalReactions += 1;
-    if (r.user_id === viewerId) summary.viewerReaction = r.reaction_type;
+    if (r.profile_id === viewerId) summary.viewerReaction = r.reaction_type;
   }
   return result;
 }
@@ -86,24 +83,20 @@ export async function toggleReaction(
   return { reaction: row?.reaction_type ?? null };
 }
 
-interface CommentRow {
+interface CommentRow extends ProfileRefRow {
   id: string;
   content: string;
-  user_id: string;
   parent_comment_id: string | null;
   created_at: string;
-  name: string | null;
-  avatar_url: string | null;
 }
 
-const SELECT_COMMENT = sql`
-  SELECT c.id, c.content, c.user_id, c.parent_comment_id, c.created_at, p.name, p.avatar_url
-  FROM activity_comments c JOIN profiles p ON p.id = c.user_id`;
+/** Comments with their authors; `from` is activity_comments or a CTE with its columns. */
+const selectComments = (from: Sql) => sql`
+  SELECT c.id, c.content, c.parent_comment_id, c.created_at, ${profileRefColumns('p')}
+  FROM ${from} c JOIN profiles p ON p.id = c.user_id`;
 
 async function toComments(rows: CommentRow[]): Promise<ActivityComment[]> {
-  const authors = await toUserSummaries(
-    rows.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
-  );
+  const authors = await toUserSummaries(rows.map(profileRefFrom));
   return rows.map((r, i) => ({
     id: r.id,
     content: r.content,
@@ -127,7 +120,7 @@ export async function listComments(
       WHERE activity_id = ${activityId} AND parent_comment_id IS NULL
       ORDER BY created_at DESC LIMIT ${limit}
     )
-    ${SELECT_COMMENT}
+    ${selectComments(sql`activity_comments`)}
     WHERE c.id IN (SELECT id FROM top) OR c.parent_comment_id IN (SELECT id FROM top)
     ORDER BY c.created_at`);
   const comments = await toComments(rows);
@@ -151,15 +144,15 @@ export async function addComment(
     if (!parent) throw notFound('Parent comment not found');
     if (parent.parent_comment_id) throw badRequest('Cannot reply to a reply');
   }
-  const rows = await db.query<CommentRow>(sql`
-    WITH c AS (
+  const row = await db.one<CommentRow>(sql`
+    WITH inserted AS (
       INSERT INTO activity_comments (activity_id, user_id, content, parent_comment_id)
       VALUES (${activityId}, ${userId}, ${input.content}, ${input.parentCommentId ?? null})
       RETURNING *
     )
-    SELECT c.id, c.content, c.user_id, c.parent_comment_id, c.created_at, p.name, p.avatar_url
-    FROM c JOIN profiles p ON p.id = c.user_id`);
-  return (await toComments(rows))[0];
+    ${selectComments(sql`inserted`)}`);
+  const [comment] = await toComments([row]);
+  return comment;
 }
 
 /** Records that the viewer copied the activity's link (the only share the app offers). */

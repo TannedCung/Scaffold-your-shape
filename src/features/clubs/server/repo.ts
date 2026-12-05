@@ -1,7 +1,12 @@
 import 'server-only';
-import { db, sql, type Db, type Sql } from '@/lib/db';
+import { db, sql, type Db, type Sql, containsPattern } from '@/lib/db';
 import { resolveImageUrl } from '@/features/uploads/server/storage';
-import { toUserSummaries } from '@/features/profile/server/summary';
+import {
+  profileRefColumns,
+  profileRefFrom,
+  toUserSummaries,
+  type ProfileRefRow,
+} from '@/features/profile/server/summary';
 import {
   MANAGER_ROLES,
   type Club,
@@ -13,7 +18,7 @@ import {
 
 export type ClubRecord = Omit<
   Club,
-  'isMember' | 'role' | 'joinedAt' | 'canManage' | 'canViewMembers'
+  'isMember' | 'role' | 'joinedAt' | 'canManage' | 'canViewMembers' | 'canViewRates' | 'canDelete'
 >;
 
 export interface ClubWithRole {
@@ -68,13 +73,24 @@ async function toClub(r: ClubRow): Promise<ClubWithRole> {
   };
 }
 
-/** Every club (newest first), or with `mineOnly` the viewer's clubs (most recently joined first). */
-export async function queryClubs(viewerId: string, mineOnly: boolean): Promise<ClubWithRole[]> {
-  const rows = await db.query<ClubRow>(
-    mineOnly
-      ? sql`${selectClubs(viewerId)} WHERE cm.user_id IS NOT NULL ORDER BY cm.joined_at DESC`
-      : sql`${selectClubs(viewerId)} ORDER BY c.created_at DESC`,
-  );
+/**
+ * Every club (newest first), or with `mineOnly` the viewer's clubs (most recently joined first),
+ * narrowed to names or descriptions containing `q` (case-insensitive).
+ */
+export async function queryClubs(
+  viewerId: string,
+  { mineOnly, q }: { mineOnly: boolean; q?: string },
+): Promise<ClubWithRole[]> {
+  const where: Sql[] = [];
+  if (mineOnly) where.push(sql`cm.user_id IS NOT NULL`);
+  if (q) {
+    const like = containsPattern(q);
+    where.push(sql`(c.name ILIKE ${like} OR c.description ILIKE ${like})`);
+  }
+  const rows = await db.query<ClubRow>(sql`
+    ${selectClubs(viewerId)}
+    ${where.length ? sql`WHERE ${sql.join(where, sql` AND `)}` : sql.empty}
+    ORDER BY ${mineOnly ? sql`cm.joined_at DESC` : sql`c.created_at DESC`}`);
   return Promise.all(rows.map(toClub));
 }
 
@@ -170,26 +186,21 @@ export async function updateMemberRole(
   );
 }
 
-interface MemberRow {
-  user_id: string;
+interface MemberRow extends ProfileRefRow {
   role: ClubRole;
   joined_at: string;
-  name: string | null;
-  avatar_url: string | null;
   total_count: number;
 }
 
 const SELECT_MEMBERS = sql`
-  SELECT cm.user_id, cm.role, cm.joined_at, p.name, p.avatar_url, count(*) OVER () AS total_count
+  SELECT ${profileRefColumns('p')}, cm.role, cm.joined_at, count(*) OVER () AS total_count
   FROM club_members cm
   JOIN profiles p ON p.id = cm.user_id`;
 
 async function toMembers(rows: MemberRow[]): Promise<ClubMember[]> {
-  const users = await toUserSummaries(
-    rows.map((r) => ({ id: r.user_id, name: r.name, avatar: r.avatar_url })),
-  );
+  const users = await toUserSummaries(rows.map(profileRefFrom));
   return rows.map((r, i) => ({
-    userId: r.user_id,
+    userId: r.profile_id,
     name: users[i].name,
     avatarUrl: users[i].avatarUrl,
     role: r.role,

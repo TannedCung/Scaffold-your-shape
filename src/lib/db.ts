@@ -18,7 +18,6 @@ function toIso(val: string): string {
 for (const oid of [1114, 1184]) types.setTypeParser(oid, toIso);
 types.setTypeParser(1082, (val: string) => val);
 
-/** A parameterized SQL statement built with the `sql` tag. */
 export class Sql {
   constructor(
     readonly text: string,
@@ -59,7 +58,6 @@ export function sql(strings: TemplateStringsArray, ...args: unknown[]): Sql {
 sql.join = (fragments: Sql[], separator: Sql = sql`, `): Sql =>
   fragments.reduce<Sql | null>((acc, f) => (acc ? sql`${acc}${separator}${f}` : f), null) ?? sql``;
 
-/** An empty fragment, for optional clauses. */
 sql.empty = new Sql('', []);
 
 /** Inline trusted text (identifiers from code, never user input). */
@@ -80,7 +78,6 @@ async function run<T>(client: Queryable, statement: Sql): Promise<T[]> {
 
 export interface Db {
   query<T>(statement: Sql): Promise<T[]>;
-  /** First row, or null. */
   queryOne<T>(statement: Sql): Promise<T | null>;
   /** Exactly the first row; throws if there is none (e.g. `INSERT … RETURNING`). */
   one<T>(statement: Sql): Promise<T>;
@@ -101,7 +98,6 @@ function bind(client: () => Queryable): Db {
 
 export const db: Db = bind(getPool);
 
-/** Runs `fn` in a transaction; rolls back if it throws. */
 export async function transaction<T>(fn: (tx: Db) => Promise<T>): Promise<T> {
   const client = await getPool().connect();
   try {
@@ -125,4 +121,9 @@ export function isUniqueViolation(error: unknown, constraint: string): boolean {
     (error as { code?: unknown }).code === '23505' &&
     (error as { constraint?: unknown }).constraint === constraint
   );
+}
+
+/** ILIKE pattern matching `text` anywhere, with LIKE wildcards in `text` escaped. */
+export function containsPattern(text: string): string {
+  return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 }

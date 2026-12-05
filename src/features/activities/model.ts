@@ -8,6 +8,7 @@ import {
   type ActivityType,
 } from '@/features/activities/vocabulary';
 import type { UserSummary } from '@/features/profile/model';
+import { DateTimeString } from '@/lib/schemas';
 
 /** One activity as every screen sees it. `type`/`value`/`unit` are normalized (vocabulary). */
 export interface Activity {
@@ -53,10 +54,9 @@ export interface ActivitySegment {
   averageWatts: number | null;
 }
 
-/** Activity detail page payload: the activity, its segments and its points under the global rates. */
+/** Activity detail page payload: the activity and its segments. */
 export interface ActivityDetail extends Activity {
   segments: ActivitySegment[];
-  points: number;
 }
 
 export interface ActivityPage {
@@ -70,10 +70,8 @@ export type ScoringActivity = Pick<
   'userId' | 'type' | 'value' | 'unit' | 'date' | 'distance' | 'movingTime' | 'elapsedTime'
 >;
 
-const isDate = (s: string) => !Number.isNaN(Date.parse(s));
-
 /** True when `unit` is a unit the activity type can be measured in. */
-function isUnitForActivityType(type: string, unit: string): boolean {
+function isUnitForActivityType(type: ActivityType, unit: string): boolean {
   const parsed = parseUnit(unit);
   return parsed !== null && unitsForActivityType(type).includes(parsed);
 }
@@ -100,10 +98,9 @@ const activityFields = z.object({
     .min(1)
     .max(30)
     .describe('Unit of `value`; must suit the type (e.g. run: distance or time, push-ups: reps)'),
-  date: z
-    .string()
-    .refine(isDate, 'Invalid date')
-    .describe('When the activity happened, ISO date-time (e.g. "2024-01-15T07:00:00Z")'),
+  date: DateTimeString.describe(
+    'When the activity happened, ISO date-time (e.g. "2024-01-15T07:00:00Z")',
+  ),
   location: z.string().trim().max(200).nullish().describe('Where it took place'),
   notes: z.string().trim().max(2000).nullish().describe('Additional notes'),
 });

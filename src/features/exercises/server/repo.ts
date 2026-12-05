@@ -1,14 +1,13 @@
 import 'server-only';
-import { db, sql, type Sql } from '@/lib/db';
-import type { Exercise, ExerciseFilters, ExerciseList } from '../model';
-import { musclesInGroups } from '../muscles';
+import { db, sql, type Sql, containsPattern } from '@/lib/db';
+import type { Exercise, ExerciseFilters, ExerciseList } from '@/features/exercises/model';
+import { musclesInGroups } from '@/features/exercises/muscles';
 
 interface ExerciseRow {
   id: string;
   name: string;
   slug: string;
   type: Exercise['type'];
-  category: string;
   difficulty: Exercise['difficulty'];
   muscle_groups: string[];
   equipment_required: string[];
@@ -26,7 +25,7 @@ interface ExerciseRow {
   is_featured: boolean | null;
 }
 
-const COLUMNS = sql.raw(`id, name, slug, type, category, difficulty, muscle_groups,
+const COLUMNS = sql.raw(`id, name, slug, type, difficulty, muscle_groups,
   equipment_required, description, instructions, tips, common_mistakes, variations,
   image_url, youtube_url, default_sets, default_reps, default_duration, calories_per_minute,
   is_featured`);
@@ -39,7 +38,6 @@ function toExercise(row: ExerciseRow): Exercise {
     name: row.name,
     slug: row.slug,
     type: row.type,
-    category: row.category,
     difficulty: row.difficulty,
     muscleGroups: row.muscle_groups,
     equipmentRequired: row.equipment_required,
@@ -58,8 +56,6 @@ function toExercise(row: ExerciseRow): Exercise {
   };
 }
 
-const escapeLike = (text: string) => text.replace(/[\\%_]/g, '\\$&');
-
 /** The library shows at most this many matches. */
 const MAX_RESULTS = 100;
 
@@ -71,7 +67,7 @@ export async function listExercises(filters: ExerciseFilters): Promise<ExerciseL
     where.push(sql`muscle_groups && ${musclesInGroups(filters.muscle)}::text[]`);
   }
   if (filters.search) {
-    const pattern = `%${escapeLike(filters.search)}%`;
+    const pattern = containsPattern(filters.search);
     where.push(sql`(name ILIKE ${pattern} OR description ILIKE ${pattern})`);
   }
 

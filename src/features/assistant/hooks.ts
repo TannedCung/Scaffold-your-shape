@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { streamAssistantReply } from '@/features/assistant/client';
 
 export interface ChatMessage {
@@ -33,26 +34,35 @@ export function useAssistantChat() {
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
+  const setText = (id: string, next: (current: string) => string) =>
+    setMessages((all) => all.map((m) => (m.id === id ? { ...m, text: next(m.text) } : m)));
+  const { mutateAsync: streamReply } = useMutation({
+    mutationFn: ({
+      content,
+      replyId,
+      signal,
+    }: {
+      content: string;
+      replyId: string;
+      signal: AbortSignal;
+    }) => streamAssistantReply(content, (chunk) => setText(replyId, (t) => t + chunk), signal),
+    // Pili's MCP tools can write activities (`log_activity`); data derived from them refreshes too.
+    meta: { domain: 'activities' },
+  });
+
   const send = useCallback(
     async (text: string) => {
       const content = text.trim();
       if (!content || streamingId) return;
       const reply = message('assistant', '');
-      const setReply = (next: (current: string) => string) =>
-        setMessages((all) =>
-          all.map((m) => (m.id === reply.id ? { ...m, text: next(m.text) } : m)),
-        );
+      const setReply = (next: (current: string) => string) => setText(reply.id, next);
 
       setMessages((all) => [...all, message('user', content), reply]);
       setStreamingId(reply.id);
       const controller = new AbortController();
       abortRef.current = controller;
       try {
-        await streamAssistantReply(
-          content,
-          (chunk) => setReply((t) => t + chunk),
-          controller.signal,
-        );
+        await streamReply({ content, replyId: reply.id, signal: controller.signal });
         setReply((t) => t || EMPTY_REPLY_TEXT);
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -62,7 +72,7 @@ export function useAssistantChat() {
         setStreamingId(null);
       }
     },
-    [streamingId],
+    [streamingId, streamReply],
   );
 
   return { messages, send, streamingId, isReplying: streamingId !== null };

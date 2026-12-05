@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MUSCLE_GROUP_IDS } from './muscles';
+import { MUSCLE_GROUP_IDS } from '@/features/exercises/muscles';
 
 /** Mirror the CHECK constraints on `exercises.type` / `exercises.difficulty`. */
 export const EXERCISE_TYPES = ['cardio', 'strength', 'flexibility'] as const;
@@ -13,7 +13,6 @@ export interface Exercise {
   name: string;
   slug: string;
   type: ExerciseType;
-  category: string;
   difficulty: ExerciseDifficulty;
   /** Names from the muscle vocabulary (`muscles.ts`). */
   muscleGroups: string[];

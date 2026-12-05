@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import * as api from '@/features/stats/client';
 
 const statsKeys = {
-  all: ['stats'] as const,
   dashboard: ['stats', 'dashboard'] as const,
   profile: ['stats', 'profile'] as const,
 };
@@ -22,6 +21,7 @@ export function useProfileStats() {
   return useQuery({
     queryKey: statsKeys.profile,
     queryFn: api.getProfileStats,
-    meta: { dependsOn: ['activities', 'challenges', 'clubs', 'points'] },
+    // Active challenges embed their creator's profile summary.
+    meta: { dependsOn: ['activities', 'challenges', 'clubs', 'points', 'profile'] },
   });
 }
