@@ -1,30 +1,16 @@
-// Removed unused NextAuth import
-import { DefaultSession } from "next-auth"
-import type { Profile } from './index'
+import type { DefaultSession } from 'next-auth';
 
-declare module "next-auth" {
-  /**
-   * Extend the built-in session types by adding an ID property
-   */
+declare module 'next-auth' {
   interface Session {
-    user: {
-      id: string
-      profile?: Profile
-    } & DefaultSession["user"]
+    user: { id: string } & DefaultSession['user'];
   }
-
-  /**
-   * Extend the built-in user types
-   */
   interface User {
-    id: string
-    profile?: Profile
+    id: string;
   }
 }
 
 declare module 'next-auth/jwt' {
   interface JWT {
-    id: string
-    profile?: Profile
+    id: string;
   }
 }

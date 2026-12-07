@@ -1,17 +1,12 @@
-'use client';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { z } from 'zod';
+import { ChallengeDetailView } from '@/features/challenges/components/detail/ChallengeDetailView';
 
-import React from 'react';
-import { useParams } from 'next/navigation';
-import MainLayout from '@/components/layout/MainLayout';
-import ChallengeDetailPage from '@/components/challenges/ChallengeDetailPage';
+export const metadata: Metadata = { title: 'Challenge' };
 
-export default function ChallengeDetailPageComponent() {
-  const params = useParams();
-  const challengeId = params?.id as string;
-
-  return (
-    <MainLayout>
-      <ChallengeDetailPage challengeId={challengeId} />
-    </MainLayout>
-  );
-} 
+export default async function ChallengePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!z.guid().safeParse(id).success) notFound();
+  return <ChallengeDetailView challengeId={id} />;
+}

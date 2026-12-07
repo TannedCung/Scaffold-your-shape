@@ -5,11 +5,12 @@ These rules apply to humans and AI agents working in this repo.
 
 ## Stack
 
-- Next.js 15 (App Router) + React 19 + TypeScript (`strict`)
-- MUI v7 + Emotion for UI (Tailwind is installed but MUI is the primary styling system)
-- NextAuth v4 (Google) for auth
-- Neon Serverless Postgres via `@neondatabase/serverless` (`src/lib/db.ts`)
-- Upstash Redis for leaderboard caching & MCP rate limiting (`src/lib/redis.ts`), Cloudflare R2 (`shape-scaffold`) for image uploads
+- Next.js 16 (App Router, Turbopack) + React 19 + TypeScript (`strict`)
+- MUI v9 + Emotion for UI; TanStack Query for client data
+- NextAuth v4 (Google, JWT sessions) for auth
+- Neon Serverless Postgres via `@neondatabase/serverless` (`src/lib/db.ts`, plain SQL with the `sql` tag)
+- Cloudflare R2 for image uploads (`src/features/uploads`)
+- zod for every API input
 - Node 24 LTS (`.nvmrc`), npm (commit `package-lock.json`; don't mix package managers)
 
 ## Commands
@@ -24,36 +25,47 @@ npm run build        # production build (CI runs this)
 
 ## Architecture & data flow
 
+Code is organised by domain: everything that changes together lives in one folder.
+
 ```
-page / component (client)  →  hooks/useX.ts  →  services/xService.ts  →  fetchApi (lib/api.ts)
-                                                                              ↓
-                                         app/api/**/route.ts  →  neon (db) / upstash redis / external APIs
+src/app/**/page.tsx          thin: renders a feature component
+src/app/api/**/route.ts      thin: route() → feature server op
+src/features/<domain>/
+  model.ts                   zod input schemas + DTO types (the API contract, client-safe)
+  server/repo.ts             SQL + row→DTO mapping ('server-only'; the only place that knows columns)
+  server/policy.ts           who may see / do what (throws forbidden()/notFound())
+  server/ops.ts              use cases called by routes and the MCP tools
+  client.ts                  typed fetch per endpoint (apiFetch)
+  hooks.ts                   TanStack Query hooks; own their query keys and invalidation
+  components/                the domain's UI
+src/lib/                     infrastructure: db, http (route wrapper), auth, env, fetcher, units, query client
+src/ui/                      domain-free UI: shell, theme + tokens, DataState, format, motion, Snackbar
+src/config/site.ts           app facts, navigation, public pages
 ```
 
-- `src/app/(main)`, `src/app/(auth)` — route groups for pages. `src/app/api` — route handlers.
-- `src/components/<feature>/` — UI grouped by feature; `components/common` for shared pieces.
-- `src/hooks/` — client data hooks (`useX`), one concern per hook.
-- `src/services/` — client-side API wrappers. Server-only code uses the `.server.ts` suffix and must never be imported from a client component.
-- `src/lib/` — infrastructure clients and server logic (auth, db, redis, leaderboards).
-- `src/types/index.ts` — shared domain types. DB row types end in `Db` (e.g. `ClubDb`); UI-facing types don't.
-- `src/constants/`, `src/utils/` — pure, side-effect-free helpers.
+Domains: `activities` (incl. social + `vocabulary.ts`, the single activity-type table), `points` (scoring, rates, leaderboards), `clubs`, `challenges`, `profile`, `strava`, `stats`, `exercises`, `uploads`, `assistant`, `mcp`, `landing`, `shell`, and `pages` (composes several domains into the dashboard and profile pages; nothing imports it).
 
-Put new code in the layer it belongs to; don't query the database directly from client components.
+- Dependency direction: `app` → `features` → `lib`/`ui`. `lib` and `ui` never import features. Features may import another feature's `model`, `client`, `hooks`, `components` and (server code only) `server/*`; no cycles.
+- Derived data is computed, not stored: leaderboards and challenge progress are calculated from activities × point rates on read (`features/points`), so writes have no side effects to remember.
+- Every list of activity types, units, labels, colours, icons and Strava mappings comes from `features/activities/vocabulary.ts` and `lib/units.ts`.
+- The MCP endpoint (`/api/mcp`) and the in-app assistant act as a user via a short-lived token minted by `/api/assistant/pili` (`lib/auth.ts`); Pili forwards it as `Authorization: Bearer`.
 
 ## Rules
 
 ### Security (non-negotiable)
 
-- **Every API route must authenticate** with `getServerSession(authOptions)` and return 401 if there's no `session.user.id` — unless it's intentionally public, in which case say so in a comment at the top of the file.
-- **Authorize, don't just authenticate.** Ownership and role checks in the API route are mandatory. Always derive the acting user from the session, never from the request body/query (`userId` in a body is a red flag).
-- Validate request bodies with `zod` at the route boundary. Bound uploads (size, MIME type) and pagination (`limit` caps).
-- Secrets live only in env vars. Anything prefixed `NEXT_PUBLIC_` ships to the browser — never put a secret there. Add every new variable to `.env.example`.
-- Don't return raw error objects/stack traces (`details: String(e)`) to clients; log server-side, return a generic message.
+- **Every API route uses `route()` from `@/lib/http`** with `auth: 'user'` (401 without a session) — or `auth: 'public'` with a one-line comment saying why.
+- **Every page needs a session** (`src/proxy.ts`) unless it is listed in `PUBLIC_PAGES` in `config/site.ts`.
+- **Authorize, don't just authenticate.** Permission rules live in the domain's `server/policy.ts`; routes and MCP tools call them. The acting user comes from `user.id` (session or assistant token), never from the request body/query.
+- Validate params, query and body with the zod schemas in the domain's `model.ts` (allow-list fields; never spread a body into SQL). Bound uploads (size, type) and pagination (`limit` caps).
+- Secrets live only in env vars, read through `src/lib/env.ts` (the only `process.env` reader for server config). Anything prefixed `NEXT_PUBLIC_` ships to the browser — never put a secret there. Add every new variable to `env.ts` and `.env.example`.
+- Throw `notFound()`/`forbidden()`/`badRequest()`/`conflict()` from `@/lib/http`; anything else becomes a logged, generic 500. Never return raw errors to clients.
 
 ### Database
 
 - Schema changes go in a **new** timestamped file in `db/migrations/` (`YYYYMMDDHHMMSS_description.sql`). Never edit a migration that has already been applied.
-- Keep `documents/DB_SCHEMA.md` and `src/types/index.ts` in sync with schema changes.
+- Keep `documents/DB_SCHEMA.md` and the affected `features/*/server/repo.ts` in sync with schema changes.
+- Multi-row writes go in `transaction()`; enforce invariants (uniqueness, capacity) in SQL, not with read-then-write checks.
 
 ### TypeScript & code style
 
@@ -61,16 +73,18 @@ Put new code in the layer it belongs to; don't query the database directly from 
 - Prefix intentionally unused vars/args with `_`.
 - Use `console.warn`/`console.error` for real problems; don't leave `console.log` debugging in committed code.
 - Server Components by default; add `'use client'` only where state/effects/browser APIs are needed.
-- Route handler `params` are a `Promise` in Next 15: `const { id } = await params;`.
+- Route params/query/body are parsed by `route()`; pages receive `params` as a `Promise` (`const { id } = await params;`).
 - Import via the `@/` alias, not long relative paths.
-- Keep files focused. Components over ~400 lines (e.g. `ChatPopup.tsx`, `profile/page.tsx`) should be split when you touch them, not grown further.
+- Keep files focused: split components past ~300 lines by responsibility.
+- Comments explain what the code can't (external quirks, product rules, non-obvious why) — not what it does.
 - Formatting is Prettier's job (`.prettierrc.json`); don't hand-format or bikeshed it in review.
 
 ### UI
 
-- Use MUI components and the theme (`src/contexts/ThemeRegistry.tsx`, `src/constants/colors.ts`) — no hard-coded colors.
-- Every data view handles loading, error, and empty states.
-- Show user-facing errors through `SnackbarProvider`, not `alert()`.
+- Use MUI components and the theme (`src/ui/theme/theme.ts`, `src/ui/theme/tokens.ts`) — no hard-coded colors.
+- Every data view renders through `<DataState>` (`src/ui/DataState.tsx`) for loading, error and empty states.
+- Show user feedback through `useSnackbar()` (`src/ui/Snackbar.tsx`), not `alert()` or local alerts.
+- After a mutation, invalidate the affected query keys; never reload the page.
 
 ## Git workflow
 

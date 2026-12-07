@@ -1,15 +1,6 @@
-'use client';
+import type { ReactNode } from 'react';
+import AppShell from '@/features/shell/AppShell';
 
-import { ProfileProvider } from '@/contexts/EnsureProfile';
-
-export default function MainLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <ProfileProvider>
-      {children}
-    </ProfileProvider>
-  );
-} 
+export default function AppLayout({ children }: { children: ReactNode }) {
+  return <AppShell>{children}</AppShell>;
+}

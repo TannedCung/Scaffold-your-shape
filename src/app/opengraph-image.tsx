@@ -1,6 +1,11 @@
 import { ImageResponse } from 'next/og';
+import { alpha } from '@mui/material/styles';
+import { LEAF, NEUTRAL, PINE } from '@/ui/theme/tokens';
+import { site } from '@/config/site';
+import { siteUrl } from '@/lib/siteUrl';
 
-export const alt = 'Scaffold Your Shape — Fitness Tracking, Clubs & Challenges';
+// Rendered by Satori, which takes inline styles only, so colours come straight from the tokens.
+export const alt = `${site.name} — Fitness Tracking, Clubs & Challenges`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -11,8 +16,8 @@ export default function OpenGraphImage() {
         width: '100%',
         height: '100%',
         display: 'flex',
-        backgroundColor: '#15332D',
-        color: '#FFFFFF',
+        backgroundColor: PINE[900],
+        color: NEUTRAL.onDark,
         padding: '64px',
         fontFamily: 'sans-serif',
         justifyContent: 'space-between',
@@ -33,8 +38,8 @@ export default function OpenGraphImage() {
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            backgroundColor: 'rgba(163, 209, 198, 0.16)',
-            color: '#A3D1C6',
+            backgroundColor: alpha(PINE[200], 0.16),
+            color: PINE[200],
             padding: '10px 20px',
             borderRadius: '999px',
             fontSize: '22px',
@@ -42,7 +47,7 @@ export default function OpenGraphImage() {
             alignSelf: 'flex-start',
           }}
         >
-          Scaffold Your Shape
+          {site.name}
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -59,7 +64,7 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: '26px',
-              color: '#D7ECE5',
+              color: PINE[100],
               lineHeight: 1.4,
             }}
           >
@@ -68,8 +73,8 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div style={{ fontSize: '20px', color: '#A3D1C6', fontWeight: 600 }}>
-          tannedandmiked.tannedcung.com
+        <div style={{ fontSize: '20px', color: PINE[200], fontWeight: 600 }}>
+          {new URL(siteUrl()).host}
         </div>
       </div>
 
@@ -86,8 +91,8 @@ export default function OpenGraphImage() {
           <div
             style={{
               flex: 1,
-              backgroundColor: '#A3D1C6',
-              color: '#15332D',
+              backgroundColor: PINE[200],
+              color: PINE[900],
               borderRadius: '28px',
               padding: '28px',
               display: 'flex',
@@ -96,17 +101,17 @@ export default function OpenGraphImage() {
               height: '210px',
             }}
           >
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#1F4A41' }}>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: NEUTRAL.onTile }}>
               Weekly Distance
             </div>
             <div style={{ fontSize: '38px', fontWeight: 800 }}>42.8 km</div>
-            <div style={{ fontSize: '16px', color: '#1F4A41' }}>+18% vs last week</div>
+            <div style={{ fontSize: '16px', color: NEUTRAL.onTile }}>+18% vs last week</div>
           </div>
           <div
             style={{
               flex: 1,
-              backgroundColor: '#B3D8A8',
-              color: '#15332D',
+              backgroundColor: LEAF[300],
+              color: PINE[900],
               borderRadius: '28px',
               padding: '28px',
               display: 'flex',
@@ -115,16 +120,18 @@ export default function OpenGraphImage() {
               height: '210px',
             }}
           >
-            <div style={{ fontSize: '18px', fontWeight: 700, color: '#1F4A41' }}>Active Days</div>
+            <div style={{ fontSize: '18px', fontWeight: 700, color: NEUTRAL.onTile }}>
+              Active Days
+            </div>
             <div style={{ fontSize: '38px', fontWeight: 800 }}>14d</div>
-            <div style={{ fontSize: '16px', color: '#1F4A41' }}>Current streak</div>
+            <div style={{ fontSize: '16px', color: NEUTRAL.onTile }}>Current streak</div>
           </div>
         </div>
 
         <div
           style={{
-            backgroundColor: '#2F7262',
-            color: '#FFFFFF',
+            backgroundColor: PINE[600],
+            color: NEUTRAL.onDark,
             borderRadius: '28px',
             padding: '28px',
             display: 'flex',
@@ -132,7 +139,7 @@ export default function OpenGraphImage() {
             gap: '10px',
           }}
         >
-          <div style={{ fontSize: '18px', color: '#EEF7F4', fontWeight: 600 }}>
+          <div style={{ fontSize: '18px', color: PINE[50], fontWeight: 600 }}>
             3D Exercise Library & Club Challenges
           </div>
           <div style={{ fontSize: '30px', fontWeight: 800 }}>

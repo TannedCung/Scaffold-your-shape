@@ -1,21 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getToken } from 'next-auth/jwt';
+import { isPublicPath, signInHref } from '@/config/site';
+import { env } from '@/lib/env';
 
-// Protect all main app routes from unauthenticated access
 export async function proxy(req: NextRequest) {
-  // List of protected routes
-  const protectedRoutes = ['/dashboard', '/club', '/challenges', '/profile'];
-  if (protectedRoutes.some((route) => req.nextUrl.pathname.startsWith(route))) {
-    const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
-    if (!token) {
-      const signInUrl = new URL('/sign-in', req.url);
-      return NextResponse.redirect(signInUrl);
-    }
-  }
-  return NextResponse.next();
+  const { pathname, search } = req.nextUrl;
+  if (isPublicPath(pathname)) return NextResponse.next();
+
+  const token = await getToken({ req, secret: env.NEXTAUTH_SECRET });
+  if (token) return NextResponse.next();
+
+  return NextResponse.redirect(new URL(signInHref(`${pathname}${search}`), req.url));
 }
 
-// Protect all main routes
+// Every page runs through the proxy (public pages are listed in config/site). Excluded: API routes
+// (they authenticate themselves), Next internals, files with an extension (robots.txt, sitemap.xml,
+// public assets) and the generated social-card image.
 export const config = {
-  matcher: ['/dashboard/:path*', '/club/:path*', '/challenges/:path*', '/profile/:path*'],
+  matcher: ['/((?!api/|_next/|__nextjs|opengraph-image|.*\\..*).*)'],
 };

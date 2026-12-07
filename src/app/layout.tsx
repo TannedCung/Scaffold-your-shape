@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { Inter, Space_Grotesk } from 'next/font/google';
-import './globals.css';
-import { NextAuthProvider } from '@/contexts/AuthProvider';
-import ThemeRegistry from '@/contexts/ThemeRegistry';
-import { SnackbarProvider } from '@/contexts/SnackbarProvider';
+import { NextAuthProvider } from '@/lib/SessionProvider';
+import ThemeRegistry from '@/ui/theme/ThemeRegistry';
+import { SnackbarProvider } from '@/ui/Snackbar';
+import { QueryProvider } from '@/lib/queryClient';
+import { site } from '@/config/site';
+import { siteUrl } from '@/lib/siteUrl';
 
 const bodyFont = Inter({ subsets: ['latin'], variable: '--font-body', display: 'swap' });
 const displayFont = Space_Grotesk({
@@ -12,66 +15,40 @@ const displayFont = Space_Grotesk({
   display: 'swap',
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_BASE_URL ||
-  process.env.NEXTAUTH_URL ||
-  'https://tannedandmiked.tannedcung.com';
+// The favicon comes from the `app/icon.ico` file convention and the share image from `opengraph-image.tsx`.
+export function generateMetadata(): Metadata {
+  const url = siteUrl();
+  return {
+    metadataBase: new URL(url),
+    title: { default: site.title, template: `%s | ${site.name}` },
+    description: site.description,
+    keywords: [...site.keywords],
+    openGraph: {
+      type: 'website',
+      locale: 'en_US',
+      url,
+      siteName: site.name,
+      title: site.title,
+      description: site.shareDescription,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: site.title,
+      description: site.shareDescription,
+    },
+    robots: { index: true, follow: true },
+  };
+}
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: 'Scaffold Your Shape — Track Workouts, Clubs & Fitness Challenges',
-    template: '%s | Scaffold Your Shape',
-  },
-  description:
-    'Log indoor exercises and outdoor activities, visualize target muscles in 3D, sync with Strava, and compete with friends in clubs and fitness challenges.',
-  keywords: [
-    'fitness tracker',
-    'workout log',
-    'running club',
-    'fitness challenges',
-    'Strava sync',
-    '3D muscle anatomy',
-    'Scaffold Your Shape',
-  ],
-  alternates: {
-    canonical: '/',
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: siteUrl,
-    siteName: 'Scaffold Your Shape',
-    title: 'Scaffold Your Shape — Track Workouts, Clubs & Fitness Challenges',
-    description:
-      'Log indoor exercises and outdoor activities, visualize target muscles in 3D, sync with Strava, and compete in clubs and challenges.',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Scaffold Your Shape — Track Workouts, Clubs & Fitness Challenges',
-    description:
-      'Log indoor exercises and outdoor activities, visualize target muscles in 3D, sync with Strava, and compete in clubs and challenges.',
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-  icons: {
-    icon: '/logo.ico',
-  },
-};
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
-      <body className="antialiased">
+      <body>
         <ThemeRegistry>
           <SnackbarProvider>
-            <NextAuthProvider>{children}</NextAuthProvider>
+            <NextAuthProvider>
+              <QueryProvider>{children}</QueryProvider>
+            </NextAuthProvider>
           </SnackbarProvider>
         </ThemeRegistry>
       </body>

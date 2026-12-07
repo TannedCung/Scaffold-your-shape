@@ -1,15 +1,13 @@
-import MainLayout from '@/components/layout/MainLayout';
-import PointConversionSettings from '../PointConversionSettings.client';
+import type { Metadata } from 'next';
+import { ChallengePointRatesView } from '@/features/challenges/components/ChallengePointRatesView';
 
-export default async function ChallengePointConversionPage({
+export const metadata: Metadata = { title: 'Challenge Point Rates' };
+
+export default async function ChallengePointRatesPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return (
-    <MainLayout>
-      <PointConversionSettings challengeId={id} />
-    </MainLayout>
-  );
+  return <ChallengePointRatesView challengeId={id} />;
 }
